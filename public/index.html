@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance Department Tools</title>
+<meta name="description" content="Sport science tools, reports and staff sheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><style>
+:root{--bg:#F2F4F6;--surface:#FFFFFF;--ink:#16202A;--muted:#566573;--line:#D4DBE2;--accent:#0A5FC4;--accent-soft:#E2EDFA;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--accent)}
+.back{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+h1,h2{font-family:var(--display);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.2rem);text-transform:uppercase;margin:12px 0 4px}
+h2{font-size:1.6rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:2px solid var(--ink)}
+time{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:560px}
+.tbl{overflow-x:auto;margin:.6rem 0 1.2rem;border:1px solid var(--line);background:var(--surface)}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft)}
+li{margin-bottom:.35rem}
+li[data-checked]{list-style:none}
+.fig{border:1px dashed var(--line);background:var(--surface);padding:12px 14px;margin:1rem 0;font-size:.9rem;color:var(--muted)}
+.fig b{display:block;color:var(--ink);font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase}
+
+main{max-width:1040px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:24px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);padding:16px 18px;text-decoration:none;color:var(--ink);min-width:0}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.card b{font-family:var(--display);font-size:1.4rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;color:var(--accent)}
+.card span{font-size:.94rem;color:var(--muted)}
+.lede{color:var(--muted);max-width:66ch}
+</style></head><body><main>
+<span class="back" style="color:var(--muted)">Performance department</span>
+<h1>Tools and Staff Sheets</h1>
+<p class="lede">Every tool runs in the browser. Files you load stay on your computer and are not uploaded anywhere.</p>
+<div class="grid"><a class="card" href="/field-guide/"><b>Sport Science Field Guide</b><span>Staff manual: testing, reading the numbers, choosing training.</span></a><a class="card" href="/gps-reports/"><b>PlayerData GPS Reports</b><span>Session, weekly and athlete GPS reports from a PlayerData CSV.</span></a><a class="card" href="/forcedecks-nordbord/"><b>ForceDecks + NordBord Reports</b><span>CMJ and hamstring testing reports from VALD Hub exports.</span></a><a class="card" href="/warm-up-builder/"><b>Warm-Up Builder</b><span>Five-block team warm-ups for a day or a week, as PDF or Word.</span></a><a class="card" href="/smartspeed-profile/"><b>SmartSpeed Speed Profile</b><span>Velocity by sprint phase from SmartSpeed split gates.</span></a><a class="card" href="/performance-radar/"><b>Performance Radar</b><span>Six-axis team and athlete radar PDFs for coaches. Staff only.</span></a><a class="card" href="/ratio-calculator/"><b>Ratio Calculator</b><span>EUR, DSI, RSImod, ASR, COD deficit and asymmetry with squad z-scores.</span></a><a class="card" href="/gps-chart-bench/"><b>GPS Chart Bench</b><span>One simulated practice charted in three chart libraries.</span></a><a class="card" href="/training-zones/"><b>Training Zones Planner — Staff Instruction Sheet</b><span>How to plan each day&#x27;s zone and check it in the Training Zones Planner.</span></a><a class="card" href="/md-proximity/"><b>MD-Proximity Monitoring Digest</b><span>Column lists, export routes and report layouts behind Monitoring the Week.</span></a></div>
+</main></body></html>
