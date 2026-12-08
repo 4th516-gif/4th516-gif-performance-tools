@@ -1,0 +1,212 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ratio Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: department in-house tool, same tokens as the Sport Science Field Guide. Inputs on top, results table below with optional squad z-scores. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#16202A; --muted:#566573; --line:#D4DBE2;
+  --accent:#0A5FC4; --accent-soft:#E2EDFA; --warn:#A44D06; --warn-soft:#FCF0E1; --good:#17784A; --good-soft:#E3F4EA;
+  --judge:#6B3FA0; --judge-soft:#F1EAFA;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1317; --surface:#161E25; --ink:#E4EAF0; --muted:#98A6B3; --line:#2A3540;
+  --accent:#62A6F2; --accent-soft:#152739; --warn:#F0A657; --warn-soft:#2C2114; --good:#56C590; --good-soft:#132A1F;
+  --judge:#C3A3F0; --judge-soft:#241A33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1317; --surface:#161E25; --ink:#E4EAF0; --muted:#98A6B3; --line:#2A3540;
+  --accent:#62A6F2; --accent-soft:#152739; --warn:#F0A657; --warn-soft:#2C2114; --good:#56C590; --good-soft:#132A1F;
+  --judge:#C3A3F0; --judge-soft:#241A33; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:20px;padding-block:0 56px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,6vw,3.6rem);font-weight:700;text-transform:uppercase;letter-spacing:.01em;margin-block:6px 10px}
+h2{font-size:1.35rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:28px 0 10px}
+p{margin:0 0 .7rem}
+.kicker{font-family:var(--mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mast{padding-block:36px 20px;border-bottom:3px solid var(--ink);margin-bottom:20px}
+.mast p{max-width:72ch;color:var(--muted)}
+.note{color:var(--muted);font-size:.88rem}
+.chip{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;white-space:nowrap;border:1px solid transparent}
+.c-m{background:var(--warn-soft);color:var(--warn)}
+.c-j{background:var(--judge-soft);color:var(--judge);border-color:var(--judge)}
+.c-pilot{background:var(--warn-soft);color:var(--warn)}
+
+.panel{background:var(--surface);border:1px solid var(--line);padding:16px 18px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:0;margin-bottom:8px}
+.fields{display:grid;gap:8px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;gap:10px;align-items:center;font-size:.92rem}
+input[type=number]{font-family:var(--mono);font-size:.9rem;padding:5px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;border-radius:0}
+input[type=number]:focus,input[type=radio]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input:disabled{opacity:.45}
+.mode{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:12px}
+.mode label{display:flex;gap:8px;grid-template-columns:none;align-items:center;cursor:pointer}
+.thr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+button{font:600 .95rem/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase;background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:600;font-size:.98rem;letter-spacing:.05em;text-transform:uppercase;background:var(--accent-soft)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-size:.86rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+td input[type=number]{width:5.6rem;padding:3px 6px;font-size:.82rem}
+td.read{min-width:240px}
+.read small{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.checks div{background:var(--surface);border:1px solid var(--line);padding:12px 14px;font-size:.92rem;min-width:0}
+.checks b{display:block;font-family:var(--display);font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+
+@media (max-width:900px){.groups,.checks{grid-template-columns:minmax(0,1fr)}.thr{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.wrap{padding-inline:16px}}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <span class="kicker">Performance department · in-house tool · <span class="chip c-pilot">Pilot</span></span>
+  <h1>Ratio Calculator</h1>
+  <p>Turns raw test scores into the derived ratios listed in the <a href="/field-guide/#formulas" target="_blank" rel="noopener">Field Guide formulas</a>. It shows each ratio next to the scores it was calculated from, a z-score against the squad when you enter the squad's mean and SD, and threshold reads only if a coach turns them on.</p>
+  <p class="note">The values filled in belong to an <strong>example athlete</strong>, not a real one. Nothing you enter is saved or sent anywhere, and the numbers reset when the page reloads. Formulas are Method; any threshold read is <span class="chip c-j">Coach judgement</span>, not a department standard.</p>
+</header>
+
+<h2>Scores</h2>
+<div class="panel"><div class="groups">
+  <fieldset><legend>ForceDecks</legend><div class="fields">
+    <label for="bm">Body mass (kg)<input id="bm" type="number" step="0.1" value="68"></label>
+    <label for="cmj">CMJ height (cm)<input id="cmj" type="number" step="0.1" value="32.0"></label>
+    <label for="sj">SJ height (cm)<input id="sj" type="number" step="0.1" value="29.0"></label>
+    <label for="ttto">CMJ time to take-off (s)<input id="ttto" type="number" step="0.01" value="0.80"></label>
+    <label for="cmjpf">CMJ peak force (N)<input id="cmjpf" type="number" step="1" value="1650"></label>
+    <label for="imtp">IMTP peak force (N)<input id="imtp" type="number" step="1" value="2400"></label>
+    <label for="slL">SL CMJ left (cm)<input id="slL" type="number" step="0.1" value="16.0"></label>
+    <label for="slR">SL CMJ right (cm)<input id="slR" type="number" step="0.1" value="14.5"></label>
+  </div></fieldset>
+  <fieldset><legend>SmartSpeed &amp; conditioning</legend><div class="fields">
+    <label for="fly">10 yd fly time (s)<input id="fly" type="number" step="0.01" value="1.25"></label>
+    <label for="lin">Linear time, same distance as COD test (s)<input id="lin" type="number" step="0.01" value="1.95"></label>
+    <label for="codL">505 turning left (s)<input id="codL" type="number" step="0.01" value="2.55"></label>
+    <label for="codR">505 turning right (s)<input id="codR" type="number" step="0.01" value="2.62"></label>
+    <label for="mas">Max aerobic speed (m/s)<input id="mas" type="number" step="0.01" value="4.00"></label>
+  </div></fieldset>
+  <fieldset><legend>Weight room (optional)</legend><div class="fields">
+    <label for="sq">Back squat 1RM (kg)<input id="sq" type="number" step="0.5" value="85"></label>
+  </div>
+  <p class="note" style="margin-top:10px">Leave any box empty and the ratios that need it are skipped. MAS should come from a time trial or test that gives maximal aerobic speed; V<sub>IFT</sub> from the 30-15 IFT is higher than MAS and gives a smaller ASR.</p></fieldset>
+</div></div>
+
+<h2>Thresholds</h2>
+<div class="panel">
+  <div class="mode" role="radiogroup" aria-label="Threshold mode">
+    <label><input type="radio" name="mode" id="modeNone" value="none" checked> Department standard: no cut-offs (raw scores and z only)</label>
+    <label><input type="radio" name="mode" id="modeJudge" value="judge"> Coach judgement: show threshold reads</label>
+  </div>
+  <div class="thr">
+    <label for="tDsiLo">DSI: ballistic emphasis below<input id="tDsiLo" type="number" step="0.01" value="0.60"></label>
+    <label for="tDsiHi">DSI: maximal-strength emphasis above<input id="tDsiHi" type="number" step="0.01" value="0.80"></label>
+    <label for="tRel">Back squat ÷ BM: "relatively strong" at<input id="tRel" type="number" step="0.1" value="2.0"></label>
+    <label for="tAsym">SL CMJ asymmetry worth a retest (%)<input id="tAsym" type="number" step="0.5" value="15"></label>
+    <label for="tEurLo">EUR: low (no published value)<input id="tEurLo" type="number" step="0.01" placeholder="squad tertile"></label>
+    <label for="tEurHi">EUR: high (no published value)<input id="tEurHi" type="number" step="0.01" placeholder="squad tertile"></label>
+  </div>
+  <p class="note" style="margin-top:10px">Starting values: DSI 0.60 / 0.80 from Sheppard et al. (2011); 2 × body mass from Suchomel et al. (2016, narrative review); 15% from Bourne et al. (2015), which concerns NordBord imbalance, not CMJ. None is validated in collegiate women. EUR has no published cut-off: use your squad's lower and upper thirds. <button type="button" id="resetThr">Reset starting values</button></p>
+</div>
+
+<h2>Results</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Measure</th><th>Formula</th><th>Value</th><th>Squad mean</th><th>Squad SD</th><th>z</th><th>Read</th></tr></thead>
+  <tbody id="out"></tbody>
+</table></div>
+<p class="note">z = (athlete − squad mean) ÷ squad SD. For times and the COD deficit, a negative z is better. Use separate squad norms for each sex, as the Field Guide requires.</p>
+
+<h2>Before acting on a ratio</h2>
+<div class="checks">
+  <div><b>1 · Beyond noise?</b>Both raw scores must have moved by more than their CV (Field Guide, Chapter 1). A ratio carries the error of both tests.</div>
+  <div><b>2 · Which side moved?</b>A ratio can change because either score changed. DSI often <em>falls</em> after strength training because IMTP rises faster (Comfort et al., 2018).</div>
+  <div><b>3 · Do measures agree?</b>Act on a pattern, such as low DSI, high relative strength and a low RSImod together, not on one ratio.</div>
+  <div><b>4 · Retest decides</b>A ratio sets the starting emphasis. Profile-matched training is not proven (Lindberg et al., 2021), so the retest decides what comes next.</div>
+</div>
+</div>
+
+<script>
+(function(){
+  var scoreIds=["bm","cmj","sj","ttto","cmjpf","imtp","slL","slR","fly","lin","codL","codR","mas","sq"];
+  var thrIds=["tDsiLo","tDsiHi","tRel","tAsym","tEurLo","tEurHi"];
+  var thrDefaults={tDsiLo:"0.60",tDsiHi:"0.80",tRel:"2.0",tAsym:"15",tEurLo:"",tEurHi:""};
+  var rows=[
+    {k:"eur",name:"EUR (eccentric utilisation ratio)",f:"CMJ ÷ SJ",d:3},
+    {k:"psa",name:"Pre-stretch augmentation",f:"(CMJ − SJ) ÷ SJ × 100",d:1,u:"%"},
+    {k:"rsim",name:"RSImod",f:"CMJ (m) ÷ TTTO (s)",d:2},
+    {k:"dsi",name:"Dynamic strength index",f:"CMJ PF ÷ IMTP PF",d:2},
+    {k:"rel",name:"Relative IMTP",f:"IMTP PF ÷ BM",d:1,u:" N/kg"},
+    {k:"allo",name:"Allometric IMTP",f:"IMTP PF ÷ BM^0.67",d:0},
+    {k:"sqr",name:"Relative back squat",f:"1RM ÷ BM",d:2,u:" × BM"},
+    {k:"mss",name:"Max sprint speed",f:"9.144 ÷ 10 yd fly",d:2,u:" m/s"},
+    {k:"asr",name:"Anaerobic speed reserve",f:"MSS − MAS",d:2,u:" m/s"},
+    {k:"codL",name:"COD deficit, turning left",f:"505 L − linear",d:2,u:" s",low:true},
+    {k:"codR",name:"COD deficit, turning right",f:"505 R − linear",d:2,u:" s",low:true},
+    {k:"asym",name:"SL CMJ asymmetry",f:"(L − R) ÷ max(L, R) × 100",d:1,u:"%"}
+  ];
+  var tbody=document.getElementById("out");
+  tbody.innerHTML=rows.map(function(r){
+    return '<tr><td>'+r.name+'</td><td><code>'+r.f+'</code></td><td class="num" id="v-'+r.k+'">—</td>'+
+      '<td><input type="number" step="any" id="m-'+r.k+'" aria-label="Squad mean, '+r.name+'"></td>'+
+      '<td><input type="number" step="any" id="s-'+r.k+'" aria-label="Squad SD, '+r.name+'"></td>'+
+      '<td class="num" id="z-'+r.k+'">—</td><td class="read" id="r-'+r.k+'"></td></tr>';
+  }).join("");
+
+  function num(id){var el=document.getElementById(id);if(!el||el.value==="")return NaN;var x=parseFloat(el.value);return isFinite(x)?x:NaN;}
+  function ok(){for(var i=0;i<arguments.length;i++){if(!isFinite(arguments[i]))return false;}return true;}
+  function judge(t){return ' <span class="chip c-j">Coach judgement</span><small>'+t+'</small>';}
+
+  function render(){
+    var g={};scoreIds.forEach(function(i){g[i]=num(i);});
+    var t={};thrIds.forEach(function(i){t[i]=num(i);});
+    var useJ=document.getElementById("modeJudge").checked;
+    thrIds.forEach(function(i){document.getElementById(i).disabled=!useJ;});
+    var v={},read={};
+    if(ok(g.cmj,g.sj)&&g.sj>0){v.eur=g.cmj/g.sj;v.psa=(g.cmj-g.sj)/g.sj*100;
+      read.eur="How much the countermovement adds. Mostly time to build force before the push, not stored elastic energy (Bobbert et al., 1996). Check the SJ trace had no dip.";
+      if(useJ){if(isFinite(t.tEurLo)&&v.eur<t.tEurLo)read.eur+=judge("Low for the squad: stretch-shortening work may help more than strength alone.");
+        else if(isFinite(t.tEurHi)&&v.eur>t.tEurHi)read.eur+=judge("High for the squad: the push itself may be the limiter. Check SJ height and IMTP.");}
+      read.psa="Same information as EUR, written as a percentage.";}
+    if(ok(g.cmj,g.ttto)&&g.ttto>0){v.rsim=(g.cmj/100)/g.ttto;read.rsim="Big rock. Read against her own baseline and CV, not the squad.";}
+    if(ok(g.cmjpf,g.imtp)&&g.imtp>0){v.dsi=g.cmjpf/g.imtp;read.dsi="Driven mostly by IMTP force (Suchomel et al., 2020). Report both raw scores beside it.";
+      if(useJ&&ok(t.tDsiLo,t.tDsiHi)){if(v.dsi<t.tDsiLo)read.dsi+=judge("Below "+t.tDsiLo+": ballistic and explosive emphasis.");else if(v.dsi>t.tDsiHi)read.dsi+=judge("Above "+t.tDsiHi+": maximal-strength emphasis.");else read.dsi+=judge("Between thresholds: combined strength and power.");}}
+    if(ok(g.imtp,g.bm)&&g.bm>0){v.rel=g.imtp/g.bm;v.allo=g.imtp/Math.pow(g.bm,0.67);read.rel="Force for the body she has to move. Penalises heavier athletes.";read.allo="Use when ranking across body sizes or positions.";}
+    if(ok(g.sq,g.bm)&&g.bm>0){v.sqr=g.sq/g.bm;read.sqr="Strength relative to body mass.";
+      if(useJ&&isFinite(t.tRel)){read.sqr+=v.sqr>=t.tRel?judge("At or above "+t.tRel+" × BM: strength can move to maintenance; spend the budget on what limits her."):judge("Below "+t.tRel+" × BM: strength stays a priority.");}}
+    if(ok(g.fly)&&g.fly>0){v.mss=9.144/g.fly;read.mss=(v.mss*2.237).toFixed(1)+" mph. Set this as her PlayerData max speed.";}
+    if(ok(v.mss,g.mas)){v.asr=v.mss-g.mas;read.asr="Speed range above aerobic speed (ratio MSS ÷ MAS = "+(v.mss/g.mas).toFixed(2)+"). Compare within the squad; there is no target value.";}
+    if(ok(g.codL,g.lin)){v.codL=g.codL-g.lin;read.codL="Turning cost beyond linear speed (Nimphius et al., 2016). Distances must match.";}
+    if(ok(g.codR,g.lin)){v.codR=g.codR-g.lin;read.codR="Compare the two sides as a trend, not one test.";}
+    if(ok(g.slL,g.slR)&&Math.max(g.slL,g.slR)>0){v.asym=(g.slL-g.slR)/Math.max(g.slL,g.slR)*100;read.asym="+ = left higher. Asymmetry scores are unreliable; read direction across several tests (Moreno-Azze et al., 2026).";
+      if(useJ&&isFinite(t.tAsym)&&Math.abs(v.asym)>=t.tAsym)read.asym+=judge("At or beyond "+t.tAsym+"%: retest before acting; refer pain to the athletic trainer.");}
+
+    rows.forEach(function(r){
+      var val=v[r.k],vc=document.getElementById("v-"+r.k),zc=document.getElementById("z-"+r.k),rc=document.getElementById("r-"+r.k);
+      vc.textContent=isFinite(val)?val.toFixed(r.d)+(r.u||""):"—";
+      var m=num("m-"+r.k),s=num("s-"+r.k);
+      if(isFinite(val)&&ok(m,s)&&s>0){var z=(val-m)/s;zc.textContent=(z>=0?"+":"")+z.toFixed(2)+(r.low?" (lower better)":"");}else zc.textContent="—";
+      rc.innerHTML=isFinite(val)?(read[r.k]||""):'<small>Needs the scores this formula uses.</small>';
+    });
+  }
+  document.addEventListener("input",function(e){if(e.target.matches("input"))render();});
+  document.addEventListener("change",function(e){if(e.target.name==="mode")render();});
+  document.getElementById("resetThr").addEventListener("click",function(){thrIds.forEach(function(i){document.getElementById(i).value=thrDefaults[i];});render();});
+  render();
+})();
+</script>
+
+</body></html>
