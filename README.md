@@ -1,32 +1,19 @@
 # Performance Department Tools — Vercel site
 
-Static site built from claude.ai artifacts. No build step: Vercel serves `public/`.
+Static site built from claude.ai artifacts. Vercel serves `public/` with no build step, so commit `public/` after rebuilding.
 
-- `public/` — the site (one folder per tool, landing page at `/`, libraries in `/vendor/`)
-- `content/` — hand-written pages (Research Notes) rendered into `public/` by `build.py`
-- `middleware.js` — staff login for the whole site (see below)
-- `vercel.json` — clean URLs with trailing slashes; no install step
-- `build.py` — `python3 -I build.py --refresh` re-applies page fixes (language, description, analytics)
-  and rebuilds the landing page and `content/` pages. Plain `build.py` regenerates everything from
-  the original artifact downloads and only runs in the original session.
-- `tests/smoke.mjs` — `npm install && npm test` loads every page in a headless browser and fails on
-  script errors, failed requests, or a missing title/language/description. Runs on every pull request.
+- `src/tools/<slug>/` — each tool's page (`index.html`) and any files it uses
+- `src/docs/<slug>.frag.html` — body of each staff sheet; `build.py` wraps it in the shared page style
+- `public/` — the built site (one folder per tool, landing page at `/`, libraries in `/vendor/`)
+- `vercel.json` — clean URLs with trailing slashes
+- `build.py` — rebuilds `public/` from `src/`
 
-## Staff login
+## Change a tool
 
-Every page asks for one shared username and password (HTTP Basic auth in `middleware.js`).
-Set both in Vercel → project **performance-tools** → Settings → Environment Variables, for
-Production and Preview:
+1. Edit `src/tools/<slug>/index.html`, or replace it with a fresh HTML export of the tool's claude.ai artifact.
+2. Run `python3 -I build.py`. It points claude.ai links at the site's own pages, swaps CDN scripts for `/vendor/` copies and adds a plain download to Performance Radar.
+3. Commit `src/` and `public/` together.
 
-- `SITE_USER`
-- `SITE_PASSWORD` (mark as Sensitive)
+To add a tool, put its folder in `src/tools/` and add a row to `PAGES` in `build.py` (a staff sheet goes in `src/docs/` and `DOCS`).
 
-Then redeploy. Until both are set, the site shows "locked" instead of opening up.
-To change the password, edit the variable and redeploy.
-
-## Analytics
-
-Every page loads Vercel Web Analytics. Turn it on once in the project's **Analytics** tab;
-no cookies, and page views appear there.
-
-Deploy: `vercel deploy --prod` from this folder (Output Directory: `public`, Framework: Other).
+Deploy: `vercel deploy` from this folder (Output Directory: `public`, Framework: Other).

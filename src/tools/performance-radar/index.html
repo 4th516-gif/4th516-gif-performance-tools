@@ -1,0 +1,609 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Performance Radar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column, matching the department's VALD and GPS report tools. Report cards on top, preview as paper pages, data and setup below. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#16202A; --muted:#566573; --line:#D4DBE2;
+  --accent:#002D72; --accent-soft:#E2EDFA; --onaccent:#FFFFFF; --spirit:#68ACE5; --good:#17784A; --warn:#A44D06; --paper-shadow:rgba(22,32,42,.16);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1317; --surface:#161E25; --ink:#E4EAF0; --muted:#98A6B3; --line:#2A3540;
+  --accent:#68ACE5; --accent-soft:#152739; --onaccent:#0E1317; --spirit:#68ACE5; --good:#56C590; --warn:#F0A657; --paper-shadow:rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1317; --surface:#161E25; --ink:#E4EAF0; --muted:#98A6B3; --line:#2A3540;
+  --accent:#68ACE5; --accent-soft:#152739; --onaccent:#0E1317; --spirit:#68ACE5; --good:#56C590; --warn:#F0A657; --paper-shadow:rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-size:clamp(2rem,6vw,3rem);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+.kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:72ch;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px 18px;min-width:0}
+h2{font-family:var(--display);font-size:1.15rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+label,.lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+select,input[type=file],input[type=text],input[type=date],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px 10px;min-height:40px;max-width:100%}
+select{min-width:200px}
+input[type=number]{width:9ch}
+textarea{width:100%;min-height:120px;resize:vertical;font-family:var(--mono);font-size:.82rem}
+button{font:inherit;font-weight:600;cursor:pointer;min-height:40px;padding:8px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--onaccent)}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.staff{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;font-size:.95rem}
+.staff b{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;display:block;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rc{background:var(--surface);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rc h3{font-family:var(--display);font-size:1.5rem;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin:0}
+.rc .q{font-size:.9rem;color:var(--muted);margin:0}
+.rc .meta{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.rc .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.rc .btns button{flex:1 1 130px}
+.rc[data-on=true]{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.rc select{width:100%;min-width:0}
+.status{font-size:.92rem;color:var(--muted);margin:0}
+.seg{display:inline-flex;flex-wrap:wrap}
+.seg button{background:var(--surface);color:var(--ink);border:1px solid var(--line);margin-right:-1px;font-family:var(--display);font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
+.seg button[aria-selected=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent);position:relative}
+figure{margin:0;min-width:0}
+figure .pg{background:#fff;box-shadow:0 2px 14px var(--paper-shadow);overflow:hidden;max-width:100%}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.slot{border:1px dashed var(--line);padding:10px 12px;min-width:0}
+.slot b{font-family:var(--display);font-size:1.05rem;letter-spacing:.05em;text-transform:uppercase}
+.slot span{display:block;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+.slot[data-ok=true]{border-style:solid;border-color:var(--good)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 22px;margin:14px 0 0;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:.92rem}
+.checks i{width:9px;height:9px;margin-top:7px;background:var(--good);display:block}
+.checks li.warn i{background:var(--warn)}
+.checks b{font-weight:600}
+.checks span{color:var(--muted);display:block;font-size:.86rem}
+.note{font-size:.86rem;color:var(--muted);max-width:80ch;margin:0}
+details summary{cursor:pointer;font-family:var(--display);font-size:1.15rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+details[open] summary{margin-bottom:12px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.setgrid input[type=text],.setgrid select{width:100%;min-width:0}
+.sub{font-family:var(--display);font-size:1.05rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 8px}
+.tbl{overflow-x:auto}
+.rules{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+.rules th,.rules td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+.rules th{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.rules td:first-child{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}select{min-width:0;width:100%}.field{flex:1 1 100%}}
+</style>
+<main>
+  <header>
+    <span class="kicker">Performance department · D3 coach reports · twice a year</span>
+    <h1>Performance Radar</h1>
+    <p class="lede">Six qualities on one chart: explosiveness, strength, acceleration, top speed, change of direction and work capacity. Load the VALD exports and bike results, pick a team position or an athlete, and save the coach PDF. Scores are set against the team's preseason testing, so the team can grow outward by the end of the season. Opens on example data. Nothing you load leaves this browser.</p>
+  </header>
+
+  <div class="staff"><b>Staff only</b>Share PDFs with sport coaches during their in-season period. Athletes never see radars.</div>
+
+  <section class="card" aria-labelledby="h-rep">
+    <h2 id="h-rep">Reports</h2>
+    <p class="status" id="status" style="margin-bottom:14px">Loading.</p>
+    <div class="grid" id="cards">
+      <article class="rc" data-type="team" data-on="true"><span class="kicker">Team radar</span><h3 id="t-team">-</h3>
+        <p class="q">Where did the team, or one position group, move between preseason and the end of the season?</p>
+        <div class="field"><label for="sel-pos">Position</label><select id="sel-pos"></select></div>
+        <div class="meta" id="m-team"></div>
+        <div class="btns"><button type="button" data-act="team">Save PDF</button></div></article>
+      <article class="rc" data-type="ind" data-on="false"><span class="kicker">Individual radar</span><h3 id="t-ind">-</h3>
+        <p class="q">How has one athlete changed against the team's preseason scale and her position group?</p>
+        <div class="field"><label for="sel-ipos">Position filter</label><select id="sel-ipos"></select></div>
+        <div class="field"><label for="sel-ath">Athlete</label><select id="sel-ath"></select></div>
+        <div class="meta" id="m-ind"></div>
+        <div class="btns"><button type="button" data-act="ind">Save PDF</button><button type="button" class="ghost" data-act="all">All athletes (PDF)</button></div></article>
+    </div>
+    <p class="status" id="savemsg" style="margin-top:12px" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h-prev" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between"><h2 id="h-prev" style="margin:0">Preview</h2>
+      <div class="seg" role="tablist" aria-label="Preview report" id="seg">
+        <button role="tab" data-type="team" aria-selected="true" type="button">Team</button>
+        <button role="tab" data-type="ind" aria-selected="false" type="button">Individual</button>
+      </div></div>
+    <figure><figcaption id="cap">Letter landscape · one page</figcaption><div class="pg" id="page"></div></figure>
+  </section>
+
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data">Data</h2>
+    <p class="note">Choose all the files at once. Export from VALD Hub as .csv from the start of preseason to today, header row kept: ForceDecks CMJ and Isometric Belt Squat (one file or two), and SmartSpeed (all tests). Bike results and the roster can be CSV files too (columns Athlete, Date, Distance and Athlete, Position), or typed below.</p>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label for="file">Exports and lists (.csv)</label><input id="file" type="file" accept=".csv,text/csv,text/plain" multiple></div>
+      <button id="btn-sample" class="ghost" type="button">Use example team</button>
+      <button id="btn-clear" class="ghost" type="button">Clear loaded files</button>
+    </div>
+    <div class="files">
+      <div class="slot" id="slot-fd"><b>ForceDecks</b><span id="f-fd">No file</span></div>
+      <div class="slot" id="slot-ss"><b>SmartSpeed</b><span id="f-ss">No file</span></div>
+      <div class="slot" id="slot-bike"><b>Bike</b><span id="f-bike">None</span></div>
+      <div class="slot" id="slot-ro"><b>Roster</b><span id="f-ro">None</span></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="field"><label for="roster">Roster · Athlete, Position (one per line)</label><textarea id="roster" spellcheck="false"></textarea></div>
+      <div class="field"><label for="bike">Bike · Athlete, Date, Distance in metres</label><textarea id="bike" spellcheck="false"></textarea></div>
+    </div>
+    <p class="note" style="margin-top:6px">Names must match VALD exactly. SmartSpeed names are GivenName plus FamilyName. An athlete in the data but not on the roster is kept as "No position".</p>
+    <h3 class="sub">Upload check</h3>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="card">
+    <details id="setup">
+      <summary>Setup for this sport</summary>
+      <p class="note">One setting per sport, fixed for the year. Test names ignore spaces and capitals. Settings reset to the department defaults each time the page opens.</p>
+      <h3 class="sub">Team and windows</h3>
+      <div class="setgrid">
+        <div class="field"><label for="c-sport">Sport</label><input type="text" id="c-sport" autocomplete="off"></div>
+        <div class="field"><label for="c-team">Team</label><input type="text" id="c-team" autocomplete="off"></div>
+        <div class="field"><label for="c-season">Season</label><input type="text" id="c-season" autocomplete="off"></div>
+        <div class="field"><label for="c-dates">Dates in the files</label><select id="c-dates"><option value="auto">Detect per file</option><option value="MDY">Month first (M/D/Y)</option><option value="DMY">Day first (D/M/Y)</option></select></div>
+        <div class="field"><label for="c-p1">Preseason from</label><input type="date" id="c-p1"></div>
+        <div class="field"><label for="c-p2">Preseason to</label><input type="date" id="c-p2"></div>
+        <div class="field"><label for="c-e1">End of season from</label><input type="date" id="c-e1"></div>
+        <div class="field"><label for="c-e2">End of season to</label><input type="date" id="c-e2"></div>
+      </div>
+      <h3 class="sub">Proxies for the six axes</h3>
+      <div class="setgrid">
+        <div class="field"><label for="c-cmj">Explosiveness · ForceDecks test</label><input type="text" id="c-cmj" list="fdtests" autocomplete="off"></div>
+        <div class="field"><label for="c-cmjcol">Explosiveness · jump height column</label><input type="text" id="c-cmjcol" autocomplete="off"></div>
+        <div class="field"><label for="c-iso">Strength · ForceDecks test</label><input type="text" id="c-iso" list="fdtests" autocomplete="off"></div>
+        <div class="field"><label for="c-acc">Acceleration · SmartSpeed test</label><input type="text" id="c-acc" list="sstests" autocomplete="off"></div>
+        <div class="field"><label for="c-fly">Top speed · fly test for this sport</label><input type="text" id="c-fly" list="sstests" autocomplete="off"></div>
+        <div class="field"><label for="c-cod">Change of direction · SmartSpeed test</label><input type="text" id="c-cod" list="sstests" autocomplete="off"></div>
+        <div class="field"><label for="c-side">5-0-5 with only one side</label><select id="c-side"><option value="blank">Leave the axis blank (department rule)</option><option value="best">Use the best time</option></select></div>
+        <div class="field"><label for="c-bikes">Work capacity · bike test length (s)</label><input type="number" id="c-bikes" min="30" step="1"></div>
+      </div>
+      <h3 class="sub">Goalie / keeper repeated acceleration</h3>
+      <div class="setgrid">
+        <div class="field"><label for="c-gpos">Goalie positions (comma list)</label><input type="text" id="c-gpos" autocomplete="off"></div>
+        <div class="field"><label for="c-gtest">SmartSpeed test (one row per rep)</label><input type="text" id="c-gtest" list="sstests" autocomplete="off"></div>
+        <div class="field"><label for="c-gyd">Rep distance (yd)</label><input type="number" id="c-gyd" min="1" step="1"></div>
+        <div class="field"><label for="c-gcut">Good to go if drop-off under (%)</label><input type="number" id="c-gcut" min="1" step="0.5"></div>
+      </div>
+      <datalist id="fdtests"></datalist><datalist id="sstests"></datalist>
+      <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="btn-reset">Reset to department defaults</button></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>How the scores work</summary>
+      <div class="tbl"><table class="rules">
+        <thead><tr><th>Step</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td>Two test windows a year: preseason and end of season. Results outside both windows are ignored.</td></tr>
+          <tr><td>Athlete value</td><td>Best result per athlete, window and axis. Zero and blank values are ignored. Change of direction is the mean of the best Left and best Right 5-0-5 times; both are needed. Strength is belt squat peak force divided by body mass (N/kg). Top speed is the fly split turned into mph. Work capacity is bike distance divided by the test length (m/s).</td></tr>
+          <tr><td>Reference</td><td>Team mean and SD of the preseason values (all athletes on the page). Both windows are scored against it, so the team can grow outward. Fewer than 12 athletes on an axis is flagged in the upload check.</td></tr>
+          <tr><td>Radar score</td><td>50 + 10 × z, where z = (value − mean) ÷ SD. Times are flipped so faster plots outward. Capped at 25 and 75. 50 = team average at preseason.</td></tr>
+          <tr><td>Team view</td><td>Medians of the athletes' radar scores and raw values, for all positions or one. Never z-scored within a position.</td></tr>
+          <tr><td>Individual view</td><td>Her preseason (dashed) and end of season (solid), with her position median (thin grey) from the end of season, or preseason when she has no end-of-season results.</td></tr>
+          <tr><td>Goalie box</td><td>Latest test date in each window, so a make-up attempt replaces a dropped one. Fastest, slowest and average rep speed; drop-off = (slowest − fastest) ÷ fastest rep time.</td></tr>
+          <tr><td>Not shown</td><td>No flags, rankings, radar area or overall score. Missing results are left off the chart, never plotted as zero.</td></tr>
+        </tbody></table></div>
+      <p class="note" style="margin-top:8px">Same rules as the Performance Radar Excel workbook (spec v1). Example data is synthetic, with anonymous athlete IDs.</p>
+    </details>
+  </section>
+</main>
+
+<script src="/vendor/jspdf-2.5.1.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const HER="#002D72",SPI="#68ACE5",GRY="#8C939A",INK="#16202A",MUT="#566573",LINE="#D4DBE2",SOFT="#EEF4FB";
+const MPH=3600/1760, AX=[
+  {k:"exp",name:"Explosiveness",unit:"cm",dir:1,dp:1},
+  {k:"str",name:"Strength",unit:"N/kg",dir:1,dp:1},
+  {k:"acc",name:"Acceleration",unit:"s",dir:-1,dp:2},
+  {k:"top",name:"Top speed",unit:"mph",dir:1,dp:1},
+  {k:"cod",name:"Change of direction",unit:"s",dir:-1,dp:2},
+  {k:"wrk",name:"Work capacity",unit:"m/s",dir:1,dp:2}];
+const DEF={sport:"Example Sport",team:"Women",season:"2025-26",dates:"auto",p1:"2026-01-12",p2:"2026-01-23",e1:"2026-04-27",e2:"2026-05-08",
+  cmj:"CMJ",cmjcol:"Jump Height (Imp-Mom) [cm]",iso:"ISOSQT",acc:"1+10yd",fly:"Build 20yd Fly 10yd",cod:"5-0-5 Drill",side:"blank",bikes:300,
+  gpos:"Goalkeeper, Goalie, Keeper, GK",gtest:"10x10yd Repeat",gyd:10,gcut:10};
+const CFG_IDS={sport:"c-sport",team:"c-team",season:"c-season",dates:"c-dates",p1:"c-p1",p2:"c-p2",e1:"c-e1",e2:"c-e2",cmj:"c-cmj",cmjcol:"c-cmjcol",iso:"c-iso",acc:"c-acc",fly:"c-fly",cod:"c-cod",side:"c-side",bikes:"c-bikes",gpos:"c-gpos",gtest:"c-gtest",gyd:"c-gyd",gcut:"c-gcut"};
+const KEY="perf-radar-setup-v1";
+const S={files:{fd:[],ss:[]},sample:false,model:null,preview:"team"};
+
+/* ---------- small helpers ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function say(t){$("savemsg").textContent=t;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function natural(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"});}
+function normT(s){return String(s||"").toLowerCase().replace(/[\s_\-]/g,"");}
+function median(a){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function mean(a){return a.reduce((x,y)=>x+y,0)/a.length;}
+function sd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));}
+function dayNum(y,m,d){const t=Date.UTC(y,m-1,d);return isNaN(t)?null:Math.round(t/864e5);}
+function isoDay(s){const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?dayNum(+m[1],+m[2],+m[3]):null;}
+function fmtDay(n){if(n==null)return"—";const d=new Date(n*864e5);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+"/"+String(d.getUTCFullYear()).slice(2);}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"report";}
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],cur="",q=false;text=String(text).replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true; else if(c===","){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[];}
+    else cur+=c;}
+  row.push(cur);if(row.some(x=>x.trim()!==""))rows.push(row);
+  return rows.map(r=>r.map(x=>x.trim()));
+}
+function hdrIdx(h){const m={};h.forEach((x,i)=>{const k=x.toLowerCase();if(!(k in m))m[k]=i;});return m;}
+function col(m,...names){for(const n of names){const k=n.toLowerCase();if(k in m)return m[k];}return -1;}
+function kindOf(h){
+  const m=hdrIdx(h),has=n=>n in m;
+  if(has("test type"))return"fd";
+  if(h.some(x=>/^cumulative\d+$/i.test(x))||(has("givenname")&&(has("test name")||has("name"))))return"ss";
+  if(has("position"))return"roster";
+  if(h.some(x=>/distance/i.test(x))&&(has("athlete")||has("name")))return"bike";
+  return null;
+}
+/* text dates: decide the order per file */
+function dateOrder(strs,fallback){
+  const forced=cfg().dates; if(forced!=="auto")return forced;
+  let dmy=false,mdy=false;
+  strs.forEach(s=>{const m=String(s).match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);if(!m)return;if(+m[1]>12)dmy=true;if(+m[2]>12)mdy=true;});
+  if(dmy&&!mdy)return"DMY"; if(mdy&&!dmy)return"MDY"; return fallback;
+}
+function parseDate(s,order){
+  s=String(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return dayNum(+m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);if(!m)return null;
+  let y=+m[3];if(y<100)y+=2000;const a=+m[1],b=+m[2];
+  const mo=order==="DMY"?b:a,d=order==="DMY"?a:b;if(mo<1||mo>12||d<1||d>31)return null;return dayNum(y,mo,d);
+}
+function num(x){if(x==null)return null;const v=parseFloat(String(x).replace(/,/g,""));return isFinite(v)?v:null;}
+
+/* ---------- read files into rows ---------- */
+function readFD(text,name){
+  const t=parseCSV(text),h=t[0],m=hdrIdx(h),out=[];
+  const iN=col(m,"name"),iT=col(m,"test type"),iD=col(m,"date"),order=dateOrder(t.slice(1).map(r=>r[iD]),"MDY");
+  t.slice(1).forEach(r=>{const o={};h.forEach((k,i)=>o[k.toLowerCase()]=r[i]);
+    out.push({src:"fd",file:name,ath:(r[iN]||"").trim(),test:normT(r[iT]),day:parseDate(r[iD],order),raw:o});});
+  return {rows:out,tests:[...new Set(t.slice(1).map(r=>r[iT]).filter(Boolean))]};
+}
+function sideOf(r,iSide,tag,test){
+  const s=String(iSide>=0?r[iSide]:"").trim().toLowerCase();
+  if(/^l(eft)?$/.test(s))return"L"; if(/^r(ight)?$/.test(s))return"R";
+  const t=(tag+" "+test).toLowerCase();
+  if(/\bleft\b|\(l\)|\bl$/.test(t))return"L"; if(/\bright\b|\(r\)|\br$/.test(t))return"R"; return null;
+}
+function readSS(text,name){
+  const t=parseCSV(text),h=t[0],m=hdrIdx(h),out=[];
+  const iG=col(m,"givenname"),iF=col(m,"familyname"),iTn=col(m,"test name")>=0?col(m,"test name"):col(m,"name"),iD=col(m,"date"),iTag=col(m,"tag","tags");
+  const iSide=h.findIndex(x=>/^(side|leg|direction|turn|turn side)$/i.test(x));
+  const cum=[],dis=[];h.forEach((x,i)=>{let mm=x.match(/^cumulative(\d+)$/i);if(mm)cum[+mm[1]]=i;mm=x.match(/^distance(\d+)$/i);if(mm)dis[+mm[1]]=i;});
+  const cumI=cum.map((v,k)=>[k,v]).filter(x=>x[1]!==undefined),iTot=col(m,"total time (s)","total time");
+  const splits=h.map((x,i)=>{const mm=x.match(/^split\s*(\d+)/i);return mm?[+mm[1],i]:null;}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+  const order=dateOrder(t.slice(1).map(r=>r[iD]),"DMY");
+  t.slice(1).forEach(r=>{
+    const ath=(((iG>=0?r[iG]:"")+" "+(iF>=0?r[iF]:"")).trim());
+    let total=null,last=null,lastD=null;
+    if(cumI.length){const cs=[],ds=[];cumI.forEach(([k,i])=>{const v=num(r[i]);if(v!=null&&v>0){cs.push(v);ds.push(dis[k]!==undefined?num(r[dis[k]]):null);}});
+      if(cs.length){total=cs[cs.length-1];last=cs.length>1?cs[cs.length-1]-cs[cs.length-2]:cs[0];lastD=ds[ds.length-1];}}
+    else{total=num(r[iTot]);const sv=splits.map(s=>num(r[s[1]])).filter(v=>v!=null&&v>0);last=sv.length?sv[sv.length-1]:total;}
+    const tag=iTag>=0?r[iTag]||"":"",tn=iTn>=0?r[iTn]||"":"";
+    out.push({src:"ss",file:name,ath,test:normT(tn),day:parseDate(r[iD],order),total,last,lastD,side:sideOf(r,iSide,tag,tn)});
+  });
+  return {rows:out,tests:[...new Set(t.slice(1).map(r=>iTn>=0?r[iTn]:"").filter(Boolean))]};
+}
+function readList(text,kind){
+  const t=parseCSV(text);let h=t[0],m=hdrIdx(h),body=t.slice(1);
+  if(!kindOf(h)){h=kind==="roster"?["Athlete","Position"]:["Athlete","Date","Distance"];m=hdrIdx(h);body=t;}
+  const iA=col(m,"athlete","name");
+  if(kind==="roster"){const iP=col(m,"position");return body.map(r=>({ath:(r[iA]||"").trim(),pos:(r[iP]||"").trim()})).filter(x=>x.ath);}
+  const iD=col(m,"date"),iX=h.findIndex(x=>/distance/i.test(x)),order=dateOrder(body.map(r=>r[iD]),"MDY");
+  return body.map(r=>({ath:(r[iA]||"").trim(),day:parseDate(r[iD],order),dist:num(r[iX])})).filter(x=>x.ath);
+}
+
+/* ---------- settings ---------- */
+function cfg(){const c={};Object.keys(CFG_IDS).forEach(k=>{const el=$(CFG_IDS[k]);c[k]=el?el.value:DEF[k];});
+  c.bikes=num(c.bikes)||300;c.gyd=num(c.gyd)||10;c.gcut=(num(c.gcut)||10)/100;return c;}
+function setCfg(c){Object.keys(CFG_IDS).forEach(k=>{$(CFG_IDS[k]).value=c[k]!=null?c[k]:DEF[k];});}
+function saveCfg(){} /* setup is not kept between visits */
+
+/* ---------- model ---------- */
+function build(){
+  const c=cfg(),W=[[isoDay(c.p1),isoDay(c.p2)],[isoDay(c.e1),isoDay(c.e2)]];
+  const win=d=>{if(d==null)return 0;for(let w=0;w<2;w++){const[a,b]=W[w];if(a!=null&&b!=null&&d>=a&&d<=b)return w+1;}return 0;};
+  const fd=[],ss=[],fdTests=new Set(),ssTests=new Set();
+  S.files.fd.forEach(f=>{const r=readFD(f.t,f.name);r.tests.forEach(x=>fdTests.add(x));fd.push(...r.rows);});
+  S.files.ss.forEach(f=>{const r=readSS(f.t,f.name);r.tests.forEach(x=>ssTests.add(x));ss.push(...r.rows);});
+  const roster=readList($("roster").value,"roster"),bike=readList($("bike").value,"bike");
+  const posOf={};roster.forEach(r=>{posOf[r.ath]=r.pos||"No position";});
+  const gset=c.gpos.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const isG=p=>gset.includes(String(p||"").toLowerCase());
+  const V={};const put=(a,w,k,v,side)=>{if(v==null||!(v>0)||!w||!a)return;const o=((V[a]=V[a]||{})[w]=V[a][w]||{});
+    const key=side?k+side:k,dir=k==="acc"||k==="cod"?-1:1;if(o[key]==null||(dir>0?v>o[key]:v<o[key]))o[key]=v;};
+  const tC=normT(c.cmj),tI=normT(c.iso),tA=normT(c.acc),tF=normT(c.fly),tD=normT(c.cod),tG=normT(c.gtest);
+  let bad=0,outside=0,codNoSide=0;const goal={};
+  fd.forEach(r=>{if(r.day==null){bad++;return;}const w=win(r.day);if(!w){outside++;return;}
+    if(r.test===tC)put(r.ath,w,"exp",num(r.raw[c.cmjcol.toLowerCase()]));
+    else if(r.test===tI){let v=num(r.raw["peak vertical force / bm [n/kg]"]);if(v==null){const f=num(r.raw["peak vertical force [n]"]),bw=num(r.raw["bw [kg]"]);v=f&&bw?f/bw:null;}put(r.ath,w,"str",v);}});
+  ss.forEach(r=>{if(r.day==null){bad++;return;}const w=win(r.day);if(!w){outside++;return;}
+    if(r.test===tA)put(r.ath,w,"acc",r.total);
+    else if(r.test===tF){const d=r.lastD||10;put(r.ath,w,"top",r.last?d/r.last*MPH:null);}
+    else if(r.test===tD){if(r.side)put(r.ath,w,"cod",r.total,r.side);else{codNoSide++;put(r.ath,w,"cod",r.total,"X");}}
+    else if(r.test===tG&&r.total>0){((goal[r.ath]=goal[r.ath]||{})[w]=goal[r.ath][w]||[]).push(r);}});
+  let bikeBad=0;bike.forEach(b=>{if(b.day==null){bikeBad++;return;}const w=win(b.day);if(!w){outside++;return;}put(b.ath,w,"wrk",b.dist!=null?b.dist/c.bikes:null);});
+  Object.keys(V).forEach(a=>[1,2].forEach(w=>{const o=V[a][w];if(!o)return;
+    if(o.codL!=null&&o.codR!=null)o.cod=(o.codL+o.codR)/2;
+    else if(c.side==="best"){const xs=[o.codL,o.codR,o.codX].filter(v=>v!=null);if(xs.length)o.cod=Math.min(...xs);}}));
+  const aths=Object.keys(V).concat(Object.keys(goal)).filter((x,i,a)=>a.indexOf(x)===i).sort(natural);
+  const notOnRoster=roster.length?aths.filter(a=>!(a in posOf)):[];
+  const pos=a=>posOf[a]||"No position";
+  const ref={};AX.forEach(ax=>{const xs=aths.map(a=>V[a]&&V[a][1]&&V[a][1][ax.k]).filter(v=>v!=null);ref[ax.k]={n:xs.length,mean:xs.length?mean(xs):null,sd:sd(xs)};});
+  const T=(v,ax)=>{const r=ref[ax.k];if(v==null||!r.sd)return null;return 50+10*Math.max(-2.5,Math.min(2.5,ax.dir*(v-r.mean)/r.sd));};
+  const G={};Object.keys(goal).forEach(a=>{G[a]={};[1,2].forEach(w=>{const rs=goal[a][w];if(!rs)return;const last=Math.max(...rs.map(r=>r.day));
+    const ts=rs.filter(r=>r.day===last).map(r=>r.total);const f=Math.min(...ts),s=Math.max(...ts),av=mean(ts);
+    G[a][w]={day:last,n:ts.length,fast:c.gyd/f*MPH,slow:c.gyd/s*MPH,avg:c.gyd/av*MPH,drop:(s-f)/f};});});
+  const posList=[];roster.forEach(r=>{const p=r.pos||"No position";if(!posList.includes(p))posList.push(p);});
+  aths.forEach(a=>{const p=pos(a);if(!posList.includes(p))posList.push(p);});
+  return {c,W,V,G,aths,pos,isG,ref,T,posList,bad,outside,codNoSide,bikeBad,notOnRoster,fdTests:[...fdTests],ssTests:[...ssTests],
+    counts:{fd:fd.length,ss:ss.length,bike:bike.length,roster:roster.length}};
+}
+function val(M,a,w,k){return M.V[a]&&M.V[a][w]?M.V[a][w][k]:null;}
+
+/* ---------- page model (pt, letter landscape 792 × 612) ---------- */
+const PW=792,PH=612;
+function P(){return [];}
+function txt(p,x,y,s,o){p.push(Object.assign({t:"text",x,y,s:String(s),size:9,color:INK},o||{}));}
+function wrap(s,size,w){const words=String(s).split(" "),lines=[];let cur="";const cw=size*0.5;
+  words.forEach(wd=>{const nx=cur?cur+" "+wd:wd;if(nx.length*cw>w&&cur){lines.push(cur);cur=wd;}else cur=nx;});if(cur)lines.push(cur);return lines;}
+function para(p,x,y,s,size,w,o){wrap(s,size,w).forEach((l,i)=>txt(p,x,y+i*size*1.3,l,Object.assign({size},o||{})));return y+wrap(s,size,w).length*size*1.3;}
+function fmt(v,dp){return v==null?"—":v.toFixed(dp);}
+function fmtCh(v,dp){return v==null?"—":(v>0?"+":"")+v.toFixed(dp);}
+
+function frame(p,M,title,line2){
+  p.push({t:"rect",x:0,y:0,w:PW,h:54,fill:HER});
+  txt(p,36,35,title,{size:19,bold:true,color:"#FFFFFF"});
+  const c=M.c;txt(p,PW-36,35,[c.sport,c.team,c.season].filter(Boolean).join("  ·  "),{size:10,color:"#FFFFFF",align:"right"});
+  txt(p,36,76,line2,{size:10,bold:true,color:HER});
+  txt(p,36,90,"Preseason "+fmtDay(M.W[0][0])+" – "+fmtDay(M.W[0][1])+"   ·   End of season "+fmtDay(M.W[1][0])+" – "+fmtDay(M.W[1][1]),{size:8.5,color:MUT});
+  para(p,36,552,"How to read: each spoke is one quality. 50 = team average at preseason; every 10 points is one standard deviation. Further out is better (times are flipped so faster plots outward). Dashed = preseason, solid = end of season. Missing results are left off.",8,PW-72,{color:INK});
+  p.push({t:"rect",x:36,y:578,w:PW-72,h:18,fill:HER});
+  txt(p,PW/2,590.5,"STAFF ONLY  ·  share with sport coaches as PDF during their in-season period  ·  never share with athletes",{size:8,bold:true,color:"#FFFFFF",align:"center"});
+}
+function radar(p,series,cx,cy,R){
+  const ang=i=>(-90+i*60)*Math.PI/180,pt=(i,v)=>{const r=(Math.max(20,Math.min(80,v))-20)/60*R;return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];};
+  [30,40,50,60,70,80].forEach(v=>{const pts=AX.map((_,i)=>pt(i,v));p.push({t:"poly",pts,closed:true,stroke:v===50?"#9AA5B1":LINE,lw:v===50?1.1:0.6});});
+  AX.forEach((ax,i)=>{const e=pt(i,80);p.push({t:"line",x1:cx,y1:cy,x2:e[0],y2:e[1],stroke:LINE,lw:0.6});
+    const a=ang(i),lx=cx+(R+12)*Math.cos(a),ly=cy+(R+12)*Math.sin(a)+3,al=Math.abs(Math.cos(a))<0.2?"center":(Math.cos(a)>0?"left":"right");
+    txt(p,lx,i===0?ly-4:(i===3?ly+8:ly),ax.name,{size:9.5,bold:true,color:INK,align:al});});
+  [30,40,50,60,70].forEach(v=>{const q=pt(0,v);txt(p,q[0]+3,q[1]+3,String(v),{size:6.5,color:MUT});});
+  series.forEach(s=>{
+    const pts=s.vals.map((v,i)=>v==null?null:pt(i,v));
+    if(s.fill&&pts.every(Boolean))p.push({t:"poly",pts,closed:true,fill:s.fill,op:0.14});
+    for(let i=0;i<6;i++){const a=pts[i],b=pts[(i+1)%6];if(a&&b)p.push({t:"line",x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:s.color,lw:s.lw,dash:s.dash});}
+    if(s.dots)pts.forEach(q=>{if(q)p.push({t:"circle",x:q[0],y:q[1],r:2.6,fill:s.color});});
+  });
+}
+function legend(p,x,y,items){let cx=x;items.forEach(it=>{p.push({t:"line",x1:cx,y1:y,x2:cx+22,y2:y,stroke:it.color,lw:it.lw,dash:it.dash});
+  txt(p,cx+27,y+3,it.label,{size:8.5,color:INK});cx+=27+it.label.length*4.6+18;});}
+function table(p,x,y,rows,lastHead){
+  const cols=[[x,"Axis",106,"left"],[x+150,"Preseason",0,"right"],[x+200,"End",0,"right"],[x+244,"Change",0,"right"],[x+290,lastHead,0,"right"]];
+  p.push({t:"rect",x,y,w:296,h:22,fill:HER});
+  cols.forEach(([cx,h,,al])=>txt(p,al==="right"?cx-4:cx+6,y+14.5,h,{size:8,bold:true,color:"#FFFFFF",align:al}));
+  rows.forEach((r,i)=>{const yy=y+22+i*38;if(i%2)p.push({t:"rect",x,y:yy,w:296,h:38,fill:SOFT});
+    p.push({t:"line",x1:x,y1:yy+38,x2:x+296,y2:yy+38,stroke:LINE,lw:0.6});
+    txt(p,x+6,yy+15,r.axis,{size:9.5,bold:true,color:HER});txt(p,x+6,yy+28,r.test,{size:7,color:MUT});
+    txt(p,x+146,yy+22,r.pre,{size:10,color:INK,align:"right"});txt(p,x+196,yy+22,r.end,{size:10,bold:true,color:INK,align:"right"});
+    txt(p,x+240,yy+22,r.ch,{size:9.5,bold:r.better===true,color:r.better===true?HER:(r.better===false?GRY:INK),align:"right"});
+    txt(p,x+286,yy+22,r.last,{size:9,color:r.lastMuted?MUT:INK,align:"right"});});
+  return y+22+rows.length*38;
+}
+function proxyLabel(ax,c){return {exp:"CMJ jump height",str:"Belt squat ISO peak force / BM",acc:c.acc,top:c.fly,cod:c.cod+", mean of L and R",wrk:"Bike "+Math.round(c.bikes/60*10)/10+"-min distance"}[ax.k]+" · "+ax.unit;}
+
+function teamPage(M,position){
+  const p=P(),inView=M.aths.filter(a=>position==="All positions"||M.pos(a)===position);
+  frame(p,M,"PERFORMANCE RADAR  ·  TEAM","Position: "+position+"   ·   Athletes in view: "+inView.length);
+  const med=(w,k,sc)=>{const xs=inView.map(a=>{const v=val(M,a,w,k);return sc?M.T(v,AX.find(x=>x.k===k)):v;}).filter(v=>v!=null);return median(xs);};
+  const pre=AX.map(ax=>med(1,ax.k,true)),end=AX.map(ax=>med(2,ax.k,true));
+  radar(p,[{vals:pre,color:SPI,lw:1.6,dash:[4,3],dots:true},{vals:end,color:HER,lw:2.2,fill:HER,dots:true}],250,322,152);
+  legend(p,120,524,[{label:"Preseason",color:SPI,lw:1.6,dash:[4,3]},{label:"End of season",color:HER,lw:2.2}]);
+  const rows=AX.map(ax=>{const a=med(1,ax.k,false),b=med(2,ax.k,false),ch=a!=null&&b!=null?b-a:null;
+    const n1=inView.filter(x=>val(M,x,1,ax.k)!=null).length,n2=inView.filter(x=>val(M,x,2,ax.k)!=null).length;
+    return {axis:ax.name,test:proxyLabel(ax,M.c),pre:fmt(a,ax.dp),end:fmt(b,ax.dp),ch:fmtCh(ch,ax.dp),better:ch==null||Math.abs(ch)<1e-9?null:ch*ax.dir>0,last:n1+" / "+n2};});
+  const yEnd=table(p,460,104,rows,"n pre / end");
+  para(p,460,yEnd+16,"Values are medians of each athlete's best result in the window. Radar points are medians of the athletes' radar scores against the whole team's preseason reference, so position groups share one scale.",7.5,296,{color:MUT,italic:true});
+  return p;
+}
+function indPage(M,a){
+  const p=P(),ps=M.pos(a),c=M.c;
+  frame(p,M,"PERFORMANCE RADAR  ·  INDIVIDUAL",a+"   ·   "+ps);
+  const hasEnd=AX.some(ax=>val(M,a,2,ax.k)!=null),wm=hasEnd?2:1,peers=M.aths.filter(x=>M.pos(x)===ps);
+  const pm=(k,sc)=>{const ax=AX.find(x=>x.k===k);return median(peers.map(x=>{const v=val(M,x,wm,k);return sc?M.T(v,ax):v;}).filter(v=>v!=null));};
+  radar(p,[{vals:AX.map(ax=>pm(ax.k,true)),color:GRY,lw:0.9},{vals:AX.map(ax=>M.T(val(M,a,1,ax.k),ax)),color:SPI,lw:1.6,dash:[4,3],dots:true},
+    {vals:AX.map(ax=>M.T(val(M,a,2,ax.k),ax)),color:HER,lw:2.2,fill:HER,dots:true}],250,322,152);
+  legend(p,84,524,[{label:"Position median",color:GRY,lw:0.9},{label:"Preseason",color:SPI,lw:1.6,dash:[4,3]},{label:"End of season",color:HER,lw:2.2}]);
+  const rows=AX.map(ax=>{const x=val(M,a,1,ax.k),y=val(M,a,2,ax.k),ch=x!=null&&y!=null?y-x:null;
+    return {axis:ax.name,test:proxyLabel(ax,c),pre:fmt(x,ax.dp),end:fmt(y,ax.dp),ch:fmtCh(ch,ax.dp),better:ch==null||Math.abs(ch)<1e-9?null:ch*ax.dir>0,last:fmt(pm(ax.k,false),ax.dp),lastMuted:true};});
+  let yy=table(p,460,104,rows,"Pos. median");
+  txt(p,460,yy+13,"Position median: "+ps+", "+(hasEnd?"end of season":"preseason")+" (n = "+peers.filter(x=>val(M,x,wm,"exp")!=null).length+" on Explosiveness)",{size:7.5,color:MUT,italic:true});
+  if(M.isG(ps)){yy+=26;const g=M.G[a]||{};
+    p.push({t:"rect",x:460,y:yy,w:296,h:18,fill:HER});
+    txt(p,466,yy+12.5,"GOALIE / KEEPER  ·  "+c.gtest.toUpperCase(),{size:8,bold:true,color:"#FFFFFF"});
+    yy+=18;txt(p,666,yy+12,"Preseason",{size:7.5,bold:true,color:HER,align:"right"});txt(p,750,yy+12,"End of season",{size:7.5,bold:true,color:HER,align:"right"});
+    const L=[["Test date",o=>fmtDay(o.day)],["Reps recorded",o=>String(o.n)],["Fastest rep speed (mph)",o=>o.fast.toFixed(1)],["Slowest rep speed (mph)",o=>o.slow.toFixed(1)],
+      ["Average rep speed (mph)",o=>o.avg.toFixed(1)],["Drop-off, fastest to slowest",o=>(o.drop*100).toFixed(1)+"%"],["Standard: drop-off under "+Math.round(c.gcut*1000)/10+"%",o=>o.drop<c.gcut?"Good to go":"Above standard"]];
+    L.forEach(([lab,f],i)=>{const y2=yy+24+i*12.5,last=i===L.length-1;txt(p,466,y2,lab,{size:8,color:INK,bold:last});
+      [[1,666],[2,750]].forEach(([w,x])=>txt(p,x,y2,g[w]?f(g[w]):"—",{size:8,bold:i>=5,color:last?HER:INK,align:"right"}));});
+  }
+  return p;
+}
+
+/* ---------- renderers ---------- */
+function svgRender(p){
+  const o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+PW+' '+PH+'" role="img" aria-label="Report page"><rect width="'+PW+'" height="'+PH+'" fill="#FFFFFF"/>'];
+  p.forEach(e=>{
+    if(e.t==="rect")o.push('<rect x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" fill="'+(e.fill||"none")+'"/>');
+    else if(e.t==="line")o.push('<line x1="'+e.x1.toFixed(2)+'" y1="'+e.y1.toFixed(2)+'" x2="'+e.x2.toFixed(2)+'" y2="'+e.y2.toFixed(2)+'" stroke="'+e.stroke+'" stroke-width="'+e.lw+'"'+(e.dash?' stroke-dasharray="'+e.dash.join(" ")+'"':"")+' fill="none"/>');
+    else if(e.t==="poly")o.push('<polygon points="'+e.pts.map(q=>q[0].toFixed(2)+","+q[1].toFixed(2)).join(" ")+'" fill="'+(e.fill||"none")+'"'+(e.op!=null?' fill-opacity="'+e.op+'"':"")+(e.stroke?' stroke="'+e.stroke+'" stroke-width="'+e.lw+'"':"")+'/>');
+    else if(e.t==="circle")o.push('<circle cx="'+e.x.toFixed(2)+'" cy="'+e.y.toFixed(2)+'" r="'+e.r+'" fill="'+e.fill+'"/>');
+    else if(e.t==="text")o.push('<text x="'+e.x.toFixed(2)+'" y="'+e.y.toFixed(2)+'" font-family="Helvetica, Arial, sans-serif" font-size="'+e.size+'" fill="'+e.color+'"'+(e.bold?' font-weight="700"':"")+(e.italic?' font-style="italic"':"")+' text-anchor="'+({left:"start",center:"middle",right:"end"}[e.align||"left"])+'">'+esc(e.s)+'</text>');
+  });
+  o.push("</svg>");return o.join("");
+}
+function pdfRender(doc,pages){
+  const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  pages.forEach((p,pi)=>{if(pi)doc.addPage("letter","landscape");
+    p.forEach(e=>{
+      if(e.t==="rect"){doc.setFillColor(...rgb(e.fill));doc.rect(e.x,e.y,e.w,e.h,"F");}
+      else if(e.t==="line"){doc.setDrawColor(...rgb(e.stroke));doc.setLineWidth(e.lw);doc.setLineDashPattern(e.dash||[],0);doc.line(e.x1,e.y1,e.x2,e.y2);doc.setLineDashPattern([],0);}
+      else if(e.t==="poly"){const d=e.pts.slice(1).map((q,i)=>[q[0]-e.pts[i][0],q[1]-e.pts[i][1]]);
+        let gs=false;if(e.fill){doc.setFillColor(...rgb(e.fill));if(e.op!=null&&doc.GState){try{doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:e.op}));gs=true;}catch(x){}}}
+        if(e.stroke){doc.setDrawColor(...rgb(e.stroke));doc.setLineWidth(e.lw);}
+        doc.lines(d,e.pts[0][0],e.pts[0][1],[1,1],e.fill&&e.stroke?"FD":(e.fill?"F":"S"),true);if(gs)doc.restoreGraphicsState();}
+      else if(e.t==="circle"){doc.setFillColor(...rgb(e.fill));doc.circle(e.x,e.y,e.r,"F");}
+      else if(e.t==="text"){doc.setFont("helvetica",e.bold&&e.italic?"bolditalic":e.bold?"bold":e.italic?"italic":"normal");doc.setFontSize(e.size);doc.setTextColor(...rgb(e.color));
+        doc.text(e.s.replace(/−/g,"-"),e.x,e.y,{align:e.align||"left"});}
+    });});
+}
+
+/* ---------- UI ---------- */
+function fillSel(sel,opts,keep){const cur=keep?sel.value:null;sel.innerHTML=opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join("");if(cur&&opts.some(o=>o[0]===cur))sel.value=cur;}
+function refreshSelects(){
+  const M=S.model;fillSel($("sel-pos"),[["All positions","All positions"]].concat(M.posList.map(p=>[p,p])),true);
+  fillSel($("sel-ipos"),[["All positions","All positions"]].concat(M.posList.map(p=>[p,p])),true);
+  const ip=$("sel-ipos").value,list=M.aths.filter(a=>ip==="All positions"||M.pos(a)===ip);
+  fillSel($("sel-ath"),list.map(a=>[a,a+"  ·  "+M.pos(a)]),true);
+}
+function pageFor(type){const M=S.model;if(!M)return null;
+  if(type==="team")return teamPage(M,$("sel-pos").value||"All positions");
+  const a=$("sel-ath").value;return a?indPage(M,a):null;}
+function showPreview(){
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.type===S.preview)));
+  document.querySelectorAll(".rc").forEach(r=>r.dataset.on=String(r.dataset.type===S.preview));
+  const p=pageFor(S.preview);$("page").innerHTML=p?svgRender(p):'<p class="note" style="padding:24px">No athletes in the loaded data yet.</p>';
+}
+function renderChecks(){
+  const M=S.model,li=[],add=(ok,b,s)=>li.push('<li class="'+(ok?"":"warn")+'"><i></i><div><b>'+b+'</b><span>'+s+'</span></div></li>');
+  add(M.counts.fd>0,"ForceDecks: "+M.counts.fd+" rows",M.fdTests.length?"Tests: "+esc(M.fdTests.join(", ")):"Load the CMJ and belt squat export.");
+  add(M.counts.ss>0,"SmartSpeed: "+M.counts.ss+" rows",M.ssTests.length?"Tests: "+esc(M.ssTests.join(", ")):"Load the SmartSpeed export.");
+  add(M.counts.bike>0,"Bike: "+M.counts.bike+" entries",M.bikeBad?M.bikeBad+" with an unreadable date.":"Distance in metres, any date format.");
+  add(M.notOnRoster.length===0,M.counts.roster?"Roster: "+M.counts.roster+" athletes":"No roster",M.notOnRoster.length?M.notOnRoster.length+" in the data but not on the roster: "+esc(M.notOnRoster.slice(0,6).join(", "))+(M.notOnRoster.length>6?"…":"")+". Check spelling.":(M.counts.roster?"Every athlete in the data is on the roster.":"Add Athlete, Position lines to use the position filter."));
+  add(M.bad===0,"Unreadable dates: "+M.bad,M.bad?"Set 'Dates in the files' under Setup.":"All dates read.");
+  add(true,"Outside both windows: "+M.outside+" rows","Ignored. Check the window dates under Setup if this looks high.");
+  AX.forEach(ax=>{const r=M.ref[ax.k],n2=M.aths.filter(a=>val(M,a,2,ax.k)!=null).length;
+    add(r.n>=12,ax.name+": "+r.n+" preseason / "+n2+" end of season",r.n===0?"No preseason results. Check the test name under Setup.":r.n<12?"Below 12 athletes: z-scores are unstable.":"Reference mean "+r.mean.toFixed(ax.dp)+" "+ax.unit+", SD "+r.sd.toFixed(ax.dp+1)+".");});
+  if(M.codNoSide)add(false,"5-0-5 rows with no side: "+M.codNoSide,"Add Left or Right in the Side column or the Tag.");
+  const gs=M.aths.filter(a=>M.isG(M.pos(a)));add(true,"Goalies / keepers: "+gs.length,gs.length?Object.keys(M.G).filter(a=>gs.includes(a)).length+" with a "+esc(M.c.gtest)+" result.":"None on the roster.");
+  $("checks").innerHTML=li.join("");
+}
+function generate(){
+  S.model=build();const M=S.model;
+  $("fdtests").innerHTML=M.fdTests.map(t=>'<option value="'+esc(t)+'">').join("");
+  $("sstests").innerHTML=M.ssTests.map(t=>'<option value="'+esc(t)+'">').join("");
+  refreshSelects();
+  $("t-team").textContent=$("sel-pos").value||"All positions";$("t-ind").textContent=$("sel-ath").value||"No athlete";
+  const n=M.aths.length;$("m-team").textContent=n+" athletes · "+M.posList.length+" positions";
+  $("m-ind").textContent=$("sel-ath").options.length+" athletes in the filter";
+  $("status").textContent=(S.sample?"Example data · ":"")+n+" athletes · Preseason "+fmtDay(M.W[0][0])+" – "+fmtDay(M.W[0][1])+" · End of season "+fmtDay(M.W[1][0])+" – "+fmtDay(M.W[1][1]);
+  const fdN=S.files.fd.map(f=>f.name).join(", "),ssN=S.files.ss.map(f=>f.name).join(", ");
+  $("f-fd").textContent=fdN||"No file";$("slot-fd").dataset.ok=String(!!fdN);$("f-ss").textContent=ssN||"No file";$("slot-ss").dataset.ok=String(!!ssN);
+  $("f-bike").textContent=M.counts.bike?M.counts.bike+" entries":"None";$("slot-bike").dataset.ok=String(M.counts.bike>0);
+  $("f-ro").textContent=M.counts.roster?M.counts.roster+" athletes":"None";$("slot-ro").dataset.ok=String(M.counts.roster>0);
+  renderChecks();showPreview();
+}
+
+/* ---------- saving ---------- */
+async function save(filename,blob){
+  const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+  if(!dl){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say("Downloaded "+filename+".");return;}
+  try{const r=await dl.save({filename,data:blob});say(r&&r.status==="saved"?"Saved "+filename+".":"Sent "+filename+".");}
+  catch(e){say(e&&e.code==="declined"?"Save cancelled.":"Could not save: "+((e&&(e.code||e.message))||e));}
+}
+function pdf(pages,title){const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter",orientation:"landscape"});doc.setProperties({title});pdfRender(doc,pages);return doc.output("blob");}
+async function act(what){
+  if(!S.model)return;if(!window.jspdf){say("The PDF library did not load. Check the connection and reload.");return;}
+  const c=S.model.c,tag=slug([c.sport,c.team,c.season].join(" "));
+  try{
+    if(what==="team"){const ps=$("sel-pos").value;await save("radar-team-"+slug(ps)+"-"+tag+".pdf",pdf([teamPage(S.model,ps)],"Performance Radar · Team · "+ps));}
+    else if(what==="ind"){const a=$("sel-ath").value;if(!a)return;await save("radar-"+slug(a)+"-"+tag+".pdf",pdf([indPage(S.model,a)],"Performance Radar · "+a));}
+    else{const list=[...$("sel-ath").options].map(o=>o.value);if(!list.length)return;say("Building "+list.length+" athlete pages.");await new Promise(r=>setTimeout(r,20));
+      await save("radar-athletes-"+slug($("sel-ipos").value)+"-"+tag+".pdf",pdf(list.map(a=>indPage(S.model,a)),"Performance Radar · Athletes"));}
+  }catch(e){say("Could not build the file: "+String(e.message||e));}
+}
+
+/* ---------- example team (synthetic, anonymous) ---------- */
+function example(){
+  let s=20261022;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const nrm=(m,sd)=>{const u=1-rnd(),v=rnd();return m+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const P=[].concat(Array(8).fill("Forward"),Array(10).fill("Midfield"),Array(9).fill("Defense"),Array(3).fill("Goalkeeper"));
+  const A=P.map((_,i)=>"Athlete "+String(i+1).padStart(2,"0"));
+  const pre=[[1,13],[1,15],[1,20]],end=[[4,28],[4,30],[5,5]];
+  const mdy=(d)=>String(d[0]).padStart(2,"0")+"/"+String(d[1]).padStart(2,"0")+"/2026",dmy=(d)=>String(d[1]).padStart(2,"0")+"/"+String(d[0]).padStart(2,"0")+"/2026";
+  const fd=["Name,ExternalId,Test Type,Date,Time,BW [KG],Reps,Tags,Jump Height (Imp-Mom) [cm],RSI-modified [m/s],Peak Vertical Force [N],Peak Vertical Force / BM [N/kg]"];
+  const ss=["GivenName,FamilyName,Name,Date,Time,Tag,Trial,Side,Cumulative1,Distance1"];
+  const bk=["Athlete,Date,Distance"],ro=["Athlete,Position"];
+  A.forEach((a,i)=>{ro.push(a+","+P[i]);
+    const bw=nrm(66,7),b={cmj:nrm(31,4),bs:nrm(29,3.2),acc:nrm(1.88,.07),fly:nrm(1.18,.07),cod:nrm(2.62,.11),bike:nrm(2250,220)};
+    [[1,pre],[2,end]].forEach(([w,d])=>{const imp=w===1?0:nrm(.04,.035),bwx=(bw+nrm(0,.8)).toFixed(1);
+      fd.push(a+",,CMJ,"+mdy(d[0])+",3:30 PM,"+bwx+",3,POST,"+(b.cmj*(1+imp)+nrm(0,.8)).toFixed(1)+","+nrm(.42,.05).toFixed(2)+",,");
+      for(let k=0;k<2;k++){const nk=b.bs*(1+imp*1.5)+nrm(0,.6);fd.push(a+",,ISOSQT,"+mdy(d[0])+",4:0"+k+" PM,"+bwx+",1,135 deg,,,"+Math.round(nk*bwx)+","+nk.toFixed(2));}
+      const g=a.split(" "),row=(dd,test,trial,side,t)=>ss.push(g[0]+","+g[1]+","+test+","+dmy(dd)+",2:05 PM,PRE,"+trial+","+side+","+t.toFixed(3)+",10");
+      for(let k=1;k<=3;k++)row(d[1],"1+10yd",k,"",b.acc*(1-imp*.5)+nrm(0,.025));
+      for(let k=1;k<=2;k++)row(d[1],"Build 20yd Fly 10yd",k,"",b.fly*(1-imp*.5)+nrm(0,.02));
+      ["Left","Right"].forEach(sd=>{if(a==="Athlete 12"&&w===2&&sd==="Right")return;for(let k=1;k<=2;k++)row(d[1],"5-0-5 Drill",k,sd,b.cod*(1-imp*.4)+nrm(0,.04)+(sd==="Right"?.05:0));});
+      if(P[i]==="Goalkeeper"){const tries=a==="Athlete 29"&&w===1?[[d[0],6],[d[2],10]]:[[d[2],10]];
+        tries.forEach(([dd,n])=>{const t0=nrm(1.86,.05)*(1-imp*.5);for(let r=0;r<n;r++)row(dd,"10x10yd Repeat",r+1,"",t0*(1+.009*r)+nrm(0,.012));});}
+      if(!(a==="Athlete 07"&&w===2))bk.push(a+","+mdy(d[2])+","+Math.round(b.bike*(1+imp)+nrm(0,30)));
+    });});
+  return {fd:fd.join("\n"),ss:ss.join("\n"),bike:bk.slice(1).join("\n"),roster:ro.slice(1).join("\n")};
+}
+function useSample(){const e=example();S.files={fd:[{name:"Example ForceDecks",t:e.fd}],ss:[{name:"Example SmartSpeed",t:e.ss}]};
+  $("roster").value=e.roster;$("bike").value=e.bike;S.sample=true;
+  generate();}
+
+/* ---------- input ---------- */
+async function readFiles(list){
+  const got=[];
+  for(const f of list){const t=await f.text(),rows=parseCSV(t),k=rows.length?kindOf(rows[0]):null;
+    if(!k){say(f.name+" was not recognised: it needs a VALD header row, or Athlete with Position or Distance.");continue;}got.push({k,t,name:f.name});}
+  if(!got.length)return;
+  if(S.sample){S.files={fd:[],ss:[]};$("roster").value="";$("bike").value="";S.sample=false;}
+  got.forEach(g=>{
+    if(g.k==="fd"||g.k==="ss"){S.files[g.k]=S.files[g.k].filter(f=>f.name!==g.name);S.files[g.k].push({name:g.name,t:g.t});}
+    else if(g.k==="roster")$("roster").value=readList(g.t,"roster").map(r=>r.ath+", "+r.pos).join("\n");
+    else{const rows=parseCSV(g.t);$("bike").value=rows.slice(1).map(r=>r.join(", ")).join("\n");
+      const h=rows[0];if(h.map(x=>x.toLowerCase()).indexOf("date")<0)$("bike").value=rows.map(r=>r.join(", ")).join("\n");}
+  });
+  say("Loaded "+got.length+" file"+(got.length>1?"s":"")+".");generate();
+}
+
+/* ---------- events ---------- */
+$("cards").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;S.preview=b.dataset.act==="team"?"team":"ind";showPreview();act(b.dataset.act);});
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button[data-type]");if(!b)return;S.preview=b.dataset.type;showPreview();});
+$("sel-pos").addEventListener("change",()=>{$("t-team").textContent=$("sel-pos").value;S.preview="team";showPreview();});
+$("sel-ipos").addEventListener("change",()=>{refreshSelects();$("t-ind").textContent=$("sel-ath").value||"No athlete";$("m-ind").textContent=$("sel-ath").options.length+" athletes in the filter";S.preview="ind";showPreview();});
+$("sel-ath").addEventListener("change",()=>{$("t-ind").textContent=$("sel-ath").value;S.preview="ind";showPreview();});
+let deb;const later=()=>{clearTimeout(deb);deb=setTimeout(generate,350);};
+["roster","bike"].forEach(id=>$(id).addEventListener("input",later));
+Object.values(CFG_IDS).forEach(id=>$(id).addEventListener("change",()=>{saveCfg();generate();}));
+$("btn-reset").addEventListener("click",()=>{setCfg(DEF);saveCfg();generate();say("Setup reset to the department defaults.");});
+$("btn-sample").addEventListener("click",()=>{useSample();say("Example team loaded.");});
+$("btn-clear").addEventListener("click",()=>{S.files={fd:[],ss:[]};$("roster").value="";$("bike").value="";S.sample=false;generate();say("Loaded files cleared.");});
+$("file").addEventListener("change",e=>{if(e.target.files&&e.target.files.length)readFiles([...e.target.files]);e.target.value="";});
+try{localStorage.removeItem(KEY);}catch(e){} /* clear setup an earlier version saved */
+setCfg(DEF);
+useSample();
+})();
+</script>
+
+</body></html>

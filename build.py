@@ -1,6 +1,13 @@
-"""Assemble the static Vercel site in public/ from the downloaded claude.ai artifacts.
+"""Assemble the static Vercel site in public/ from the sources in src/.
 
 Run: python3 -I build.py
+
+- src/tools/<slug>/  one folder per tool: index.html plus any files it uses (copied as-is)
+- src/docs/<slug>.frag.html  body HTML of a staff sheet, wrapped in the shared doc page
+- public/vendor/  third-party libraries, kept as they are
+
+Every step below can run on its own output again, so a source can be either the page as it
+is served now or a fresh HTML export of its claude.ai artifact.
 """
 import html
 import pathlib
@@ -9,35 +16,34 @@ import shutil
 
 ROOT = pathlib.Path(__file__).parent
 PUBLIC = ROOT / "public"
-TR = pathlib.Path("/root/.claude/projects/-home-user/0d126e3e-8939-56cb-a170-622127da3fde/tool-results")
-SCRATCH = pathlib.Path("/tmp/claude-0/-home-user/0d126e3e-8939-56cb-a170-622127da3fde/scratchpad/artifact-files")
+SRC = ROOT / "src"
+TOOLS = SRC / "tools"
+DOCS_SRC = SRC / "docs"
 
-# slug, source file, title, one-line description, live claude.ai URL
+# slug (folder under src/tools/), title, one-line description, live claude.ai URL
 PAGES = [
-    ("field-guide", TR.glob("artifact-216ce261-*.html"), "Sport Science Field Guide",
+    ("field-guide", "Sport Science Field Guide",
      "Staff manual: testing, reading the numbers, choosing training.", "https://claude.ai/artifact/58PvCfvs5TcWKpZ1isr9aK"),
-    ("gps-reports", TR.glob("artifact-69f41e4e-*.html"), "PlayerData GPS Reports",
+    ("gps-reports", "PlayerData GPS Reports",
      "Session, weekly and athlete GPS reports from a PlayerData CSV.", "https://claude.ai/artifact/E5rEVkivDgmFyUEVJXbUuY"),
-    ("forcedecks-nordbord", TR.glob("artifact-c1c8bad1-*.html"), "ForceDecks + NordBord Reports",
+    ("forcedecks-nordbord", "ForceDecks + NordBord Reports",
      "CMJ and hamstring testing reports from VALD Hub exports.", "https://claude.ai/artifact/Qvu82R8kdv3nFgsZxhVt4o"),
-    ("warm-up-builder", TR.glob("artifact-57b51f70-*.html"), "Warm-Up Builder",
+    ("warm-up-builder", "Warm-Up Builder",
      "Five-block team warm-ups for a day or a week, as PDF or Word.", "https://claude.ai/artifact/BqAo1CKyZDkdpEtE1qh6Yj"),
-    ("smartspeed-profile", TR.glob("artifact-3483bada-*.html"), "SmartSpeed Speed Profile",
+    ("smartspeed-profile", "SmartSpeed Speed Profile",
      "Velocity by sprint phase from SmartSpeed split gates.", "https://claude.ai/artifact/7V7cGZxCxwho13grSsJi1G"),
-    ("performance-radar", TR.glob("artifact-94ddac57-*.html"), "Performance Radar",
+    ("performance-radar", "Performance Radar",
      "Six-axis team and athlete radar PDFs for coaches. Staff only.", "https://claude.ai/artifact/KPC4LC9BAYiqFvAqBpsnBY"),
-    ("ratio-calculator", (SCRATCH / "3a132980-3c82-4e79-8b03-60f229c1ce28").glob("index.html"), "Ratio Calculator",
+    ("ratio-calculator", "Ratio Calculator",
      "EUR, DSI, RSImod, ASR, COD deficit and asymmetry with squad z-scores.", "https://claude.ai/artifact/8AwMbnj43CMdAWTHeCJJUo"),
-    ("gps-chart-bench", TR.glob("artifact-505612b5-*.html"), "GPS Chart Bench",
+    ("gps-chart-bench", "GPS Chart Bench",
      "One simulated practice charted in three chart libraries.", "https://claude.ai/artifact/AvNkdj3FDZZpg2sGFNezD4"),
 ]
 DOCS = [
-    ("training-zones", ROOT / "src/training-zones.frag.html", "Training Zones Planner — Staff Instruction Sheet",
+    ("training-zones", "Training Zones Planner — Staff Instruction Sheet",
      "How to plan each day's zone and check it in the Training Zones Planner.", "https://claude.ai/artifact/HquXZ3GTBDG88f1Xq1UYa8"),
-    ("md-proximity", ROOT / "src/md-proximity.frag.html", "MD-Proximity Monitoring Digest",
+    ("md-proximity", "MD-Proximity Monitoring Digest",
      "Column lists, export routes and report layouts behind Monitoring the Week.", "https://claude.ai/artifact/UheU81uNhYHzBy6WnbPNqZ"),
-    ("research-notes", ROOT / "content/research-notes.frag.html", "Research Notes",
-     "What recent studies say about the metrics these tools report, with citations.", ""),
 ]
 
 # claude.ai links to tools that now live on this site
@@ -97,31 +103,10 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">')
 
 
-# Vercel Web Analytics (enable it in the project's Analytics tab; the script is served by Vercel itself)
-ANALYTICS = '<script defer src="/_vercel/insights/script.js"></script>'
-
-
-def finish_page(text, desc):
-    """Give a page a language, a description and the analytics script. Safe to run twice."""
-    text = re.sub(r"<html(?![^>]*\blang=)", '<html lang="en"', text, count=1)
-    if 'name="description"' not in text:
-        text = re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + f'<meta name="description" content="{html.escape(desc)}">',
-                      text, count=1, flags=re.S)
-    if ANALYTICS not in text:
-        text = text.replace("</head>", ANALYTICS + "</head>", 1)
-    return text
-
-
 def rewrite_links(text):
     for old, new in LINKS.items():
         text = re.sub(re.escape(old) + r'(?=[#"\'])', new, text)
     return text
-
-
-def one(globbed):
-    files = list(globbed)
-    assert len(files) == 1, files
-    return files[0]
 
 
 def doc_page(frag, title, desc, live):
@@ -132,8 +117,8 @@ def doc_page(frag, title, desc, live):
     body = re.sub(r'<figure data-embed="[^"]*"><figcaption>(.*?)</figcaption></figure>',
                   lambda m: f'<div class="fig"><b>{m.group(1)}</b>This chart lives in the '
                             f'<a href="{live}" target="_blank" rel="noopener">live doc</a> and is not part of this copy.</div>', body)
-    body = re.sub(r"<table>", '<div class="tbl"><table>', body)
-    body = re.sub(r"</table>", "</table></div>", body)
+    body = re.sub(r'(?<!<div class="tbl">)<table>', '<div class="tbl"><table>', body)
+    body = re.sub(r"</table>(?!</div>)", "</table></div>", body)
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
@@ -167,48 +152,29 @@ main{{max-width:1040px}}
 
 def main():
     for p in PUBLIC.iterdir() if PUBLIC.exists() else []:
-        if p.name not in ("field-guide", "vendor"):
+        if p.name != "vendor":
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     entries = []
-    for slug, src, title, desc, _live in PAGES:
-        text = one(src).read_text(encoding="utf-8")
+    for slug, title, desc, _live in PAGES:
+        shutil.copytree(TOOLS / slug, PUBLIC / slug)
+        text = (TOOLS / slug / "index.html").read_text(encoding="utf-8")
         text = rewrite_links(text)
         for cdn, local in SCRIPTS.items():
             text = text.replace(f'<script src="{cdn}"', f'<script src="{local}"')
         assert '<script src="https' not in text, slug
         if slug == "performance-radar":
-            assert RADAR_OLD in text
+            assert RADAR_OLD in text or RADAR_NEW in text, "Performance Radar download code changed"
             text = text.replace(RADAR_OLD, RADAR_NEW)
+        (PUBLIC / slug / "index.html").write_text(text, encoding="utf-8")
+        entries.append((slug, title, desc))
+    for slug, title, desc, live in DOCS:
+        frag = (DOCS_SRC / f"{slug}.frag.html").read_text(encoding="utf-8")
         out = PUBLIC / slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(finish_page(text, desc), encoding="utf-8")
+        out.write_text(doc_page(frag, title, desc, live), encoding="utf-8")
         entries.append((slug, title, desc))
-    for slug, src, title, desc, live in DOCS:
-        out = PUBLIC / slug / "index.html"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(finish_page(doc_page(src.read_text(encoding="utf-8"), title, desc, live), desc), encoding="utf-8")
-        entries.append((slug, title, desc))
-    (PUBLIC / "index.html").write_text(finish_page(index_page(entries), ""), encoding="utf-8")
-
-
-def refresh():
-    """Rebuild what can be rebuilt without the original artifact downloads:
-    the doc pages from src/, the landing page, and finish_page() on every tool page."""
-    entries = []
-    for slug, _src, title, desc, _live in PAGES:
-        out = PUBLIC / slug / "index.html"
-        out.write_text(finish_page(out.read_text(encoding="utf-8"), desc), encoding="utf-8")
-        entries.append((slug, title, desc))
-    for slug, src, title, desc, live in DOCS:
-        out = PUBLIC / slug / "index.html"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        # src/ is not in git; without it, keep the page already in public/
-        text = doc_page(src.read_text(encoding="utf-8"), title, desc, live) if src.exists() else out.read_text(encoding="utf-8")
-        out.write_text(finish_page(text, desc), encoding="utf-8")
-        entries.append((slug, title, desc))
-    (PUBLIC / "index.html").write_text(finish_page(index_page(entries), ""), encoding="utf-8")
+    (PUBLIC / "index.html").write_text(index_page(entries), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    import sys
-    refresh() if "--refresh" in sys.argv else main()
+    main()
