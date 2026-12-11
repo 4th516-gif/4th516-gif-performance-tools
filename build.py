@@ -36,6 +36,8 @@ DOCS = [
      "How to plan each day's zone and check it in the Training Zones Planner.", "https://claude.ai/artifact/HquXZ3GTBDG88f1Xq1UYa8"),
     ("md-proximity", ROOT / "src/md-proximity.frag.html", "MD-Proximity Monitoring Digest",
      "Column lists, export routes and report layouts behind Monitoring the Week.", "https://claude.ai/artifact/UheU81uNhYHzBy6WnbPNqZ"),
+    ("research-notes", ROOT / "content/research-notes.frag.html", "Research Notes",
+     "What recent studies say about the metrics these tools report, with citations.", ""),
 ]
 
 # claude.ai links to tools that now live on this site
@@ -93,6 +95,21 @@ li[data-checked]{list-style:none}
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700'
          '&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">')
+
+
+# Vercel Web Analytics (enable it in the project's Analytics tab; the script is served by Vercel itself)
+ANALYTICS = '<script defer src="/_vercel/insights/script.js"></script>'
+
+
+def finish_page(text, desc):
+    """Give a page a language, a description and the analytics script. Safe to run twice."""
+    text = re.sub(r"<html(?![^>]*\blang=)", '<html lang="en"', text, count=1)
+    if 'name="description"' not in text:
+        text = re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + f'<meta name="description" content="{html.escape(desc)}">',
+                      text, count=1, flags=re.S)
+    if ANALYTICS not in text:
+        text = text.replace("</head>", ANALYTICS + "</head>", 1)
+    return text
 
 
 def rewrite_links(text):
@@ -164,15 +181,34 @@ def main():
             text = text.replace(RADAR_OLD, RADAR_NEW)
         out = PUBLIC / slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
+        out.write_text(finish_page(text, desc), encoding="utf-8")
         entries.append((slug, title, desc))
     for slug, src, title, desc, live in DOCS:
         out = PUBLIC / slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(doc_page(src.read_text(encoding="utf-8"), title, desc, live), encoding="utf-8")
+        out.write_text(finish_page(doc_page(src.read_text(encoding="utf-8"), title, desc, live), desc), encoding="utf-8")
         entries.append((slug, title, desc))
-    (PUBLIC / "index.html").write_text(index_page(entries), encoding="utf-8")
+    (PUBLIC / "index.html").write_text(finish_page(index_page(entries), ""), encoding="utf-8")
+
+
+def refresh():
+    """Rebuild what can be rebuilt without the original artifact downloads:
+    the doc pages from src/, the landing page, and finish_page() on every tool page."""
+    entries = []
+    for slug, _src, title, desc, _live in PAGES:
+        out = PUBLIC / slug / "index.html"
+        out.write_text(finish_page(out.read_text(encoding="utf-8"), desc), encoding="utf-8")
+        entries.append((slug, title, desc))
+    for slug, src, title, desc, live in DOCS:
+        out = PUBLIC / slug / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        # src/ is not in git; without it, keep the page already in public/
+        text = doc_page(src.read_text(encoding="utf-8"), title, desc, live) if src.exists() else out.read_text(encoding="utf-8")
+        out.write_text(finish_page(text, desc), encoding="utf-8")
+        entries.append((slug, title, desc))
+    (PUBLIC / "index.html").write_text(finish_page(index_page(entries), ""), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    refresh() if "--refresh" in sys.argv else main()

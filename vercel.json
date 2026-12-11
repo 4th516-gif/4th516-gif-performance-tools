@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "installCommand": "echo 'no install needed: static site + dependency-free middleware'",
+  "outputDirectory": "public"
 }
