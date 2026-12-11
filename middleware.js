@@ -1,51 +1,68 @@
-// Staff-only gate for the whole site (Vercel Routing Middleware, no dependencies).
-// One shared login, set in Vercel → Project → Settings → Environment Variables:
-//   SITE_USER      e.g. staff
-//   SITE_PASSWORD  the shared password
-// If either is missing the site stays locked rather than opening up.
+// Staff password gate for the whole site (Vercel Routing Middleware).
+//
+// Every request must carry HTTP Basic credentials whose password matches the
+// STAFF_PASSWORD environment variable (Vercel → Project → Settings →
+// Environment Variables). Any username is accepted. Browsers remember the
+// login until they are closed.
+//
+// If STAFF_PASSWORD is not set, the site stays closed (fails safe).
+// To rotate the password: change the variable and redeploy.
+
+const REALM = 'JARVIS staff tools';
 
 export const config = {
-  // everything except Vercel's own analytics endpoints
-  matcher: ['/((?!_vercel/).*)'],
+  // Everything, including files under /vendor/ and downloads like .docx.
+  matcher: '/:path*',
 };
 
-const REALM = 'Performance Department Tools';
+function unauthorized() {
+  return new Response('Staff sign-in required.', {
+    status: 401,
+    headers: {
+      'WWW-Authenticate': `Basic realm="${REALM}", charset="UTF-8"`,
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
 
-function same(a, b) {
-  // compare without stopping at the first difference
-  if (a.length !== b.length) return false;
+// Hash both sides first, so the comparison takes the same time whatever matched.
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  const xa = new Uint8Array(x);
+  const ya = new Uint8Array(y);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < xa.length; i++) diff |= xa[i] ^ ya[i];
   return diff === 0;
 }
 
-export default function middleware(request) {
-  const user = process.env.SITE_USER;
-  const pass = process.env.SITE_PASSWORD;
-  if (!user || !pass) {
-    return new Response('This site is locked: the staff login has not been set up yet.', {
-      status: 503,
-      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
-    });
-  }
-
+function passwordFrom(request) {
   const header = request.headers.get('authorization') || '';
   const [scheme, encoded] = header.split(' ');
-  if (scheme === 'Basic' && encoded) {
-    let decoded = '';
-    try { decoded = atob(encoded); } catch { decoded = ''; }
+  if (!encoded || scheme.toLowerCase() !== 'basic') return null;
+  try {
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    const decoded = new TextDecoder().decode(bytes);
     const i = decoded.indexOf(':');
-    if (i > -1 && same(decoded.slice(0, i), user) && same(decoded.slice(i + 1), pass)) {
-      return; // signed in: serve the page
-    }
+    return i === -1 ? null : decoded.slice(i + 1);
+  } catch {
+    return null;
   }
+}
 
-  return new Response('Staff login required.', {
-    status: 401,
-    headers: {
-      'www-authenticate': `Basic realm="${REALM}", charset="UTF-8"`,
-      'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'no-store',
-    },
-  });
+export default async function middleware(request) {
+  const expected = process.env.STAFF_PASSWORD;
+  if (!expected) {
+    return new Response('Site is closed: STAFF_PASSWORD is not configured.', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+    });
+  }
+  const given = passwordFrom(request);
+  if (given === null || !(await safeEqual(given, expected))) return unauthorized();
+  // Returning nothing lets the request continue to the static file.
 }
