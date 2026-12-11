@@ -1,0 +1,949 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SmartSpeed Speed Profile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header, a control row, the selected athlete's velocity-by-segment chart and phase table,
+   then the team comparison. Setup (paste runs, phase rules, report data) sits in folded panels.
+   Palette: cool stone with a teal ramp for the three phases, gold for transition windows,
+   orange for the selected athlete. */
+:root {
+  --page: #EAEEED;
+  --surface: #F6F8F7;
+  --ink: #1B2326;
+  --muted: #56646A;
+  --rule: #D0D8DA;
+  --grid: #D3DADC;
+  --shade: #E6ECEC;
+  --early: #7BA1AF;
+  --late: #3E7F96;
+  --top: #1B5878;
+  --trans: #B8891A;
+  --signal: #E4572E;
+  --fast: #3E7F96;
+  --slow: #B5546B;
+  --field: #FFFFFF;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0E1315;
+    --surface: #161E21;
+    --ink: #E3EAEB;
+    --muted: #93A3A8;
+    --rule: #28343A;
+    --grid: #2B373B;
+    --shade: #1D272A;
+    --early: #4F8396;
+    --late: #57A0BA;
+    --top: #86C5DC;
+    --trans: #E2B33D;
+    --signal: #FF7A4D;
+    --fast: #57A0BA;
+    --slow: #E58AA0;
+    --field: #0E1315;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0E1315;
+  --surface: #161E21;
+  --ink: #E3EAEB;
+  --muted: #93A3A8;
+  --rule: #28343A;
+  --grid: #2B373B;
+  --shade: #1D272A;
+  --early: #4F8396;
+  --late: #57A0BA;
+  --top: #86C5DC;
+  --trans: #E2B33D;
+  --signal: #FF7A4D;
+  --fast: #57A0BA;
+  --slow: #E58AA0;
+  --field: #0E1315;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--late); outline-offset: 2px; }
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.3rem, 6vw, 3.4rem); line-height: 1; margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 64ch; color: var(--muted); font-size: 1.05rem; }
+.status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); }
+.tag { display: inline-block; padding: 2px 8px; border: 1px solid var(--trans); color: var(--trans); border-radius: 3px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.68rem; }
+
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; }
+.sec-head p { margin: 0; max-width: 68ch; color: var(--muted); font-size: 0.95rem; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ctl label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+select, input[type="text"], input[type="number"], textarea {
+  background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 9px; min-width: 0;
+}
+select { min-width: 12ch; }
+input[type="number"] { width: 6.5ch; font-variant-numeric: tabular-nums; }
+textarea { width: 100%; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.45; resize: vertical; }
+.btn { background: var(--ink); color: var(--page); border: 1px solid var(--ink); border-radius: 4px; padding: 7px 14px; cursor: pointer; font-weight: 500; }
+.btn.alt { background: transparent; color: var(--ink); border-color: var(--muted); }
+.btn:hover { opacity: 0.88; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--rule); }
+.facts div { min-width: 0; }
+.facts dt { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.facts dd small { font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.qc { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.qc b { color: var(--ink); font-weight: 500; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 18px; height: 7px; display: inline-block; flex: none; }
+.legend i.dash { height: 0; border-top: 2px dashed var(--trans); }
+.legend i.ring { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); }
+.legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; }
+.plot { position: relative; width: 100%; min-width: 0; aspect-ratio: 2.1; }
+.plot canvas { position: absolute; inset: 0; }
+@media (max-width: 640px) { .plot { aspect-ratio: 1.15; } }
+
+.scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: middle; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-weight: 500; font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { text-align: right; }
+.ph { display: flex; align-items: center; gap: 9px; }
+.ph i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.ph.sub { padding-left: 22px; }
+.ph.tr i { background: transparent !important; border: 2px solid var(--trans); border-radius: 50%; }
+.ph b { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.ph span { color: var(--muted); font-size: 0.82rem; }
+.st { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.st.full { color: var(--fast); }
+.st.proxy { color: var(--trans); }
+.st.none { color: var(--muted); }
+.z { display: inline-block; min-width: 4.2ch; text-align: right; padding: 1px 6px; border-radius: 3px; }
+.z.pos { background: color-mix(in srgb, var(--fast) 22%, transparent); }
+.z.neg { background: color-mix(in srgb, var(--slow) 22%, transparent); }
+tr.team td { font-weight: 500; background: var(--shade); }
+.athbtn { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+tr.sel .athbtn { color: var(--signal); font-weight: 500; }
+.cellsub { display: block; font-size: 0.74rem; color: var(--muted); }
+.empty { padding: 28px 16px; color: var(--muted); text-align: center; }
+
+details.fold { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+details.fold > summary { cursor: pointer; padding: 12px 14px; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; list-style-position: inside; }
+details.fold > summary small { font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-left: 8px; }
+.foldbody { padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+.hint { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 76ch; }
+.hint code, .defs code { font-family: var(--font-mono); font-size: 0.82em; }
+.msg { margin: 0; font-size: 0.9rem; min-height: 1.3em; }
+.msg.err { color: var(--slow); }
+.msg.ok { color: var(--fast); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips li { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border: 1px solid var(--rule); border-radius: 999px; font-family: var(--font-mono); font-size: 0.74rem; background: var(--page); }
+.chips button { border: 0; background: transparent; cursor: pointer; color: var(--muted); font-size: 1rem; line-height: 1; padding: 0 4px; }
+
+.notes { display: flex; flex-direction: column; gap: 10px; max-width: 76ch; font-size: 0.9rem; color: var(--muted); }
+.notes p { margin: 0; }
+.notes b { color: var(--ink); font-weight: 500; }
+.notes a { color: var(--late); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">30 yd dash · split gates</div>
+    <h1>SmartSpeed Speed Profile</h1>
+    <p class="lede">Load SmartSpeed runs from different gate setups. The tool merges them into one profile and reads velocity in early acceleration, late acceleration and top speed, plus the transition between each.</p>
+    <div class="status" id="status" aria-live="polite"></div>
+  </header>
+
+  <details class="fold" id="setup">
+    <summary>Add runs and phase rules <small id="setupnote"></small></summary>
+    <div class="foldbody">
+      <p class="hint">Load a SmartSpeed export (CSV). Each row's Distance columns give its gate positions, so runs from different gate setups merge on their own. The athlete is GivenName plus FamilyName, and the Tag column decides which trials count. You can load several files.</p>
+      <div class="row"><div class="ctl"><label for="file">SmartSpeed CSV</label><input type="file" id="file" accept=".csv,text/csv,text/plain"></div></div>
+      <ul class="chips" id="tags" aria-label="Trial tags"></ul>
+      <ul class="chips" id="bus" aria-label="Build-up distance"></ul>
+      <p class="hint">Or paste the CSV below, or type runs by hand. Hand-typed rows use the gate positions and time format here, with the athlete name first and then the times. Tab, comma or spaces all work.</p>
+      <div class="row">
+        <div class="ctl"><label for="gates">Gate positions (yd)</label><input type="text" id="gates" value="0,10,20,30" size="18" autocomplete="off"></div>
+        <div class="ctl"><label for="tdate">Test date</label><input type="date" id="tdate"></div>
+        <div class="ctl"><label for="bu">Build-up before gate 0 (yd)</label><input type="number" id="bu" value="0" min="0" step="0.5"></div>
+        <div class="ctl"><label for="mode">Times are</label>
+          <select id="mode"><option value="cum">Cumulative from start gate</option><option value="split">Split between gates</option></select></div>
+      </div>
+      <div class="ctl"><label for="paste">Paste a SmartSpeed CSV or typed runs</label>
+        <textarea id="paste" rows="6" spellcheck="false" placeholder="Athlete 01&#9;1.855&#9;2.920&#9;3.887&#10;Athlete 02&#9;1.902&#9;2.987&#10;..."></textarea></div>
+      <p class="hint">For typed rows, give the times after the start gate: three numbers for four gates. A leading 0.000 is fine and is dropped.</p>
+      <div class="row">
+        <button class="btn" id="add" type="button">Add to profile</button>
+        <button class="btn alt" id="example" type="button">Load example team</button>
+        <button class="btn alt" id="clear" type="button">Clear all runs</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <ul class="chips" id="chips" aria-label="Gate setups loaded"></ul>
+
+      <h3 style="margin:8px 0 0;font-family:var(--font-display);font-size:1.2rem;font-weight:600">Phase rules</h3>
+      <p class="hint">Where each phase begins, in yards. A split that sits inside a phase is read as that phase. A split that spans a boundary is read as a transition window.</p>
+      <div class="row">
+        <div class="ctl"><label for="b1">Early accel ends</label><input type="number" id="b1" value="10" step="0.5" min="1"></div>
+        <div class="ctl"><label for="b2">Late accel ends</label><input type="number" id="b2" value="20" step="0.5" min="1"></div>
+        <div class="ctl"><label for="b3">Late top speed starts</label><input type="number" id="b3" value="25" step="0.5" min="1"></div>
+        <div class="ctl"><label for="end">Run ends</label><input type="number" id="end" value="30" step="0.5" min="5"></div>
+        <div class="ctl"><label for="w">Transition window ±</label><input type="number" id="w" value="5" step="0.5" min="1"></div>
+        <button class="btn alt" id="reset" type="button">Reset rules</button>
+      </div>
+    </div>
+  </details>
+
+  <section class="sec" id="profile">
+    <div class="sec-head">
+      <h2>Velocity by segment</h2>
+      <p>Each bar is the average velocity between two gates. Bars are colored by phase and gold dashed lines are transition windows that span a boundary.</p>
+    </div>
+    <div class="controls">
+      <div class="ctl"><label for="ath">Athlete</label><select id="ath"></select></div>
+      <div class="ctl"><label for="wend">10-day reporting window ends (blank = latest test)</label><input type="date" id="wend"></div>
+      <div class="ctl"><label for="setback">True start line behind gate 0 (yd)</label><input type="number" id="setback" value="0" min="0" step="0.25"></div>
+      <div class="ctl"><label for="sett">Time from true start to gate 0 (s)</label><input type="number" id="sett" value="0" min="0" step="0.01"></div>
+      <div class="ctl"><label for="anon"><input type="checkbox" id="anon"> Anonymize names (Athlete 01…)</label></div>
+      <div class="ctl"><label for="unit">Velocity</label><select id="unit"><option value="mph">mph</option><option value="yds">yd/s</option></select></div>
+      <div class="ctl"><label for="trial">Repeat trials</label><select id="trial"><option value="mean">Average them</option><option value="best">Use fastest</option></select></div>
+    </div>
+    <dl class="facts" id="facts"></dl>
+    <p class="qc" id="qc"></p>
+    <ul class="legend" aria-label="Chart key">
+      <li><i style="background:var(--early)"></i>Early acceleration</li>
+      <li><i style="background:var(--late)"></i>Late acceleration</li>
+      <li><i style="background:var(--top)"></i>Top speed</li>
+      <li><i class="dash"></i>Transition window</li>
+      <li><i class="ring"></i>Team average, same segment</li>
+    </ul>
+    <div class="panel"><div class="plot"><canvas id="c-profile" role="img" aria-label="Average velocity between gates for the selected athlete, colored by sprint phase"></canvas></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Phase summary</h2>
+      <p>Every phase uses the splits that sit inside it. A phase is Full when the splits cover all of it and Proxy when they cover part, as with one 5 yd gate in the first 10.</p>
+    </div>
+    <div class="scroll"><table id="phasetable"></table></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Team comparison</h2>
+      <p>Phase velocity for each athlete with a z-score against the team. Only Full phases count toward team averages, so athletes compare on the same distance. Click a name to load that athlete above.</p>
+    </div>
+    <div class="scroll"><table id="teamtable"></table></div>
+    <ul class="legend" aria-label="Chart key">
+      <li><i class="dot" style="background:var(--muted);opacity:.55"></i>Athlete</li>
+      <li><i class="dot" style="background:var(--signal)"></i>Selected athlete</li>
+      <li><i style="background:var(--ink);height:3px"></i>Team average</li>
+    </ul>
+    <div class="panel"><div class="plot"><canvas id="c-team" role="img" aria-label="Each athlete's velocity in each phase with the team average"></canvas></div></div>
+  </section>
+
+  <details class="fold">
+    <summary>Report data <small>for the Word and PDF report</small></summary>
+    <div class="foldbody">
+      <p class="hint">The Word and PDF report draws its charts with matplotlib. Copy this data and paste it into the chat, or save it as <code>profile.json</code> for the report script.</p>
+      <div class="row"><button class="btn" id="copy" type="button">Copy report data</button><span class="msg" id="copymsg" aria-live="polite"></span></div>
+      <textarea id="json" rows="6" readonly spellcheck="false" aria-label="Report data"></textarea>
+    </div>
+  </details>
+
+  <section class="notes">
+    <div class="sec-head"><h2>How to read this</h2></div>
+    <p><b>Velocity</b> is the distance between two gates divided by the time between them. Short splits carry more timing noise, so a 5 yd velocity can move more between trials than a 10 yd one.</p>
+    <p><b>Merged setups.</b> Each gate position gets one time per athlete, taken from every run that used that gate. Splits between neighbouring positions can then come from different runs. The check under the athlete facts compares the 30 yd time across setups, and a large spread means the merged splits are less trustworthy.</p>
+    <p><b>Build-up.</b> A test named 1+20 yd gives the athlete 1 yd before the first gate, so they already carry some speed at gate 0. Positions here are measured from that first gate, and early acceleration is not a standing-start measure. Only runs with the same build-up are merged, because a different run-in changes every split.</p>
+    <p><b>Top speed here is a position, not a measured peak.</b> Team-sport athletes often are still accelerating at 30 yd, so read 20–30 yd as a top-speed proxy and 25–30 yd as the late part of it.</p>
+    <p><b>Evidence.</b> Haugen, Breitschädel and Samozino (2020, <a href="https://doi.org/10.1519/JSC.0000000000002890" rel="noopener">J Strength Cond Res 34(6)</a>) found that gates ending before 20 m overestimated horizontal force, and that checkpoints at 10, 20 and 30 m were enough for valid team-sport profiles. Bellon and colleagues (2019, <a href="https://etsu.elsevierpure.com/en/publications/defining-the-early-mid-and-late-sub-sections-of-sprint-accelerati/" rel="noopener">J Strength Cond Res 33</a>) split the first 12 m into early, mid and late acceleration at about 2.5, 6 and 12 m, which supports reading the first 10 yd in more than one piece. Neither paper sets yard boundaries like the ones above, and both work in meters. A yard is 0.914 m, so 10, 20 and 30 yd are 9.1, 18.3 and 27.4 m. Treat the defaults as a working convention and change them under Phase rules.</p>
+    <p><b>Setup.</b> Nothing you paste is saved. Reloading the page returns to the example team.</p>
+  </section>
+</div>
+
+<script src="/vendor/chart-4.4.1.umd.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EXAMPLE = {"batches":[{"gates":"0,10,20,30","mode":"cum","text":"Athlete 01\t1.836\t2.897\t3.865\nAthlete 01\t1.804\t2.855\t3.828\nAthlete 02\t1.936\t3.068\t4.115\nAthlete 02\t1.933\t3.063\t4.114\nAthlete 03\t1.804\t2.839\t3.799\nAthlete 03\t1.825\t2.863\t3.815\nAthlete 04\t1.886\t2.972\t3.966\nAthlete 04\t1.890\t2.972\t3.959\nAthlete 05\t1.858\t2.904\t3.879\nAthlete 05\t1.875\t2.936\t3.903\nAthlete 06\t1.936\t3.087\t4.165\nAthlete 06\t1.942\t3.104\t4.170\nAthlete 07\t1.675\t2.650\t3.552\nAthlete 07\t1.670\t2.652\t3.558\nAthlete 08\t1.912\t3.015\t4.023\nAthlete 08\t1.934\t3.036\t4.052\nAthlete 09\t1.955\t3.093\t4.132\nAthlete 09\t1.959\t3.095\t4.148\nAthlete 10\t1.896\t2.981\t3.980\nAthlete 10\t1.903\t2.989\t3.988"},{"gates":"0,5,15,30","mode":"cum","text":"Athlete 01\t1.199\t2.372\t3.860\nAthlete 02\t1.280\t2.542\t4.143\nAthlete 03\t1.215\t2.386\t3.854\nAthlete 04\t1.250\t2.467\t3.992\nAthlete 05\t1.223\t2.397\t3.873\nAthlete 06\t1.261\t2.534\t4.163\nAthlete 07\t1.084\t2.143\t3.500\nAthlete 08\t1.272\t2.504\t4.051\nAthlete 09\t1.283\t2.537\t4.128\nAthlete 10\t1.227\t2.432\t3.938"},{"gates":"0,15,25,30","mode":"cum","text":"Athlete 01\t2.347\t3.356\t3.831\nAthlete 02\t2.533\t3.623\t4.145\nAthlete 03\t2.366\t3.359\t3.824\nAthlete 04\t2.464\t3.497\t3.984\nAthlete 05\t2.427\t3.430\t3.893\nAthlete 06\t2.534\t3.632\t4.172\nAthlete 07\t2.162\t3.088\t3.528\nAthlete 08\t2.508\t3.552\t4.058\nAthlete 09\t2.520\t3.590\t4.109\nAthlete 10\t2.437\t3.463\t3.952"}]};
+  var MPH = 3600 / 1760, EPS = 1e-6;
+  var DEFAULT_RULES = { b1: 10, b2: 20, b3: 25, end: 30, w: 5 };
+  var state = { batches: [], sel: null, unit: 'mph', trial: 'mean', rules: Object.assign({}, DEFAULT_RULES), example: false, nid: 1, ss: [], tagOff: {}, tagSeen: {}, buSel: null, setback: 0, setT: 0, anon: false, winEnd: null, archived: 0, winDays: 10 };
+  var BAD_TAG = /invalid|void|discard|false|misread|ignore|bad|error/i;
+  var charts = { profile: null, team: null };
+  var R = null; // latest compute() result
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function natural(a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); }
+  function num(x, d) { return (x === null || x === undefined || isNaN(x)) ? '—' : x.toFixed(d); }
+  function conv(v) { return state.unit === 'mph' ? v * MPH : v; }
+  function vtxt(v) { return v === null || v === undefined ? '—' : conv(v).toFixed(state.unit === 'mph' ? 1 : 2); }
+  function uname() { return state.unit === 'mph' ? 'mph' : 'yd/s'; }
+  function yd(x) { return (Math.round(x * 100) / 100).toString(); }
+
+  /* ---------- parsing ---------- */
+  function parseGates(str) {
+    var g = String(str).split(/[\s,;·]+/).filter(Boolean).map(Number);
+    if (g.length < 2 || g.some(function (x) { return !isFinite(x); })) return { error: 'Enter at least two gate positions in yards, such as 0,10,20,30.' };
+    if (Math.abs(g[0]) > EPS) return { error: 'The first gate is the start line, so it should be 0.' };
+    for (var i = 1; i < g.length; i++) if (g[i] <= g[i - 1] + EPS) return { error: 'Gate positions need to increase from left to right.' };
+    return { gates: g };
+  }
+  function splitCSV(line) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') { q = !q; } else if (c === ',' && !q) { out.push(cur); cur = ''; } else { cur += c; }
+    }
+    out.push(cur);
+    return out;
+  }
+  var NUM = /^(\d+\.?\d*|\.\d+)$/;
+  function splitRow(line) {
+    if (line.indexOf('\t') >= 0) return line.split('\t').map(function (s) { return s.trim(); });
+    if (line.indexOf(',') >= 0) return splitCSV(line).map(function (s) { return s.trim(); });
+    if (line.indexOf(';') >= 0) return line.split(';').map(function (s) { return s.trim(); });
+    var m = line.trim().match(/^(.*[A-Za-z].*?)\s+((?:(?:\d+\.?\d*|\.\d+)\s+)*(?:\d+\.?\d*|\.\d+))$/);
+    return m ? [m[1]].concat(m[2].split(/\s+/)) : [line.trim()];
+  }
+  function parseDay(t) {
+    t = String(t || '');
+    var m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/), y, mo, d;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else { m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return null; mo = +m[1]; d = +m[2]; y = +m[3]; }
+    return Math.floor(Date.UTC(y, mo - 1, d) / 864e5);
+  }
+  function dayText(n) { return n === null || n === undefined ? '' : new Date(n * 864e5).toISOString().slice(0, 10); }
+  function parseBU(t) { var m = String(t || '').match(/(\d+(?:\.\d+)?)\s*\+\s*\d/); return m ? parseFloat(m[1]) : 0; }
+  function isSS(text) {
+    var first = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); })[0] || '';
+    return /cumulative1/i.test(first) && /distance1/i.test(first);
+  }
+  function parseSS(text) {
+    var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+    var head = splitCSV(lines[0]).map(function (h) { return h.trim().toLowerCase(); });
+    function cols(re) {
+      var out = [];
+      head.forEach(function (h, i) { var m = h.match(re); if (m) out[parseInt(m[1], 10)] = i; });
+      return out.filter(function (x) { return x !== undefined; });
+    }
+    var cumC = cols(/^cumulative(\d+)$/), disC = cols(/^distance(\d+)$/);
+    var gi = head.indexOf('givenname'), fi = head.indexOf('familyname'), ni = head.indexOf('name'), di = head.indexOf('date'), ti = head.indexOf('tag'), tri = head.indexOf('trial');
+    var rows = [], errors = [];
+    lines.slice(1).forEach(function (line, k) {
+      var c = splitCSV(line).map(function (x) { return x.trim(); });
+      var cum = [0], gates = [0], run = 0, i;
+      for (i = 0; i < cumC.length; i++) {
+        var cv = c[cumC[i]], dv = disC[i] !== undefined ? c[disC[i]] : '';
+        if (cv === undefined || cv === '') break;
+        if (!NUM.test(cv) || !NUM.test(dv || '')) { errors.push('Row ' + (k + 2) + ': a Cumulative or Distance cell is not a number.'); cum = null; break; }
+        cum.push(parseFloat(cv)); run += parseFloat(dv); gates.push(run);
+      }
+      if (cum === null) return;
+      var name = ((gi >= 0 ? c[gi] : '') + ' ' + (fi >= 0 ? c[fi] : '')).trim() || (ni >= 0 ? c[ni] : '') || 'Unnamed';
+      if (cum.length < 2) { errors.push('Row ' + (k + 2) + ' (' + name + '): no gate times.'); return; }
+      for (i = 1; i < cum.length; i++) if (!(cum[i] > cum[i - 1] + EPS)) { errors.push('Row ' + (k + 2) + ' (' + name + '): times should increase gate to gate.'); return; }
+      rows.push({ athlete: name, gates: gates, cum: cum, day: di >= 0 ? parseDay(c[di]) : null, tag: ti >= 0 ? (c[ti] || '') : '', test: ni >= 0 ? c[ni] : '', trial: tri >= 0 ? c[tri] : '', bu: parseBU(ni >= 0 ? c[ni] : '') });
+    });
+    return { rows: rows, errors: errors };
+  }
+  function parseRows(text, gates, mode) {
+    var rows = [], errors = [], skipped = 0, n = gates.length;
+    text.split(/\r?\n/).forEach(function (raw, idx) {
+      var line = raw.trim();
+      if (!line) return;
+      var cells = splitRow(line), name = null, nums = [];
+      cells.forEach(function (c) {
+        var s = c.replace(/^"|"$/g, '').trim();
+        if (!s) return;
+        if (NUM.test(s)) nums.push(parseFloat(s));
+        else if (name === null && /[A-Za-z]/.test(s) && !/^\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}/.test(s)) name = s;
+      });
+      if (name === null || nums.length === 0) { skipped++; return; }
+      var t;
+      if (nums.length === n - 1) t = nums.slice();
+      else if (nums.length === n && Math.abs(nums[0]) < EPS) t = nums.slice(1);
+      else { errors.push('Row ' + (idx + 1) + ' (' + name + '): found ' + nums.length + ' times, expected ' + (n - 1) + ' for ' + n + ' gates.'); return; }
+      var cum = [0], run = 0;
+      t.forEach(function (x) { run = mode === 'split' ? run + x : x; cum.push(run); });
+      for (var i = 1; i < cum.length; i++) {
+        if (!(cum[i] > cum[i - 1] + EPS)) { errors.push('Row ' + (idx + 1) + ' (' + name + '): times should increase gate to gate.'); return; }
+      }
+      if (cum[cum.length - 1] > 30) { errors.push('Row ' + (idx + 1) + ' (' + name + '): ' + cum[cum.length - 1] + ' s looks too long for a 30 yd run.'); return; }
+      rows.push({ athlete: name, cum: cum });
+    });
+    return { rows: rows, errors: errors, skipped: skipped };
+  }
+
+  /* ---------- profile math ---------- */
+  function crosses(a, b, x) { return a < x - EPS && b > x + EPS; }
+  function classify(a, b, r) {
+    var c1 = crosses(a, b, r.b1), c2 = crosses(a, b, r.b2);
+    if (c1 && c2) return 'whole';
+    if (c1) return 'trans1';
+    if (c2) return 'trans2';
+    if (b <= r.b1 + EPS) return 'early';
+    if (a >= r.b1 - EPS && b <= r.b2 + EPS) return 'late';
+    if (b <= r.b3 + EPS) return 'ts_early';
+    if (a >= r.b3 - EPS) return 'ts_late';
+    return 'ts';
+  }
+  var ROWS = [
+    { key: 'early', label: 'Early acceleration', trans: false, sub: false },
+    { key: 'trans1', label: 'Early to late acceleration', trans: true, sub: false },
+    { key: 'late', label: 'Late acceleration', trans: false, sub: false },
+    { key: 'trans2', label: 'Late acceleration to top speed', trans: true, sub: false },
+    { key: 'top', label: 'Top speed', trans: false, sub: false },
+    { key: 'ts_early', label: 'Early top speed', trans: false, sub: true },
+    { key: 'ts_late', label: 'Late top speed', trans: false, sub: true }
+  ];
+  function rowRange(key, r) {
+    return { early: [0, r.b1], late: [r.b1, r.b2], top: [r.b2, r.end], ts_early: [r.b2, r.b3], ts_late: [r.b3, r.end],
+             trans1: [r.b1 - r.w, r.b1 + r.w], trans2: [r.b2 - r.w, r.b2 + r.w] }[key];
+  }
+  var ZONE_KINDS = { early: ['early'], late: ['late'], top: ['ts_early', 'ts_late', 'ts'], ts_early: ['ts_early'], ts_late: ['ts_late'] };
+
+  function zoneRow(def, segs, r) {
+    var rg = rowRange(def.key, r), kinds = ZONE_KINDS[def.key];
+    var use = segs.filter(function (s) { return kinds.indexOf(s.kind) >= 0; });
+    var d = 0, t = 0;
+    use.forEach(function (s) { d += s.b - s.a; t += s.dt; });
+    var len = rg[1] - rg[0], cov = len > 0 ? d / len : 0;
+    return { key: def.key, label: def.label, trans: false, sub: def.sub, lo: rg[0], hi: rg[1], span: use.length ? [use[0].a, use[use.length - 1].b] : null,
+             status: use.length === 0 ? 'none' : (cov >= 0.999 ? 'full' : 'proxy'), cov: cov, dist: d, time: use.length ? t : null, v: use.length ? d / t : null };
+  }
+  function transRow(def, pos, tm, r) {
+    var B = def.key === 'trans1' ? r.b1 : r.b2, rg = rowRange(def.key, r);
+    var below = pos.filter(function (p) { return p < B - EPS; }), above = pos.filter(function (p) { return p > B + EPS; });
+    var out = { key: def.key, label: def.label, trans: true, sub: false, lo: rg[0], hi: rg[1], span: null, status: 'none', cov: 0, dist: 0, time: null, v: null };
+    if (!below.length || !above.length) return out;
+    var best = null, bs = 1e9;
+    below.forEach(function (p) { above.forEach(function (q) {
+      var sc = Math.abs(p - (B - r.w)) + Math.abs(q - (B + r.w));
+      if (sc < bs - EPS || (Math.abs(sc - bs) <= EPS && best && (q - p) < (best[1] - best[0]))) { bs = sc; best = [p, q]; }
+    }); });
+    var dt = tm[best[1]] - tm[best[0]];
+    if (!(dt > EPS)) return out;
+    out.span = best; out.dist = best[1] - best[0]; out.time = dt; out.v = out.dist / dt;
+    out.status = bs < 1e-6 ? 'full' : 'proxy';
+    out.cov = out.dist / (2 * r.w);
+    return out;
+  }
+  function agg(vals) {
+    if (state.trial === 'best') return Math.min.apply(null, vals);
+    return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+  }
+  function buildAthlete(name, runs, r) {
+    var pm = {}, setups = {};
+    runs.forEach(function (run) {
+      run.gates.forEach(function (g, i) {
+        if (g > r.end + EPS) return;
+        var k = g.toFixed(3);
+        (pm[k] = pm[k] || { pos: g, vals: [] }).vals.push(run.cum[i]);
+      });
+      var last = run.gates.length - 1;
+      (setups[run.setup] = setups[run.setup] || { last: run.gates[last], vals: [] }).vals.push(run.cum[last]);
+    });
+    var keys = Object.keys(pm).sort(function (a, b) { return pm[a].pos - pm[b].pos; });
+    var pos = [], tm = {}, nvals = {};
+    keys.forEach(function (k) { var p = pm[k].pos; pos.push(p); tm[p] = p === 0 ? 0 : agg(pm[k].vals); nvals[p] = pm[k].vals.length; });
+    var segs = [], warn = [];
+    for (var i = 0; i < pos.length - 1; i++) {
+      var a = pos[i], b = pos[i + 1], dt = tm[b] - tm[a];
+      if (!(dt > EPS)) { warn.push(yd(a) + '–' + yd(b) + ' yd skipped, merged times do not increase'); continue; }
+      segs.push({ a: a, b: b, dt: dt, v: (b - a) / dt, kind: classify(a, b, r), key: yd(a) + '-' + yd(b) });
+    }
+    var phases = ROWS.map(function (def) { return def.trans ? transRow(def, pos, tm, r) : zoneRow(def, segs, r); });
+    var topRow = phases.filter(function (p) { return p.key === 'top'; })[0];
+    phases.forEach(function (p) { p.pct = (p.v !== null && topRow && topRow.v) ? p.v / topRow.v : null; });
+    var lastPos = pos[pos.length - 1];
+    var setupList = Object.keys(setups).filter(function (k) { return Math.abs(setups[k].last - lastPos) < EPS; }).map(function (k) {
+      var arr = setups[k].vals; return { setup: k, n: arr.length, mean: arr.reduce(function (x, y) { return x + y; }, 0) / arr.length };
+    });
+    var means = setupList.map(function (s) { return s.mean; });
+    var spread = means.length > 1 ? Math.max.apply(null, means) - Math.min.apply(null, means) : null;
+    var fast = null;
+    segs.forEach(function (s) { if (!fast || s.v > fast.v) fast = s; });
+    return { name: name, lastPos: lastPos, lastTime: tm[lastPos], nTrials: runs.length, pos: pos, tm: tm, segs: segs, phases: phases, warn: warn, setups: setupList, spread: spread,
+             total: (tm[r.end] !== undefined && pos.indexOf(r.end) >= 0) ? tm[r.end] : null, fast: fast };
+  }
+  function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  function sd(a) { if (a.length < 2) return null; var m = mean(a); return Math.sqrt(a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (a.length - 1)); }
+
+  function allRuns() {
+    var out = [];
+    state.batches.forEach(function (b) { b.rows.forEach(function (row) { out.push({ athlete: row.athlete, gates: b.gates, cum: row.cum, bu: b.bu || 0, day: b.day === undefined ? null : b.day }); }); });
+    state.ss.forEach(function (row) { if (!state.tagOff[row.tag]) out.push({ athlete: row.athlete, gates: row.gates, cum: row.cum, bu: row.bu || 0, day: row.day === undefined ? null : row.day }); });
+    // reporting window: only tests from the same 10 days are reported; older runs are archived
+    var days = out.map(function (r) { return r.day; }).filter(function (d) { return d !== null; });
+    var wEnd = state.winEnd !== null ? state.winEnd : (days.length ? Math.max.apply(null, days) : null);
+    state.archived = 0;
+    if (wEnd !== null) out = out.filter(function (r) { var keep = r.day === null || (r.day <= wEnd && r.day > wEnd - state.winDays); if (!keep) state.archived++; return keep; });
+    state.wEnd = wEnd;
+    var s = state.setback, t0 = state.setT;
+    if (s > 0 && t0 > 0) out = out.map(function (r) {   // true start line: gate 0 sits s yd past the line, reached t0 s after the athlete left it
+      return { athlete: r.athlete, bu: r.bu, day: r.day, gates: [0, s].concat(r.gates.slice(1).map(function (g) { return g + s; })), cum: [0, t0].concat(r.cum.slice(1).map(function (c) { return c + t0; })) };
+    });
+    if (state.anon) {
+      var map = {}, n = 0;
+      out.forEach(function (r) { if (!map[r.athlete]) { n++; map[r.athlete] = 'Athlete ' + (n < 10 ? '0' : '') + n; } r.athlete = map[r.athlete]; });
+    }
+    return out;
+  }
+  function buCounts(runs) { var c = {}; runs.forEach(function (r) { c[r.bu] = (c[r.bu] || 0) + 1; }); return c; }
+  function activeRuns() {
+    var all = allRuns(), c = buCounts(all), keys = Object.keys(c).map(Number), bu = 0;
+    if (keys.length) {
+      if (state.buSel !== null && c[state.buSel] !== undefined) bu = state.buSel;
+      else { keys.sort(function (a, b) { return c[b] - c[a] || a - b; }); bu = keys[0]; }
+    }
+    return { runs: all.filter(function (r) { return r.bu === bu; }), bu: bu, all: all };
+  }
+  function runCount() { return activeRuns().runs.length; }
+  function setupCount() { var k = {}; activeRuns().runs.forEach(function (r) { k[r.gates.join('·')] = 1; }); return Object.keys(k).length; }
+  function compute() {
+    var r = Object.assign({}, state.rules), by = {}, ar = activeRuns();
+    if (state.setback > 0 && state.setT > 0) r.end += state.setback; // finish gate moves out with the true start line
+    ar.runs.forEach(function (row) { (by[row.athlete] = by[row.athlete] || []).push({ gates: row.gates, cum: row.cum, setup: row.gates.join('·') }); });
+    var names = Object.keys(by).sort(natural);
+    var athletes = names.map(function (n) { return buildAthlete(n, by[n], r); });
+    var team = { rows: {}, segs: {} };
+    ROWS.forEach(function (def) {
+      var vals = [];
+      athletes.forEach(function (a) { var p = a.phases.filter(function (x) { return x.key === def.key; })[0]; if (p.status === 'full') vals.push(p.v); });
+      team.rows[def.key] = { n: vals.length, mean: vals.length ? mean(vals) : null, sd: sd(vals) };
+    });
+    var sv = {};
+    athletes.forEach(function (a) { a.segs.forEach(function (s) { (sv[s.key] = sv[s.key] || { a: s.a, b: s.b, vals: [] }).vals.push(s.v); }); });
+    Object.keys(sv).forEach(function (k) { if (sv[k].vals.length >= 3) team.segs[k] = { a: sv[k].a, b: sv[k].b, n: sv[k].vals.length, mean: mean(sv[k].vals) }; });
+    athletes.forEach(function (a) {
+      a.phases.forEach(function (p) {
+        var t = team.rows[p.key];
+        p.z = (p.status === 'full' && t.n >= 3 && t.sd > 0) ? (p.v - t.mean) / t.sd : null;
+      });
+    });
+    athletes.forEach(function (a) { a.bu = ar.bu; });
+    return { athletes: athletes, team: team, bu: ar.bu };
+  }
+  function cur() { return R.athletes.filter(function (a) { return a.name === state.sel; })[0] || null; }
+
+  /* ---------- chart helpers ---------- */
+  function tok() {
+    var s = getComputedStyle(document.documentElement);
+    function g(n) { return s.getPropertyValue(n).trim(); }
+    return { ink: g('--ink'), muted: g('--muted'), grid: g('--grid'), shade: g('--shade'), surface: g('--surface'), early: g('--early'), late: g('--late'),
+             top: g('--top'), trans: g('--trans'), signal: g('--signal'), font: g('--font-body') };
+  }
+  function kindColor(k, t) {
+    if (k === 'early') return t.early;
+    if (k === 'late') return t.late;
+    if (k === 'ts_early' || k === 'ts_late' || k === 'ts') return t.top;
+    return t.trans;
+  }
+  var KIND_NAME = { early: 'Early acceleration', late: 'Late acceleration', ts_early: 'Top speed', ts_late: 'Late top speed', ts: 'Top speed', trans1: 'Spans early to late accel', trans2: 'Spans late accel to top speed', whole: 'Spans every phase' };
+
+  function yStep() { return state.unit === 'mph' ? 5 : 2; }
+  function yTop(v) { return Math.ceil(v / yStep()) * yStep(); }
+
+  function drawProfile() {
+    if (charts.profile) { charts.profile.destroy(); charts.profile = null; }
+    var a = cur();
+    if (!a || !window.Chart) return;
+    var t = tok(), r = state.rules, ds = [], ymax = 0;
+    a.segs.forEach(function (s) {
+      ymax = Math.max(ymax, conv(s.v));
+      ds.push({ seg: s, type: 'scatter', showLine: true, data: [{ x: s.a, y: conv(s.v) }, { x: s.b, y: conv(s.v) }], borderColor: kindColor(s.kind, t), borderWidth: 9,
+                borderCapStyle: 'butt', pointRadius: 0, pointHoverRadius: 0, order: 3 });
+    });
+    a.phases.forEach(function (p) {
+      if (!p.trans || p.v === null) return;
+      ymax = Math.max(ymax, conv(p.v));
+      ds.push({ win: p, type: 'scatter', showLine: true, data: [{ x: p.span[0], y: conv(p.v) }, { x: p.span[1], y: conv(p.v) }], borderColor: t.trans, borderWidth: 2.5,
+                borderDash: [6, 4], pointRadius: 3.5, pointBackgroundColor: t.surface, pointBorderColor: t.trans, pointBorderWidth: 2, pointHoverRadius: 5, order: 2 });
+    });
+    var tm = [];
+    a.segs.forEach(function (s) { var ts = R.team.segs[s.key]; if (ts) { tm.push({ x: (s.a + s.b) / 2, y: conv(ts.mean), ts: ts }); ymax = Math.max(ymax, conv(ts.mean)); } });
+    if (tm.length) ds.push({ teamMean: true, type: 'scatter', data: tm, showLine: false, pointRadius: 5, pointBackgroundColor: 'transparent', pointBorderColor: t.ink, pointBorderWidth: 2, pointHoverRadius: 6, order: 1 });
+    var zones = {
+      id: 'zones',
+      beforeDatasetsDraw: function (chart) {
+        var ctx = chart.ctx, area = chart.chartArea, X = chart.scales.x;
+        var z = [[0, r.b1, 'Early accel'], [r.b1, r.b2, 'Late accel'], [r.b2, r.end, 'Top speed']];
+        ctx.save();
+        z.forEach(function (q, i) {
+          var x0 = X.getPixelForValue(q[0]), x1 = X.getPixelForValue(q[1]);
+          if (i % 2 === 0) { ctx.fillStyle = t.shade; ctx.fillRect(x0, area.top, x1 - x0, area.bottom - area.top); }
+          ctx.fillStyle = t.muted; ctx.font = '500 11px ' + t.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(q[2], (x0 + x1) / 2, area.top + 6);
+        });
+        var x3 = X.getPixelForValue(r.b3);
+        ctx.strokeStyle = t.muted; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(x3, area.top + 22); ctx.lineTo(x3, area.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = t.muted; ctx.font = '10px ' + t.font; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('late top speed', x3 + 4, area.bottom - 5);
+        ctx.restore();
+      }
+    };
+    Chart.defaults.font.family = t.font; Chart.defaults.font.size = 11.5; Chart.defaults.color = t.muted;
+    charts.profile = new Chart($('c-profile'), {
+      type: 'scatter', data: { datasets: ds },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        interaction: { mode: 'nearest', intersect: false },
+        layout: { padding: { top: 4, right: 8 } },
+        scales: {
+          x: { type: 'linear', min: 0, max: r.end, grid: { display: false }, border: { color: t.grid }, ticks: { stepSize: 5, color: t.muted }, title: { display: true, text: 'Distance from start gate (yd)', color: t.muted } },
+          y: { min: 0, max: yTop(ymax * 1.12), grid: { color: t.grid }, border: { display: false }, ticks: { color: t.muted, stepSize: yStep() },
+               title: { display: true, text: 'Average velocity (' + uname() + ')', color: t.muted } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: function (items) {
+                var d = items[0].dataset;
+                if (d.seg) return yd(d.seg.a) + '–' + yd(d.seg.b) + ' yd · ' + KIND_NAME[d.seg.kind];
+                if (d.win) return 'Transition window ' + yd(d.win.span[0]) + '–' + yd(d.win.span[1]) + ' yd';
+                return 'Team average, ' + yd(items[0].raw.ts.a) + '–' + yd(items[0].raw.ts.b) + ' yd';
+              },
+              label: function (c) {
+                var d = c.dataset;
+                if (d.seg) return conv(d.seg.v).toFixed(state.unit === 'mph' ? 1 : 2) + ' ' + uname() + ' in ' + d.seg.dt.toFixed(3) + ' s';
+                if (d.win) return conv(d.win.v).toFixed(state.unit === 'mph' ? 1 : 2) + ' ' + uname() + ' in ' + d.win.time.toFixed(3) + ' s';
+                return c.raw.y.toFixed(state.unit === 'mph' ? 1 : 2) + ' ' + uname() + ' (n = ' + c.raw.ts.n + ')';
+              }
+            }
+          }
+        }
+      },
+      plugins: [zones]
+    });
+  }
+
+  var TEAM_KEYS = ['early', 'trans1', 'late', 'trans2', 'top'];
+  var TEAM_LABELS = ['Early accel', 'Early to late', 'Late accel', 'Late to top', 'Top speed'];
+  function jit(name, i) { var h = 0, s = name + i; for (var k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) % 1000; return (h / 1000 - 0.5) * 0.5; }
+  function drawTeam() {
+    if (charts.team) { charts.team.destroy(); charts.team = null; }
+    if (!R.athletes.length || !window.Chart) return;
+    var t = tok(), all = [], selp = [], ymax = 0;
+    R.athletes.forEach(function (a) {
+      TEAM_KEYS.forEach(function (k, i) {
+        var p = a.phases.filter(function (x) { return x.key === k; })[0];
+        if (p.status !== 'full') return;
+        var pt = { x: i + jit(a.name, i), y: conv(p.v), name: a.name };
+        ymax = Math.max(ymax, pt.y);
+        (a.name === state.sel ? selp : all).push(pt);
+      });
+    });
+    var bars = {
+      id: 'teamMean',
+      afterDatasetsDraw: function (chart) {
+        var ctx = chart.ctx, X = chart.scales.x, Y = chart.scales.y;
+        ctx.save(); ctx.strokeStyle = t.ink; ctx.lineWidth = 3;
+        TEAM_KEYS.forEach(function (k, i) {
+          var m = R.team.rows[k].mean;
+          if (m === null) return;
+          var y = Y.getPixelForValue(conv(m));
+          ctx.beginPath(); ctx.moveTo(X.getPixelForValue(i - 0.34), y); ctx.lineTo(X.getPixelForValue(i + 0.34), y); ctx.stroke();
+        });
+        ctx.restore();
+      }
+    };
+    charts.team = new Chart($('c-team'), {
+      type: 'scatter',
+      data: { datasets: [
+        { data: all, backgroundColor: t.muted + '99', pointRadius: 4, pointHoverRadius: 6, order: 2 },
+        { data: selp, backgroundColor: t.signal, borderColor: t.surface, borderWidth: 1.5, pointRadius: 6.5, pointHoverRadius: 8, order: 1 }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        layout: { padding: { top: 6, right: 8 } },
+        scales: {
+          x: { type: 'linear', min: -0.6, max: TEAM_KEYS.length - 0.4, grid: { display: false }, border: { color: t.grid },
+               ticks: { stepSize: 1, color: t.muted, callback: function (v) { return Number.isInteger(v) ? TEAM_LABELS[v] || '' : ''; } } },
+          y: { min: 0, max: yTop(ymax * 1.08), grid: { color: t.grid }, border: { display: false }, ticks: { color: t.muted, stepSize: yStep() },
+               title: { display: true, text: 'Average velocity (' + uname() + ')', color: t.muted } }
+        },
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { title: function (it) { return it[0].raw.name; }, label: function (c) { return c.raw.y.toFixed(state.unit === 'mph' ? 1 : 2) + ' ' + uname(); } } } }
+      },
+      plugins: [bars]
+    });
+  }
+
+  /* ---------- tables and text ---------- */
+  function stLabel(p) {
+    if (p.status === 'full') return '<span class="st full">Full</span>';
+    if (p.status === 'proxy') return '<span class="st proxy">Proxy</span>';
+    return '<span class="st none">No gates</span>';
+  }
+  function zChip(z) {
+    if (z === null || z === undefined) return '<span class="z">—</span>';
+    if (Math.abs(z) < 0.05) return '<span class="z">0.0</span>';
+    return '<span class="z ' + (z >= 0 ? 'pos' : 'neg') + '">' + (z >= 0 ? '+' : '−') + Math.abs(z).toFixed(1) + '</span>';
+  }
+  function colorVar(def) { return def.trans ? 'transparent' : ({ early: 'var(--early)', late: 'var(--late)', top: 'var(--top)', ts_early: 'var(--top)', ts_late: 'var(--top)' }[def.key]); }
+  function renderPhaseTable() {
+    var a = cur(), el = $('phasetable');
+    if (!a) { el.innerHTML = '<tbody><tr><td class="empty">Add runs to see the phase summary.</td></tr></tbody>'; return; }
+    var h = '<thead><tr><th>Phase</th><th>Status</th><th class="num">Gates used</th><th class="num">Time (s)</th><th class="num">Velocity (' + uname() + ')</th><th class="num">% of top speed</th><th class="num">Team z</th></tr></thead><tbody>';
+    a.phases.forEach(function (p) {
+      var def = ROWS.filter(function (d) { return d.key === p.key; })[0];
+      var rng = yd(p.lo) + '–' + yd(p.hi) + ' yd';
+      var used = p.span ? yd(p.span[0]) + '–' + yd(p.span[1]) + ' yd' : '—';
+      if (p.status === 'proxy' && !p.trans) used += ' <span class="cellsub">' + yd(p.dist) + ' of ' + yd(p.hi - p.lo) + ' yd</span>';
+      h += '<tr><td><div class="ph' + (def.sub ? ' sub' : '') + (def.trans ? ' tr' : '') + '"><i style="background:' + colorVar(def) + '"></i><div><b>' + esc(p.label) + '</b> <span>' + rng + '</span></div></div></td>' +
+           '<td>' + stLabel(p) + '</td><td class="num">' + used + '</td><td class="num">' + num(p.time, 3) + '</td><td class="num"><b>' + vtxt(p.v) + '</b></td>' +
+           '<td class="num">' + (p.pct === null ? '—' : Math.round(p.pct * 100) + '%') + '</td><td class="num">' + zChip(p.z) + '</td></tr>';
+    });
+    el.innerHTML = h + '</tbody>';
+  }
+  function renderTeamTable() {
+    var el = $('teamtable');
+    if (!R.athletes.length) { el.innerHTML = '<tbody><tr><td class="empty">Add runs to compare athletes.</td></tr></tbody>'; return; }
+    var cols = ['early', 'trans1', 'late', 'trans2', 'top'], lab = ['Early accel', 'Early to late', 'Late accel', 'Late to top', 'Top speed'];
+    var h = '<thead><tr><th>Athlete</th><th class="num">Run time (s)</th>' + lab.map(function (l) { return '<th class="num">' + l + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var list = R.athletes.slice().sort(function (x, y) { return x.lastTime - y.lastTime; });
+    list.forEach(function (a) {
+      h += '<tr class="' + (a.name === state.sel ? 'sel' : '') + '"><td><button class="athbtn" type="button" data-ath="' + esc(a.name) + '">' + esc(a.name) + '</button></td><td class="num">' + num(a.lastTime, 2) + '</td>';
+      cols.forEach(function (k) {
+        var p = a.phases.filter(function (x) { return x.key === k; })[0];
+        if (p.status === 'full') h += '<td class="num">' + vtxt(p.v) + ' ' + zChip(p.z) + '</td>';
+        else h += '<td class="num"><span class="st ' + p.status + '">' + (p.status === 'proxy' ? 'Proxy' : '—') + '</span></td>';
+      });
+      h += '</tr>';
+    });
+    h += '<tr class="team"><td>Team average</td><td class="num"></td>' + cols.map(function (k) { var t = R.team.rows[k]; return '<td class="num">' + (t.mean === null ? '—' : vtxt(t.mean)) + '</td>'; }).join('') + '</tr>';
+    h += '<tr class="team"><td>Team SD</td><td class="num"></td>' + cols.map(function (k) { var t = R.team.rows[k]; return '<td class="num">' + (t.sd === null ? '—' : (state.unit === 'mph' ? (t.sd * MPH).toFixed(2) : t.sd.toFixed(2))) + '</td>'; }).join('') + '</tr>';
+    h += '<tr class="team"><td>Athletes counted</td><td class="num"></td>' + cols.map(function (k) { return '<td class="num">' + R.team.rows[k].n + '</td>'; }).join('') + '</tr>';
+    el.innerHTML = h + '</tbody>';
+  }
+  function renderFacts() {
+    var a = cur(), f = $('facts'), q = $('qc');
+    if (!a) { f.innerHTML = ''; q.textContent = ''; return; }
+    var gates = a.pos.map(yd).join(', ');
+    f.innerHTML = '<div><dt>0–' + yd(a.lastPos) + ' yd time</dt><dd>' + a.lastTime.toFixed(3) + ' <small>s</small></dd></div>' +
+      '<div><dt>Gate positions</dt><dd>' + gates + ' <small>yd</small></dd></div>' +
+      '<div><dt>Trials merged</dt><dd>' + a.nTrials + '</dd></div>' +
+      (a.bu > 0 ? '<div><dt>Build-up</dt><dd>' + yd(a.bu) + ' <small>yd before gate 0</small></dd></div>' : '') +
+      '<div><dt>Fastest segment</dt><dd>' + (a.fast ? vtxt(a.fast.v) + ' <small>' + uname() + ' at ' + yd(a.fast.a) + '–' + yd(a.fast.b) + ' yd</small>' : '—') + '</dd></div>';
+    var parts = [];
+    if (a.setups.length > 1) {
+      var flag = a.spread > 0.10;
+      parts.push('<b>' + yd(a.lastPos) + ' yd by gate setup:</b> ' + a.setups.map(function (s) { return s.setup + ' = ' + s.mean.toFixed(3) + ' s'; }).join(', ') +
+                 '. Spread <b>' + a.spread.toFixed(3) + ' s</b>' + (flag ? ', above the 0.10 s caution level, so treat the merged short splits with care.' : '.'));
+    } else if (a.setups.length === 1) parts.push('One gate setup so far, so there is no run-to-run check yet.');
+    if (a.warn.length) parts.push(esc(a.warn.join('; ')) + '.');
+    q.innerHTML = parts.join(' ');
+  }
+  function renderChips() {
+    var items = [];
+    state.batches.forEach(function (b) {
+      items.push('<li>' + esc(b.gates.join('·')) + ' · ' + b.rows.length + ' typed trials<button type="button" data-rm="' + b.id + '" aria-label="Remove setup ' + esc(b.gates.join(' ')) + '">×</button></li>');
+    });
+    var g = {};
+    state.ss.forEach(function (r) { var k = r.gates.join('·'); (g[k + '|' + r.bu] = g[k + '|' + r.bu] || { n: 0, test: r.test, k: k, bu: r.bu }).n += state.tagOff[r.tag] ? 0 : 1; });
+    Object.keys(g).forEach(function (k) {
+      items.push('<li>' + (g[k].test ? esc(g[k].test) + ' · ' : '') + 'gates ' + esc(g[k].k) + ' · ' + g[k].n + ' trials<button type="button" data-rmss="' + esc(k) + '" aria-label="Remove setup ' + esc(g[k].k) + '">×</button></li>');
+    });
+    $('chips').innerHTML = items.join('');
+    var bc = buCounts(allRuns()), bk = Object.keys(bc).map(Number).sort(function (a, b) { return a - b; });
+    $('bus').innerHTML = bk.length > 1 ? bk.map(function (k) {
+      return '<li><label><input type="radio" name="bu" data-bu="' + k + '"' + (k === R.bu ? ' checked' : '') + '> Build-up ' + yd(k) + ' yd · ' + bc[k] + ' trials</label></li>';
+    }).join('') : '';
+    var tags = {};
+    state.ss.forEach(function (r) { tags[r.tag] = (tags[r.tag] || 0) + 1; });
+    $('tags').innerHTML = Object.keys(tags).sort().map(function (t) {
+      return '<li><label><input type="checkbox" data-tag="' + esc(t) + '"' + (state.tagOff[t] ? '' : ' checked') + '> Tag: ' + (t === '' ? '(none)' : esc(t)) + ' · ' + tags[t] + '</label></li>';
+    }).join('');
+  }
+  function renderStatus() {
+    var n = R.athletes.length, setups = setupCount();
+    $('status').innerHTML = (state.example ? '<span class="tag">Example data</span>' : '') + '<span>' + n + ' athletes</span><span>' + setups + ' gate setup' + (setups === 1 ? '' : 's') + '</span><span>' + runCount() + ' trials</span>' + (state.wEnd !== null && state.wEnd !== undefined ? '<span>Window ' + dayText(state.wEnd - state.winDays + 1) + ' to ' + dayText(state.wEnd) + '</span>' : '') + (state.archived ? '<span>' + state.archived + ' older trials archived, not reported</span>' : '');
+    $('setupnote').textContent = state.example ? 'Showing an example team. Replace it with your own runs.' : '';
+  }
+  function renderAthSelect() {
+    var s = $('ath');
+    s.innerHTML = R.athletes.map(function (a) { return '<option value="' + esc(a.name) + '"' + (a.name === state.sel ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
+    if (!R.athletes.length) s.innerHTML = '<option>No athletes</option>';
+  }
+  function exportJSON() {
+    var out = {
+      tool: 'smartspeed-speed-profile', version: 1, example: state.example, build_up_yd: R.bu, window: { days: state.winDays, end: state.wEnd === null || state.wEnd === undefined ? null : dayText(state.wEnd), archived_trials: state.archived },
+      rules: state.rules, trials: state.trial, units: { distance: 'yd', velocity_primary: 'yd/s', mph_per_yds: MPH },
+      selected: state.sel,
+      athletes: R.athletes.map(function (a) {
+        return { name: a.name, trials: a.nTrials, total_s: a.total, gates: a.pos,
+          segments: a.segs.map(function (s) { return { a: s.a, b: s.b, time_s: s.dt, v_yds: s.v, kind: s.kind }; }),
+          phases: a.phases.map(function (p) { return { key: p.key, label: p.label, lo: p.lo, hi: p.hi, status: p.status, span: p.span, time_s: p.time, v_yds: p.v, pct_top: p.pct, z: p.z }; }) };
+      }),
+      team: R.team
+    };
+    return JSON.stringify(out);
+  }
+
+  /* ---------- actions ---------- */
+  function say(text, cls) { var m = $('msg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+  function addBatch(text, gatesStr, mode) {
+    var g = parseGates(gatesStr);
+    if (g.error) { say(g.error, 'err'); return false; }
+    var p = parseRows(text, g.gates, mode);
+    if (!p.rows.length) { say(p.errors.length ? p.errors.slice(0, 3).join(' ') : 'No runs found. Start each row with the athlete name, then the times.', 'err'); return false; }
+    state.batches.push({ id: state.nid++, gates: g.gates, mode: mode, rows: p.rows, bu: parseFloat($('bu').value) || 0, day: parseDay($('tdate').value) });
+    var note = p.rows.length + ' trials added for gates ' + g.gates.join(', ') + '.';
+    if (p.skipped) note += ' ' + p.skipped + ' header or blank rows skipped.';
+    if (p.errors.length) note += ' ' + p.errors.length + ' rows had problems: ' + p.errors.slice(0, 2).join(' ');
+    say(note, p.errors.length ? 'err' : 'ok');
+    return true;
+  }
+  function loadExample() {
+    state.batches = []; state.ss = []; state.tagOff = {}; state.tagSeen = {}; state.buSel = null; state.nid = 1;
+    EXAMPLE.batches.forEach(function (b) { addBatch(b.text, b.gates, b.mode); });
+    state.example = true; state.sel = null;
+    say('', '');
+  }
+  function refresh(keepSel) {
+    R = compute();
+    if (!R.athletes.some(function (a) { return a.name === state.sel; })) state.sel = R.athletes.length ? R.athletes[0].name : null;
+    renderStatus(); renderChips(); renderAthSelect(); renderFacts(); renderPhaseTable(); renderTeamTable();
+    drawProfile(); drawTeam();
+    $('json').value = exportJSON();
+  }
+  function safe(fn) { try { fn(); } catch (e) { if (window.console) console.error(e); } }
+
+  function importSS(text) {
+    var p = parseSS(text);
+    if (!p.rows.length) { say(p.errors.length ? p.errors.slice(0, 3).join(' ') : 'No runs found in that file.', 'err'); return false; }
+    var off = 0, groups = {};
+    p.rows.forEach(function (r) {
+      r.id = state.nid++;
+      if (!(r.tag in state.tagSeen)) { state.tagSeen[r.tag] = true; if (BAD_TAG.test(r.tag)) state.tagOff[r.tag] = true; }
+      if (state.tagOff[r.tag]) off++;
+      groups[r.gates.join('·')] = 1;
+      state.ss.push(r);
+    });
+    var note = p.rows.length + ' trials read from ' + Object.keys(groups).length + ' gate setup' + (Object.keys(groups).length === 1 ? '' : 's') + ' (' + Object.keys(groups).join(' | ') + ').';
+    if (off) note += ' ' + off + ' left out by tag. Tick a tag below to include it.';
+    if (p.errors.length) note += ' ' + p.errors.length + ' rows had problems: ' + p.errors.slice(0, 2).join(' ');
+    say(note, p.errors.length ? 'err' : 'ok');
+    return true;
+  }
+  function ingest(text) {
+    var wasExample = state.example;
+    if (wasExample) { state.batches = []; state.ss = []; state.tagOff = {}; state.tagSeen = {}; state.buSel = null; state.example = false; }
+    var ok = isSS(text) ? importSS(text) : addBatch(text, $('gates').value, $('mode').value);
+    if (!ok && wasExample) { loadExample(); }
+    else if (ok && wasExample) state.sel = null;
+    refresh();
+    return ok;
+  }
+  $('add').addEventListener('click', function () {
+    var txt = $('paste').value;
+    if (!txt.trim()) { say('Paste runs or choose a file first.', 'err'); return; }
+    if (ingest(txt)) $('paste').value = '';
+  });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { ingest(String(rd.result)); inp.value = ''; };
+    rd.onerror = function () { say('That file could not be read.', 'err'); };
+    rd.readAsText(f);
+  });
+  $('example').addEventListener('click', function () { loadExample(); refresh(); say('Example team loaded.', 'ok'); });
+  $('clear').addEventListener('click', function () { state.batches = []; state.ss = []; state.tagOff = {}; state.tagSeen = {}; state.buSel = null; state.example = false; state.sel = null; refresh(); say('All runs cleared.', 'ok'); });
+  $('chips').addEventListener('click', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-rm'), key = e.target.getAttribute && e.target.getAttribute('data-rmss');
+    if (id) state.batches = state.batches.filter(function (b) { return String(b.id) !== id; });
+    else if (key) state.ss = state.ss.filter(function (r) { return r.gates.join('·') + '|' + r.bu !== key; });
+    else return;
+    refresh();
+  });
+  $('bus').addEventListener('change', function (e) {
+    var v = e.target.getAttribute && e.target.getAttribute('data-bu');
+    if (v === null || v === undefined) return;
+    state.buSel = parseFloat(v); refresh();
+  });
+  $('tags').addEventListener('change', function (e) {
+    var t = e.target.getAttribute && e.target.getAttribute('data-tag');
+    if (t === null || t === undefined) return;
+    state.tagOff[t] = !e.target.checked;
+    refresh();
+  });
+  $('ath').addEventListener('change', function () { state.sel = this.value; safe(function () { refresh(); }); });
+  $('teamtable').addEventListener('click', function (e) {
+    var n = e.target.getAttribute && e.target.getAttribute('data-ath');
+    if (!n) return;
+    state.sel = n; refresh();
+    var el = $('profile'); if (el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+  });
+  $('wend').addEventListener('change', function () { state.winEnd = parseDay(this.value); refresh(); });
+  $('setback').addEventListener('change', function () { state.setback = Math.max(0, parseFloat(this.value) || 0); refresh(); });
+  $('sett').addEventListener('change', function () { state.setT = Math.max(0, parseFloat(this.value) || 0); refresh(); });
+  $('anon').addEventListener('change', function () { state.anon = this.checked; state.sel = null; refresh(); });
+  $('unit').addEventListener('change', function () { state.unit = this.value; refresh(); });
+  $('trial').addEventListener('change', function () { state.trial = this.value; refresh(); });
+  ['b1', 'b2', 'b3', 'end', 'w'].forEach(function (k) {
+    $(k).addEventListener('change', function () {
+      var v = parseFloat(this.value);
+      if (!isFinite(v) || v <= 0) { this.value = state.rules[k]; return; }
+      var nr = Object.assign({}, state.rules); nr[k] = v;
+      if (!(nr.b1 < nr.b2 && nr.b2 <= nr.end && nr.b3 > nr.b2 - EPS && nr.b3 < nr.end)) { say('Phase rules need early accel end < late accel end < run end, with late top speed between the last two.', 'err'); this.value = state.rules[k]; return; }
+      state.rules = nr; refresh();
+    });
+  });
+  $('reset').addEventListener('click', function () {
+    state.rules = Object.assign({}, DEFAULT_RULES);
+    ['b1', 'b2', 'b3', 'end', 'w'].forEach(function (k) { $(k).value = state.rules[k]; });
+    refresh();
+  });
+  $('copy').addEventListener('click', function () {
+    var ta = $('json'), m = $('copymsg');
+    function sel() { ta.focus(); ta.select(); m.textContent = 'Select and copy the text below.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () { m.textContent = 'Copied.'; }, sel);
+    } else sel();
+  });
+
+  window.SP = { exportJSON: exportJSON, state: state, getR: function () { return R; }, addBatch: addBatch, refresh: refresh, parseRows: parseRows, ingest: ingest, parseSS: parseSS, isSS: isSS, parseDay: parseDay };
+
+  loadExample();
+  refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { safe(function () { drawProfile(); drawTeam(); }); });
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function redraw() { safe(function () { drawProfile(); drawTeam(); }); }
+  if (mq.addEventListener) mq.addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body></html>

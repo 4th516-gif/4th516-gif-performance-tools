@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartSpeed Report: Adding Metrics in CONFIG</title><meta name="description" content="How to add a metric in the SmartSpeed Report workbook&#x27;s CONFIG tab."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><style>
+:root{--bg:#F2F4F6;--surface:#FFFFFF;--ink:#16202A;--muted:#566573;--line:#D4DBE2;--accent:#0A5FC4;--accent-soft:#E2EDFA;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--accent)}
+.back{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+h1,h2{font-family:var(--display);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.2rem);text-transform:uppercase;margin:12px 0 4px}
+h2{font-size:1.6rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:2px solid var(--ink)}
+time{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:560px}
+.tbl{overflow-x:auto;margin:.6rem 0 1.2rem;border:1px solid var(--line);background:var(--surface)}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft)}
+li{margin-bottom:.35rem}
+li[data-checked]{list-style:none}
+.fig{border:1px solid var(--line);background:var(--surface);padding:12px 14px;margin:1rem 0}
+.figsvg{display:block;width:100%;height:auto;min-width:560px}
+.figwrap{overflow-x:auto}
+.fig b{display:block;color:var(--ink);font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase}
+</style><script defer src="/_vercel/insights/script.js"></script></head><body><main><a class="back" href="/">← All tools</a>
+<h1 id="smartspeed-report-adding-metrics-in-config">SmartSpeed Report: Adding Metrics in CONFIG</h1>
+<p><time datetime="2026-10-22">2026-10-22</time></p>
+<p>To add a metric, fill one empty light-blue row on the CONFIG tab (rows 39–66) and check that its Status says ✓. Each row is one metric for one test, and each test can show up to 10 metrics.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need two things: the test name exactly as VALD exports it, and the export column that holds the number you want.</p>
+<ul><li><p><strong>Test name:</strong> open the DATA tab and look in column C (Name) for a row of that test, e.g. <code>1 + 10 yd</code> or <code>Pro-Agility 5-10-5 (yd)</code>. Spaces and capitals don't matter; hyphens, plus signs and brackets do.</p></li><li><p><strong>Export column:</strong> decide which split, total or velocity you want (see <a href="#which-export-column-to-pick"><em>Which Export Column to pick</em></a> below). If the gate layout is new to you, check the Distance1, Distance2… columns in DATA for that test to see how far each split is.</p></li><li><p><strong>Room:</strong> each test shows at most 10 metrics. Count the CONFIG rows that already use that test name before adding one.</p></li></ul>
+<h2 id="add-a-metric">Add a metric</h2>
+<ol><li><p>Open the <strong>CONFIG</strong> tab. Section 1, <em>Metrics shown on the reports</em>, lists 60 numbered slots. Slots 1–32 are the defaults; slots 33–60 (rows 39–66) are empty.</p></li><li><p>Click the <strong>Export Column</strong> cell (column C) in the first empty row and pick the column from the dropdown.</p></li><li><p>Type a <strong>Display Name</strong> (column D) the way coaches should read it, e.g. <code>10 yd fly (s)</code>. Leave it blank to show the raw column name.</p></li><li><p>Pick <strong>Better When</strong> (column E): <code>Lower</code> for times, <code>Higher</code> for velocities.</p></li><li><p>Leave <strong>Show Absolute</strong> (F) at <code>No</code> and set <strong>Ignore 0 values</strong> (G) to <code>Yes</code>. SmartSpeed writes 0 or blank for gates that didn't fire.</p></li><li><p>Type <strong>Decimals</strong> (H): <code>2</code> for times and velocities.</p></li><li><p>Type the <strong>Test Name</strong> (I) as it appears in DATA. This is required: a row with no test name never shows.</p></li><li><p>Pick a <strong>Speed Quality</strong> (J). It is shown in front of the metric name on every report, e.g. <code>Top Speed · 10 yd fly (s)</code>.</p></li><li><p>Leave <strong>Fixed SWC</strong> (K) blank unless the department has agreed a fixed value for this metric.</p></li><li><p>Check <strong>Status</strong> (column N) says ✓, then save (Ctrl + S).</p></li></ol>
+<h2 id="what-to-enter-in-each-column">What to enter in each column</h2>
+<p>Only the light-blue columns (C–K) are yours to fill. The grey columns (L–N) fill themselves.</p>
+<div class="tbl"><table><thead><tr><th>Col</th><th>Header</th><th>What to enter</th><th>Typical SmartSpeed value</th></tr></thead><tbody>
+<tr><td>C</td><td>Export Column</td><td>Column to read, from the dropdown</td><td><code>Split1</code>, <code>Total</code>, <code>Last Split (s)</code></td></tr>
+<tr><td>D</td><td>Display Name</td><td>Label shown on reports (optional)</td><td><code>0–10 yd split (s)</code></td></tr>
+<tr><td>E</td><td>Better When</td><td><code>Higher</code>, <code>Lower</code> or <code>Closer to 0</code></td><td><code>Lower</code> for times, <code>Higher</code> for mph</td></tr>
+<tr><td>F</td><td>Show Absolute</td><td><code>Yes</code> drops a minus sign</td><td><code>No</code></td></tr>
+<tr><td>G</td><td>Ignore 0 values</td><td><code>Yes</code> treats 0 as not measured</td><td><code>Yes</code></td></tr>
+<tr><td>H</td><td>Decimals</td><td>Decimal places shown, 0–4</td><td><code>2</code></td></tr>
+<tr><td>I</td><td>Test Name</td><td>Test the metric belongs to (required)</td><td><code>Build 20yd Fly 10yd</code></td></tr>
+<tr><td>J</td><td>Speed Quality</td><td>Label shown before the name</td><td><code>Early Acceleration</code>, <code>Top Speed</code></td></tr>
+<tr><td>K</td><td>Fixed SWC</td><td>A fixed smallest worthwhile change, in the metric's units (optional)</td><td>Blank, or e.g. <code>0.05</code> s</td></tr>
+<tr><td>L</td><td>Name shown on reports</td><td>Automatic: Speed Quality · Display Name</td><td>—</td></tr>
+<tr><td>M</td><td>col</td><td>Automatic: where the column sits in DATA</td><td>—</td></tr>
+<tr><td>N</td><td>Status</td><td>Automatic: ✓ or what to fix</td><td>—</td></tr>
+</tbody></table></div>
+<p>Speed Quality options: Early Acceleration, Late Acceleration (10–20 yd in our system), Acceleration, Top Speed, Linear Speed, Speed Maintenance, Change of Direction, Strength, Other.</p>
+<h2 id="which-export-column-to-pick">Which Export Column to pick</h2>
+<p>Splits count from the first gate: Split1 is gate 1 → gate 2, Split2 is gate 2 → gate 3, and so on. For fly tests, use the calculated columns, which work whatever the number of gates.</p>
+<div class="tbl"><table><thead><tr><th>Export Column</th><th>What it is</th><th>Units</th><th>Better When</th></tr></thead><tbody>
+<tr><td><code>Split1</code> … <code>Split11</code></td><td>Time for one segment between two gates</td><td>s</td><td>Lower</td></tr>
+<tr><td><code>Cumulative1</code> … <code>Cumulative11</code></td><td>Time from the start to the end of that segment</td><td>s</td><td>Lower</td></tr>
+<tr><td><code>Total</code></td><td>Time for the whole run</td><td>s</td><td>Lower</td></tr>
+<tr><td><code>Velocity1</code> … <code>Velocity11</code></td><td>Average speed over that segment</td><td>mph</td><td>Higher</td></tr>
+<tr><td><code>Distance1</code> … <code>Distance11</code></td><td>Length of that segment (a check, not a metric)</td><td>yd</td><td>—</td></tr>
+<tr><td><code>Last Split (s)</code></td><td>Time of the final segment (calculated)</td><td>s</td><td>Lower</td></tr>
+<tr><td><code>Last Split Velocity (mph)</code></td><td>Speed over the final segment (calculated)</td><td>mph</td><td>Higher</td></tr>
+<tr><td><code>Peak Velocity (mph)</code></td><td>Fastest segment speed in the run (calculated)</td><td>mph</td><td>Higher</td></tr>
+</tbody></table></div>
+<p>Example: a 1 + 20 yd run with gates at 0, 10 and 20 yd gives Split1 = 0–10 yd, Split2 = 10–20 yd and Total = 0–20 yd.</p>
+<h2 id="check-it-worked">Check it worked</h2>
+<p>The Status column (N) tells you right away whether the row will work.</p>
+<div class="tbl"><table><thead><tr><th>Status</th><th>Meaning</th><th>What to do</th></tr></thead><tbody>
+<tr><td>✓</td><td>Column found and the test is in DATA</td><td>Nothing; it's live</td></tr>
+<tr><td>✓ (test not in DATA yet)</td><td>Set up correctly; no rows of that test uploaded yet</td><td>Nothing; it appears once that test is uploaded</td></tr>
+<tr><td>✗ not found in DATA row 1</td><td>The Export Column name doesn't match a DATA header</td><td>Re-pick it from the dropdown instead of typing</td></tr>
+<tr><td>✗ pick a Test Name</td><td>Column I is empty</td><td>Type the test name</td></tr>
+</tbody></table></div>
+<p>Then open <strong>TEAM REPORT</strong>, pick the test in the TEST cell, and confirm the new column appears. It also shows up in the RANK BY list, in the CHART METRIC list on ATHLETE PROFILE, and in the chart lists on TEAM TRENDS.</p>
+<h2 id="change-reorder-or-remove-a-metric">Change, reorder or remove a metric</h2>
+<p>Every report recalculates from DATA, so CONFIG changes are safe: no history is lost.</p>
+<ul><li><p><strong>Rename:</strong> edit Display Name (D) or Speed Quality (J). If you renamed the metric picked in RANK BY or CHART METRIC, pick it again there.</p></li><li><p><strong>Remove:</strong> clear the Export Column cell (C). The row stops counting toward the test's 10-metric limit. Clear D–K too if you want a tidy row.</p></li><li><p><strong>Reorder:</strong> report columns follow the CONFIG row order for that test. To move a metric, retype it in the row where you want it and clear the old row.</p></li><li><p><strong>Change direction:</strong> a new Better When changes which trial counts as best, plus the baseline and colors, as soon as you press Enter.</p></li></ul>
+<h2 id="worked-example-0-10-yd-velocity-on-the-1-20yd">Worked example: 0–10 yd velocity on the 1+20yd</h2>
+<p>The 1+20yd test shows four metrics by default. To add the first-segment velocity, fill the first empty row (slot 33, row 39) like this:</p>
+<div class="tbl"><table><thead><tr><th>Export Column</th><th>Display Name</th><th>Better When</th><th>Show Absolute</th><th>Ignore 0</th><th>Decimals</th><th>Test Name</th><th>Speed Quality</th></tr></thead><tbody>
+<tr><td><code>Velocity1</code></td><td>0–10 yd velocity (mph)</td><td>Higher</td><td>No</td><td>Yes</td><td>2</td><td>1+20yd</td><td>Early Acceleration</td></tr>
+</tbody></table></div>
+<p>Column L then reads <strong>Early Acceleration · 0–10 yd velocity (mph)</strong>, and Status shows ✓ once 1+20yd rows are in DATA. On TEAM REPORT with TEST = the 1+20yd test, it appears as the fifth metric column.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="tbl"><table><thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Status stays "test not in DATA yet" after you uploaded that test</td><td>Test Name doesn't match the export (a hyphen, bracket or word differs)</td><td>Copy the name from DATA column C into CONFIG column I</td></tr>
+<tr><td>Metric doesn't show on the report</td><td>That test already has 10 metrics; the 11th is skipped</td><td>Remove or move a metric you don't need</td></tr>
+<tr><td>Whole column is grey (–)</td><td>Wrong split for this gate layout, or that gate didn't record</td><td>Check Distance1… in DATA; try <code>Last Split (s)</code> for fly tests</td></tr>
+<tr><td>Colors look backwards (fast times red)</td><td>Better When is set to Higher on a time</td><td>Set it to Lower</td></tr>
+<tr><td>Too many or too few decimals</td><td>Decimals cell</td><td>Change column H</td></tr>
+<tr><td>Can't type in a cell</td><td>Grey and white cells are locked</td><td>Only light-blue cells (C–K) can be edited</td></tr>
+</tbody></table></div>
+<p>Your v4 workbook may add options to these columns, such as a Direction-only setting. The steps above stay the same; check any new column's note on the CONFIG tab.</p>
+</main></body></html>
