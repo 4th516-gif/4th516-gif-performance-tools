@@ -6,6 +6,8 @@ Run: python3 -I build.py
 - src/docs/<slug>.frag.html  body HTML of a staff sheet, wrapped in the shared doc page
 - public/vendor/  third-party libraries, kept as they are
 
+Every page also gets a language, a description and the Vercel Web Analytics script (finish_page).
+
 Every step below can run on its own output again, so a source can be either the page as it
 is served now or a fresh HTML export of its claude.ai artifact.
 """
@@ -44,7 +46,19 @@ DOCS = [
      "How to plan each day's zone and check it in the Training Zones Planner.", "https://claude.ai/artifact/HquXZ3GTBDG88f1Xq1UYa8"),
     ("md-proximity", "MD-Proximity Monitoring Digest",
      "Column lists, export routes and report layouts behind Monitoring the Week.", "https://claude.ai/artifact/UheU81uNhYHzBy6WnbPNqZ"),
+    ("smartspeed-config", "SmartSpeed Report: Adding Metrics in CONFIG",
+     "How to add a metric in the SmartSpeed Report workbook's CONFIG tab.", ""),
+    ("return-to-play", "Return to Play Guidelines and Procedure",
+     "The department's return-to-play steps and criteria.", ""),
+    ("research-notes", "Research Notes",
+     "What recent studies say about the metrics these tools report, with citations.", ""),
 ]
+
+# built and reachable by URL, but not listed on the landing page
+UNLISTED = {"gps-chart-bench"}
+
+# Vercel Web Analytics (switch it on in the project's Analytics tab; Vercel serves the script itself)
+ANALYTICS = '<script defer src="/_vercel/insights/script.js"></script>'
 
 # claude.ai links to tools that now live on this site
 LINKS = {
@@ -95,12 +109,25 @@ th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px soli
 th{font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft)}
 li{margin-bottom:.35rem}
 li[data-checked]{list-style:none}
-.fig{border:1px dashed var(--line);background:var(--surface);padding:12px 14px;margin:1rem 0;font-size:.9rem;color:var(--muted)}
+.fig{border:1px solid var(--line);background:var(--surface);padding:12px 14px;margin:1rem 0}
+.figsvg{display:block;width:100%;height:auto;min-width:560px}
+.figwrap{overflow-x:auto}
 .fig b{display:block;color:var(--ink);font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase}
 """
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700'
          '&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">')
+
+
+def finish_page(text, desc):
+    """Give a page a language, a description and the analytics script. Safe to run twice."""
+    text = re.sub(r"<html(?![^>]*\blang=)", '<html lang="en"', text, count=1)
+    if 'name="description"' not in text:
+        text = re.sub(r"(<title>.*?</title>)", lambda m: m.group(1) + f'<meta name="description" content="{html.escape(desc)}">',
+                      text, count=1, flags=re.S)
+    if ANALYTICS not in text:
+        text = text.replace("</head>", ANALYTICS + "</head>", 1)
+    return text
 
 
 def rewrite_links(text):
@@ -165,15 +192,16 @@ def main():
         if slug == "performance-radar":
             assert RADAR_OLD in text or RADAR_NEW in text, "Performance Radar download code changed"
             text = text.replace(RADAR_OLD, RADAR_NEW)
-        (PUBLIC / slug / "index.html").write_text(text, encoding="utf-8")
-        entries.append((slug, title, desc))
+        (PUBLIC / slug / "index.html").write_text(finish_page(text, desc), encoding="utf-8")
+        if slug not in UNLISTED:
+            entries.append((slug, title, desc))
     for slug, title, desc, live in DOCS:
         frag = (DOCS_SRC / f"{slug}.frag.html").read_text(encoding="utf-8")
         out = PUBLIC / slug / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(doc_page(frag, title, desc, live), encoding="utf-8")
+        out.write_text(finish_page(doc_page(frag, title, desc, live), desc), encoding="utf-8")
         entries.append((slug, title, desc))
-    (PUBLIC / "index.html").write_text(index_page(entries), encoding="utf-8")
+    (PUBLIC / "index.html").write_text(finish_page(index_page(entries), ""), encoding="utf-8")
 
 
 if __name__ == "__main__":
