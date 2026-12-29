@@ -57,4 +57,6 @@ GitHub runs both on every pull request.
 
 ## Hosting
 
+Two Vercel projects are connected to this repository: `performance-tools` (this site) and `sc-programming-tools` (a different site). A push to `main` would replace both, without the private files, so `vercel.json` turns Git deployments off. Leave that in place until `sc-programming-tools` is disconnected and the site has moved.
+
 The site is on Vercel now (`vercel.json`) and will move to Cloudflare behind a staff sign-in. `middleware.js` is a shared-password gate for Vercel. If it is deployed without `STAFF_PASSWORD` set, the site stays closed.
