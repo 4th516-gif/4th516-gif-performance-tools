@@ -1,0 +1,458 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="/glass/glass.js" data-shell-only defer></script></head><body>
+<title>RTP Timeline Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: control rail on top, summary strip, phase bar, scrollable Back2Pitch-style grid, criteria + evidence below */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --sunk:#E8ECEA; --line:#D5DCD9; --fg:#16201D; --muted:#5B6964;
+  --accent:#1E6B57; --accent-ink:#FFFFFF; --today:#C2410C;
+  --p1:#D45D79; --p2:#D7962A; --p3:#2A9886; --p4:#3D6CD0; --p5:#7A5BC8; --p6:#4A9640;
+  --due:#FFF4CC; --due-ink:#7A5A00;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101614; --surface:#18201D; --sunk:#0C110F; --line:#2A3531; --fg:#E6ECE9; --muted:#93A39D;
+  --accent:#4FB394; --accent-ink:#06130E; --today:#FB923C; --due:#3A3110; --due-ink:#F3D97A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101614; --surface:#18201D; --sunk:#0C110F; --line:#2A3531; --fg:#E6ECE9; --muted:#93A39D;
+  --accent:#4FB394; --accent-ink:#06130E; --today:#FB923C; --due:#3A3110; --due-ink:#F3D97A; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;max-width:62ch}
+h2{font-family:var(--f-display);font-weight:700;font-size:16px;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label.f{display:grid;gap:4px;min-width:0}
+select,input[type=date]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;font:inherit;font-size:13px;border:0;background:transparent;color:var(--fg);padding:8px 6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{display:grid;gap:2px;min-width:0}
+.stat b{font-family:var(--f-display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span.s{color:var(--muted);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.conf-cohort i{background:var(--p3)} .conf-consensus i{background:var(--p4)} .conf-guidance i{background:var(--p2)} .conf-estimate i{background:var(--p1)}
+.phasebar{display:flex;height:34px;border-radius:7px;overflow:hidden;margin-top:12px;position:relative}
+.phasebar div{display:flex;align-items:center;padding:0 8px;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.phasebar .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--today);padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gridhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.scroller{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+table.tl{border-collapse:separate;border-spacing:2px;font-size:12px;font-variant-numeric:tabular-nums}
+table.tl th,table.tl td{background:var(--surface);min-width:56px;height:30px;text-align:center;padding:2px 4px;border-radius:4px;white-space:nowrap}
+table.tl th.rowh{position:sticky;left:0;z-index:2;text-align:left;min-width:150px;max-width:170px;font-weight:600;background:var(--surface);box-shadow:2px 0 0 var(--sunk);white-space:normal;line-height:1.2;padding:4px 8px}
+table.tl tr.grp th.rowh{background:var(--sunk);color:var(--muted);font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+table.tl tr.grp td{background:var(--sunk)}
+table.tl .dayc{line-height:1.15}
+table.tl .dayc small{display:block;color:var(--muted);font-size:10.5px}
+table.tl td.istoday,table.tl th.istoday{box-shadow:inset 0 0 0 2px var(--today)}
+table.tl td.ph{color:#fff;font-weight:600;font-size:11px}
+table.tl td.due{background:var(--due);color:var(--due-ink);font-family:var(--f-mono);font-size:10.5px}
+table.tl td.ms{font-size:10.5px;white-space:normal;line-height:1.15;min-width:72px;color:var(--fg)}
+table.tl td.ms span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.cols2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.cols2{grid-template-columns:1fr}}
+.phases{display:grid;gap:10px;margin-top:12px}
+.phase{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px}
+.phase .stripe{border-radius:3px}
+.phase h3{font-family:var(--f-display);font-size:14.5px;margin:0;font-weight:700}
+.phase .when{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.phase ul{margin:6px 0 0;padding-left:18px}
+.phase li{margin:2px 0}
+.src{display:grid;gap:10px;margin-top:12px}
+.src p{margin:0;font-size:13px}
+.src .ref{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+.export{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.export p{margin:0;max-width:70ch;color:var(--muted);font-size:13px}
+.status{font-size:12.5px;color:var(--muted);min-height:1.2em}
+.flag{border:1px solid var(--line);border-left:3px solid var(--today);padding:8px 12px;border-radius:6px;font-size:13px;margin-top:12px;background:var(--bg)}
+@media (prefers-reduced-motion:no-preference){.btn,.seg button{transition:background .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Stonebound Performance · Sport Science</div>
+      <h1>RTP Timeline Builder</h1>
+      <p class="sub">Pick the injury and classification, set the injury or surgery date, and get a phased calendar from the reference base. The timeline is a planning range; criteria decide when an athlete moves on.</p>
+    </div>
+    <button class="btn" id="dl" type="button" disabled>Download Excel template</button>
+  </header>
+
+  <section class="panel controls" aria-label="Case setup">
+    <label class="f"><span class="eyebrow">Injury</span><select id="inj"></select></label>
+    <label class="f"><span class="eyebrow">Classification</span><select id="cls"></select></label>
+    <label class="f"><span class="eyebrow" id="dateLbl">Injury date</span><input type="date" id="dt"></label>
+    <div class="f" style="display:grid;gap:4px"><span class="eyebrow">Projection</span>
+      <div class="seg" role="group" aria-label="Projection">
+        <button type="button" id="pj-min" data-p="min">Fast</button>
+        <button type="button" id="pj-typ" data-p="typ" aria-pressed="true">Typical</button>
+        <button type="button" id="pj-max" data-p="max">Conservative</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Projection summary">
+    <div class="summary" id="summary"></div>
+    <div class="phasebar" id="phasebar"></div>
+    <div class="legend" id="legend"></div>
+    <div id="flag"></div>
+  </section>
+
+  <section class="panel" aria-label="Timeline">
+    <div class="gridhead">
+      <h2>Timeline</h2>
+      <div class="seg" role="group" aria-label="Grid scale" style="min-width:180px">
+        <button type="button" id="sc-day" data-s="day">Days</button>
+        <button type="button" id="sc-week" data-s="week">Weeks</button>
+      </div>
+    </div>
+    <div class="scroller"><table class="tl" id="grid"></table></div>
+    <p class="note">Yellow cells are scheduled tests. Testing follows your weekly rhythm: force plate early in the week, NordBord mid-week, SmartSpeed at the end of the week, GPS on field days once running starts.</p>
+  </section>
+
+  <div class="cols2">
+    <section class="panel" aria-label="Phases and criteria">
+      <h2>Phases and progression criteria</h2>
+      <div class="phases" id="phases"></div>
+    </section>
+    <section class="panel" aria-label="Evidence">
+      <h2>Evidence behind this timeline</h2>
+      <div class="src" id="src"></div>
+    </section>
+  </div>
+
+  <section class="panel export" aria-label="Export">
+    <p>The workbook has five tabs: Athlete (blank identifying fields), Calendar, Daily Log with scheduled tests shaded, Phases &amp; Criteria with sign-off columns, and Sources. Names and medical details go into the downloaded file only, never into this page.</p>
+    <div style="display:grid;gap:6px;justify-items:end"><button class="btn ghost" id="dl2" type="button" disabled>Download Excel template</button><div class="status" id="status" role="status"></div></div>
+  </section>
+</div>
+
+<script src="/vendor/xlsx-js-style-1.2.0.bundle.js"></script>
+<script>
+(function(){
+const PH=['--p1','--p2','--p3','--p4','--p5','--p6'];
+const PHX=['F6D3DB','F8E3BE','C7EAE4','CFDCF6','DDD3F2','D3EACF']; // Excel fills
+const CONF={cohort:['conf-cohort','Cohort data'],consensus:['conf-consensus','Consensus'],guidance:['conf-guidance','Clinical guidance'],estimate:['conf-estimate','Planning estimate']};
+const ALL=[1,2,3,4,5,6,0], WK=[1,2,3,4,5];
+// metric: [name, unit, startPhaseIndex, weekdays]  (0=Sun)
+const M={
+  pain:['Pain (0–10)','',0,ALL],
+  cmj:['CMJ jump height','cm',1,[1]], rsi:['RSI-modified','',1,[1]], land:['CMJ landing asymmetry','%',1,[1]],
+  brake:['Eccentric braking asymmetry','%',1,[1]],
+  nbL:['NordBord peak force L','N',1,[3]], nbR:['NordBord peak force R','N',1,[3]], nbA:['NordBord asymmetry','%',1,[3]],
+  fly:['SmartSpeed 10/1 fly','s',2,[5]], acc:['SmartSpeed 0–10 yd','s',2,[5]],
+  td:['GPS total distance','m',2,WK], hsr:['GPS HSR','m',2,WK], vmax:['Max velocity','% MSS',2,WK],
+  hop:['10/5 hop RSI','',2,[1]], slcmj:['Single-leg CMJ LSI','%',2,[1]]
+};
+const R=(base,ex)=>Object.assign({},M[base],ex?{2:ex}:{});
+const m=(k,start,days)=>{const a=M[k].slice();if(start!=null)a[2]=start;if(days)a[3]=days;return a;};
+const C=(name,unit,start,days)=>[name,unit,start,days];
+
+const DB={
+ ham:{name:'Hamstring strain',cls:[
+   ['BAMIC 0 (MRI negative)',4,9,17,'cohort'],['BAMIC 1a / 1b (small)',8,15,32,'cohort'],['BAMIC 2a / 2b (moderate)',12,20,49,'cohort'],
+   ['BAMIC 2c (intratendinous)',21,36,56,'cohort'],['BAMIC 3a / 3b (extensive)',21,30,49,'estimate'],['BAMIC 3c (extensive, tendon)',56,84,112,'cohort'],['BAMIC 4 (complete / surgical)',84,112,150,'estimate']],
+   grade:'Grade I ≈ BAMIC 0–1, Grade II ≈ BAMIC 2, Grade III ≈ BAMIC 3–4. BAMIC predicts time loss better, so use it when MRI is available.',
+   phases:[['Protect and isometrics',.15,['Pain-free walking','Pain-free submax isometric bridge and knee flexion']],
+           ['Restore and load',.45,['Full pain-free hamstring ROM (active knee extension within 10° of other side)','NordBord asymmetry under 20%','Start of Nordics without pain']],
+           ['Strength and return to run',.75,['NordBord asymmetry under 10%','Running progressed to 90%+ of MSS on SmartSpeed fly','CMJ and RSI back near baseline']],
+           ['Return to train and play',1,['Full training completed with no symptoms','GPS HSR and sprint exposure at or above typical match demand','Sign-off by medical staff']]],
+   metrics:[m('pain'),m('nbL'),m('nbR'),m('nbA'),m('cmj'),m('rsi'),m('fly'),m('td'),m('hsr'),m('vmax')],
+   ms:[[.45,'Return to run start'],[.75,'Return to team training']],
+   src:[['Pollock N et al. 2022, Br J Sports Med 56(5). Elite track & field, 70 injuries. Median time to full training: BAMIC 0 = 9 d, 1a = 12 d, 1b = 17 d, 2a = 19 d. Cohort mean 18.6 d.','https://eld.bl.uk/catalog/100152582324_0x000001'],
+        ['Pollock N et al. 2016, Br J Sports Med. Intratendinous ("c") injuries take longer and recur more; mean TRFT reached about 84 d in the most severe classes.','https://scite.ai/reports/time-to-return-to-full-WrbW3J'],
+        ['Elite football cohort, BMJ Open SEM: "c" injuries 36 d vs 24 d without tendon involvement.','https://research.birmingham.ac.uk/files/153426141/e001010.full.pdf'],
+        ['McAuley S et al. 2022: each step up in grade added about 3 d; being removed from play added about 11 d.','https://lida.sport-iat.de/dfb/Record/4076846?lng=en']]},
+ ank:{name:'Lateral ankle sprain',cls:[['Grade I (stretch)',1,7,14,'guidance'],['Grade II (partial tear)',10,21,42,'guidance'],['Grade III (complete tear)',35,56,84,'guidance']],
+   grade:'Grade by clinical exam (anterior drawer, swelling, weight-bearing). Rule out fracture with the Ottawa rules and check for a high (syndesmotic) sprain, which runs much longer.',
+   phases:[['Protect and mobilize',.15,['Full weight-bearing without limp','Swelling settling']],
+           ['ROM, balance, strength',.45,['Weight-bearing lunge (knee-to-wall) within 2 cm of other side','Single-leg balance 30 s eyes closed','Single-leg calf raises 25+ each side']],
+           ['Hop, run, change direction',.8,['10/5 hop RSI within 10% of other side','Linear running at full speed without pain','Pre-planned cutting drills completed']],
+           ['Sport-specific and return',1,['Reactive agility and small-sided games without symptoms','Taping or bracing plan set for return season']]],
+   metrics:[m('pain'),C('Knee-to-wall L','cm',1,[1,3,5]),C('Knee-to-wall R','cm',1,[1,3,5]),m('hop',2),m('land'),m('acc'),m('td'),m('hsr')],
+   ms:[[.45,'Hopping and running start'],[.8,'Team drills']],
+   src:[['Most people with a lateral ankle sprain return to activity within about six weeks, but many report lingering pain and instability; recurrence is common.','https://core.ac.uk/download/479931486.pdf'],
+        ['Tassignon B et al. 2019, Sports Med 49(4): criteria-based RTS for lateral ankle sprain; there is no agreed time-based standard, so the grade ranges here are clinical guidance.','https://pubmed.ncbi.nlm.nih.gov/30747379/'],
+        ['Expert-opinion review (J Sport Rehabil 2020): no consensus on RTS criteria; rushing return likely raises reinjury risk.','https://pubmed.ncbi.nlm.nih.gov/31141438/']]},
+ acl:{name:'ACL reconstruction',dateLabel:'Surgery date',cls:[['Reconstruction (from surgery date)',270,300,365,'cohort']],
+   grade:'Plan from the surgery date. A late-stage athlete enters this timeline wherever today falls; the grid marks today.',
+   phases:[['Early: ROM, effusion, quad activation',.15,['Full extension, 120°+ flexion','Trace effusion or less','Straight leg raise without lag']],
+           ['Strength foundation',.33,['Quad strength LSI 70%+','Normal gait and stairs']],
+           ['Return to run',.52,['Quad LSI 80%+','No effusion after running sessions']],
+           ['Plyometrics and agility',.75,['Quad and hamstring LSI 85%+','Single-leg CMJ LSI 85%+','Landing asymmetry trending to baseline']],
+           ['On-field, sport-specific',.9,['All hop tests 90%+ LSI','Full-speed cutting and reactive agility']],
+           ['Return to sport',1,['9+ months post-op','Quad LSI over 90% and all RTS tests over 90','Sign-off by surgeon and medical staff']]],
+   metrics:[m('pain'),C('Effusion (stroke test grade)','',0,[1,3,5]),C('Quad strength LSI','%',1,[2]),m('nbA',2),m('cmj',2),m('brake',2),m('slcmj',3),m('hop',3),m('fly',3),m('td',3),m('hsr',3)],
+   ms:[[.52,'Return to run'],[.75,'Agility block'],[.9,'On-field rehab']],floor:[270,'9-month RTS floor'],
+   src:[['Grindem H et al. 2016, Br J Sports Med (Delaware-Oslo cohort, n = 106): reinjury rate fell 51% for each month RTS was delayed up to 9 months, then plateaued. Passing RTS criteria (all scores over 90) and more symmetrical quad strength cut reinjury further.','https://www.ncbi.nlm.nih.gov/pubmed/27162233'],
+        ['Phase anchors between surgery and 9 months are planning estimates; progress on the criteria, not the dates.','']]},
+ add:{name:'Adductor strain',cls:[['MRI grade 0–2',14,18,27,'cohort'],['MRI grade 3 (avulsion / complete)',68,78,98,'cohort'],['Clinical grade I',7,14,28,'guidance'],['Clinical grade II',21,35,56,'guidance'],['Clinical grade III',56,84,112,'guidance']],
+   grade:'MRI grades 0–2 run similar timelines; grade 3 (avulsion or complete disruption) is a different injury and may need a surgical opinion.',
+   phases:[['Protect and isometrics',.2,['Pain-free walking','Pain-free adductor squeeze at 50%']],
+           ['Restore and load',.5,['Pain-free full squeeze','Copenhagen short-lever holds pain-free']],
+           ['Strength, run, change direction',.8,['Copenhagen long-lever 20+ s each side','Pain-free sprinting and cutting']],
+           ['Return to train and play',1,['Full training without symptoms','Kicking or shooting volume back to normal']]],
+   metrics:[m('pain'),C('Adductor squeeze pain (0–10)','',0,[1,3,5]),C('Copenhagen hold L','s',1,[2,4]),C('Copenhagen hold R','s',1,[2,4]),m('cmj'),m('rsi'),m('acc'),m('td'),m('hsr')],
+   ms:[[.5,'Running start'],[.8,'Team drills']],
+   src:[['Serner A et al. 2020 (81 athletes): grade 0–2 median 18 d to full team training (IQR 14–27); grade 3 median 78 d (IQR 68–98). 1-year reinjury 8%.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6990618'],
+        ['AMSSM fact sheet: grade 1 about 1–4 weeks, grade 2 3–8 weeks, grade 3 8–12+ weeks.','https://www.sportsmedtoday.com/recovery-in-sports-va-204.htm'],
+        ['UEFA cohort: median 22 d absence across 671 adductor injuries.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8822003']]},
+ calf:{name:'Calf strain',cls:[['MRI grade 0',4,8,14,'cohort'],['MRI grade 1',10,17,28,'cohort'],['MRI grade 2',17,25,40,'cohort'],['MRI grade 3 (connective tissue failure)',35,48,70,'cohort']],
+   grade:'Grades follow Prakash 2018 (connective tissue integrity). Soleus injuries with aponeurotic disruption and running-related mechanisms run longer.',
+   phases:[['Protect and isometrics',.15,['Pain-free walking','Pain-free isometric calf raise']],
+           ['Restore and load',.45,['Single-leg calf raises 25+ each side','Isometric plantarflexion asymmetry under 15%']],
+           ['Plyometrics and running',.8,['Pogo hops and 10/5 hop pain-free','Running progressed to 90%+ MSS']],
+           ['Return to train and play',1,['Full training without symptoms','Sprint and acceleration exposure at match demand']]],
+   metrics:[m('pain'),C('SL calf raise L','reps',1,[2,4]),C('SL calf raise R','reps',1,[2,4]),C('Isometric plantarflexion asymmetry','%',1,[1]),m('hop',2),m('land'),m('acc'),m('td'),m('hsr')],
+   ms:[[.45,'Running start'],[.8,'Team training']],
+   src:[['Prakash A et al. 2018, Br J Sports Med (100 patients): mean RTP grade 0 = 8 d, grade 1 = 17 d, grade 2 = 25 d, grade 3 = 48 d. Ranges here are planning estimates around those means.','https://eld.bl.uk/catalog/100141749732_0x000001'],
+        ['Green B et al. 2020, AJSM (AFL, 149 injuries): severe aponeurotic disruption 31 d vs 19 d without; running mechanisms took longer.','https://www.ovid.com/journals/ajsm/pdf/10.1177/0363546520959327~return-to-play-and-recurrence-after-calf-muscle-strain']]},
+ conc:{name:'Concussion',cls:[['Graduated return-to-sport (adult / collegiate)',6,14,28,'consensus']],
+   grade:'Steps 1–3 can start with mild symptoms. Steps 4–6 begin only after symptoms, cognition and clinical findings have resolved and a physician has cleared the athlete. Each step takes at least 24 hours.',
+   phases:[['Step 1 · Symptom-limited activity',.14,['Daily activities that do not worsen symptoms','Relative rest only in the first 24–48 h']],
+           ['Step 2 · Aerobic exercise',.36,['Light then moderate aerobic work','Symptoms rise no more than 2 points (0–10) and settle within an hour']],
+           ['Step 3 · Individual sport-specific',.57,['Running and drills away from contact','Medical clearance before this step if drills carry head-impact risk']],
+           ['Step 4 · Non-contact training',.71,['Medical clearance obtained','Full symptom resolution, including after exertion']],
+           ['Step 5 · Full contact practice',.86,['No symptoms during non-contact training']],
+           ['Step 6 · Return to sport',1,['Normal game play']]],
+   metrics:[C('Symptom score (SCAT6)','',0,ALL),C('Step completed (Y/N)','',0,ALL),C('Symptom change with exertion','pts',1,ALL),C('Peak HR','bpm',1,ALL),C('Medical clearance (date)','',3,[1])],
+   ms:[[.57,'Medical clearance needed before Step 4']],
+   flag:'Refer for specialist care if symptoms last more than 4 weeks. If symptoms return in Steps 4–6, go back to Step 3.',
+   src:[['Patricios JS et al. 2023, Br J Sports Med 57:695–711 (Amsterdam 2022 consensus): six-step RTS, each step at least 24 h; symptom-limited activity may start within 24 h.','https://www.cdc.gov/headsup/basics/return_to_sports.html'],
+        ['Steps 4–6 begin after symptoms, cognition and clinical findings resolve; symptoms in Steps 4–6 send the athlete back to Step 3.','https://passport.world.rugby/player-welfare-medical/concussion-management-for-doctors-and-health-care-professionals/return-to-sport/'],
+        ['Refer when symptoms persist beyond 4 weeks. The 14-day typical line is a planning estimate, not a rule.','https://nfhs.org/stories/international-consensus-on-sports-concussion-summary-for-schools']]},
+ cont:{name:'Contusion (quadriceps / thigh)',cls:[['Mild (knee flexion over 90°)',6,13,20,'cohort'],['Moderate (45–90°)',12,19,30,'cohort'],['Severe (under 45°)',14,21,45,'cohort']],
+   grade:'Grade by knee flexion range 12–24 h after the blow (Jackson & Feagin). Hold the knee in 120° flexion for the first 24 h. Watch for compartment syndrome and myositis ossificans.',
+   phases:[['Limit bleeding (knee in 120° flexion)',.1,['24 h in flexion completed','No signs of compartment syndrome']],
+           ['Restore range',.4,['Pain-free active knee flexion past 120°','Pain-free isometric quad contraction']],
+           ['Strength and function',.75,['Quad strength 90–95% of other side','Pain-free jogging and squatting']],
+           ['Return to play',1,['120° knee flexion with hip extended','Sport activity without pain']]],
+   metrics:[m('pain'),C('Knee flexion ROM','°',0,[1,3,5]),C('Thigh girth','cm',0,[1,3,5]),C('Quad strength LSI','%',2,[2]),m('cmj',2),m('td'),m('hsr')],
+   ms:[[.4,'Jogging start'],[.75,'Sport drills']],
+   flag:'Myositis ossificans risk rises with knee motion under 120°, football injuries, prior quad injury, and treatment delayed past 3 days.',
+   src:[['Ryan JB et al. 1991, AJSM (West Point update): average disability 13 d mild, 19 d moderate, 21 d severe. Ranges are planning estimates around those means.','https://www.qxmd.com/r/1867338'],
+        ['Aronen JG et al. 2006, Clin J Sport Med: 120° flexion for 24 h, then pain-free stretching; return in 3.5 d on average (range 2–5) in midshipmen.','https://pubmed.ncbi.nlm.nih.gov/17016112/']]},
+ wrist:{name:'Wrist sprain',cls:[['Grade I (stretch)',7,14,21,'guidance'],['Grade II (partial tear)',21,32,42,'guidance'],['Grade III (complete tear)',56,84,120,'guidance']],
+   grade:'Rule out scaphoid fracture (snuffbox tenderness) before calling it a sprain. Grade III and suspected scapholunate injury go to a hand specialist.',
+   phases:[['Protect (splint)',.25,['Swelling controlled','Splint plan set (moderate sprains often 7–10 days)']],
+           ['Restore range',.5,['Wrist flexion and extension within 10° of other side','Pain-free daily use']],
+           ['Grip and load',.8,['Grip strength 90%+ of other side','Pain-free weight-bearing through the hand']],
+           ['Sport-specific return',1,['Stick or ball handling without pain','Taping or bracing plan set']]],
+   metrics:[m('pain'),C('Wrist flexion ROM','°',1,[1,3,5]),C('Wrist extension ROM','°',1,[1,3,5]),C('Grip L','kg',2,[1,4]),C('Grip R','kg',2,[1,4]),C('Grip LSI','%',2,[1,4]),C('Brace / tape (Y/N)','',3,WK)],
+   ms:[[.25,'Out of splint'],[.8,'Sport handling']],
+   src:[['Mass General Brigham Sports Medicine: grade 1 about 1–3 weeks, grade 2 about 3–6 weeks, grade 3 can last several months.','https://www.massgeneralbrigham.org/en/patient-care/services-and-specialties/sports-medicine/conditions/hand-arm/wrist-sprain'],
+        ['Moderate sprains in athletes are often immobilized in a splint for 7–10 days.','https://www.2minutemedicine.com/?p=12370'],
+        ['After surgical repair, healing usually takes 6–8 weeks, and full motion can take months.','https://www.floridaortho.com/?p=228']]},
+ lbp:{name:'Low back pain (general)',cls:[['Acute, non-specific (mild)',0,3,7,'cohort'],['Acute, non-specific (persistent)',8,14,30,'cohort'],['Suspected bone stress (spondylolysis)',90,120,180,'estimate']],
+   grade:'Screen for red flags first: numbness or weakness in the legs, bowel or bladder change, fever, weight loss, night pain. Pain past 2 weeks in a young athlete, or pain with extension, warrants a physician and possibly imaging.',
+   phases:[['Calm symptoms, keep moving',.2,['Pain settling with daily movement','No red flags']],
+           ['Restore movement and control',.5,['Pain-free hinge, squat and rotation patterns','Bodyweight trunk endurance tests near baseline']],
+           ['Load tolerance and power',.8,['Loaded hinge and rotation without symptom flare','Jumping and sprinting pain-free']],
+           ['Return to train and play',1,['Full training without symptom flare next day']]],
+   metrics:[m('pain'),C('Oswestry (ODI)','%',0,[1]),C('Pain-free hinge / rotation (Y/N)','',1,[1,3,5]),m('cmj',2),m('td'),m('hsr')],
+   ms:[[.5,'Loading block'],[.8,'Team training']],
+   flag:'Bone stress lines are a planning estimate only; that path is physician-directed with imaging.',
+   src:[['NCAA football (ISP 2009/10–2013/14): unspecified low back pain was the most common back injury; 59.6% returned within 24 h.','https://core.ac.uk/download/225561126.pdf'],
+        ['NCAA women’s volleyball: 72.3% returned within 24 h, 16.4% in 1–6 days, 11.3% in 7–12 days; 29.2% recurred.','https://www.scribd.com/document/679644493/10-1177-23259671211050893'],
+        ['Adolescent rugby: lumbar injuries cost a median 14 days (IQR 8–30).','https://pmc.ncbi.nlm.nih.gov/articles/PMC4555597']]},
+ lac:{name:'Laceration (sutured)',cls:[['Face',3,5,7,'guidance'],['Scalp',7,8,10,'guidance'],['Trunk',7,10,14,'guidance'],['Upper extremity',7,10,14,'guidance'],['Lower extremity',10,12,14,'guidance'],['Over a joint, hands or feet',12,14,21,'guidance']],
+   grade:'Timeline runs to suture removal, which depends on location. Many athletes keep playing with the wound covered and padded once a physician allows it.',
+   phases:[['Closure and wound protection',.2,['Wound clean and dry','Tetanus status checked']],
+           ['Protected participation',.9,['Physician OK to play with dressing and padding','No signs of infection (redness, heat, drainage)']],
+           ['Suture removal, unrestricted',1,['Sutures out, wound closed','Edges intact after a full session']]],
+   metrics:[C('Wound check (OK / concern)','',0,ALL),C('Covered and padded (Y/N)','',1,WK),m('pain')],
+   ms:[[.9,'Suture removal']],
+   src:[['Am Fam Physician 2017 (Laceration Repair): removal timing depends on location and rests on expert opinion.','https://www.scribd.com/document/455414528/FERIMENTOS'],
+        ['Typical removal windows: face 3–7 d, scalp 7–10 d, trunk 7–14 d, extremities 10–14 d, joints and palms or soles 14–21 d.','https://embroideryhoopstore.com/blogs/articles/how-to-pull-out-stitches-step-by-step-guide-for-safe-removal']]}
+};
+
+const $=id=>document.getElementById(id);
+const S={inj:'ham',cls:2,proj:'typ',scale:null,date:null};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c);};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());})();
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt=d=>MON[d.getMonth()]+' '+d.getDate();
+const fmtY=d=>fmt(d)+', '+d.getFullYear();
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+S.date=iso(add(today,-12));
+
+function model(){
+  const I=DB[S.inj],c=I.cls[Math.min(S.cls,I.cls.length-1)];
+  const [label,mn,ty,mx,conf]=c;
+  const target=S.proj==='min'?mn:S.proj==='max'?mx:ty;
+  const n=I.phases.length, total=Math.max(target,n);
+  let start=0;
+  const phases=I.phases.map((p,i)=>{const end=Math.min(Math.max(start+1,Math.round(p[1]*total)),total-(n-1-i));const o={i,name:p[0],start,end,crit:p[2]};start=end;return o;});
+  phases[phases.length-1].end=total;
+  const d0=parse(S.date);
+  return {I,label,mn,ty,mx,conf,total,phases,d0};
+}
+const phaseAt=(P,day)=>{for(const p of P.phases)if(day<p.end)return p;return P.phases[P.phases.length-1];};
+
+function fillSelects(){
+  $('inj').innerHTML=Object.entries(DB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  $('inj').value=S.inj;fillCls();
+}
+function fillCls(){const I=DB[S.inj];$('cls').innerHTML=I.cls.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');if(S.cls>=I.cls.length)S.cls=0;$('cls').value=S.cls;$('dateLbl').textContent=I.dateLabel||'Injury date';$('dt').value=S.date;}
+
+function render(){
+  const P=model();
+  ['min','typ','max'].forEach(k=>$('pj-'+k).setAttribute('aria-pressed',S.proj===k));
+  const scale=S.scale||(P.total+7>84?'week':'day');
+  $('sc-day').setAttribute('aria-pressed',scale==='day');$('sc-week').setAttribute('aria-pressed',scale==='week');
+  const dNow=diff(P.d0,today);
+  const cur=dNow<0?null:dNow>=P.total?'Cleared window':phaseAt(P,dNow).name;
+  const [cc,cl]=CONF[P.conf];
+  $('summary').innerHTML=`
+   <div class="stat"><span class="eyebrow">Projected return</span><b>${fmtY(add(P.d0,P.total))}</b><span class="s">Day ${P.total} · ${S.proj==='min'?'fast':S.proj==='max'?'conservative':'typical'} line</span></div>
+   <div class="stat"><span class="eyebrow">Planning range</span><b>${P.mn}–${P.mx} d</b><span class="s">${fmt(add(P.d0,P.mn))} to ${fmtY(add(P.d0,P.mx))}</span></div>
+   <div class="stat"><span class="eyebrow">Today</span><b>${dNow<0?'Not started':'Day '+dNow}</b><span class="s">${cur?cur:'Date is in the future'}</span></div>
+   <div class="stat"><span class="eyebrow">Evidence level</span><span><span class="chip ${cc}"><i></i>${cl}</span></span><span class="s">${P.label}</span></div>`;
+  const bar=P.phases.map(p=>`<div style="flex:${p.end-p.start};background:var(${PH[p.i]})" title="${p.name}: day ${p.start}–${p.end}">${p.end-p.start>=Math.max(4,P.total*.12)?p.name.replace(/^Step \d · /,''):''}</div>`).join('');
+  const tick=dNow>=0&&dNow<=P.total?`<div class="tick" style="left:calc(${dNow/P.total*100}% - 1px)" title="Today"></div>`:'';
+  $('phasebar').innerHTML=bar+tick;
+  $('legend').innerHTML=P.phases.map(p=>`<span><i style="background:var(${PH[p.i]})"></i>${p.name} · d${p.start}–${p.end}</span>`).join('')+'<span><i style="background:var(--today)"></i>Today</span>';
+  $('flag').innerHTML=(P.I.grade?`<div class="flag">${P.I.grade}</div>`:'')+(P.I.flag?`<div class="flag">${P.I.flag}</div>`:'');
+  renderGrid(P,scale,dNow);
+  $('phases').innerHTML=P.phases.map(p=>`<div class="phase"><div class="stripe" style="background:var(${PH[p.i]})"></div><div><h3>${p.name}</h3><div class="when">Day ${p.start}–${p.end} · ${fmt(add(P.d0,p.start))} – ${fmt(add(P.d0,p.end))}</div><ul>${p.crit.map(c=>`<li>${c}</li>`).join('')}</ul></div></div>`).join('');
+  $('src').innerHTML=`<p>Day ranges for <strong>${P.label}</strong>: fast ${P.mn} d, typical ${P.ty} d, conservative ${P.mx} d. Phase splits within that range are planning estimates.</p>`+P.I.src.map(s=>`<div class="ref">${s[0]}${s[1]?` <a href="${s[1]}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
+}
+
+function events(P){const ev={};const put=(d,t)=>{(ev[d]=ev[d]||[]).push(t)};
+  P.I.ms.forEach(([f,t])=>put(Math.round(f*P.total),t));
+  if(P.I.floor)put(P.I.floor[0],P.I.floor[1]);
+  put(P.total,'Projected RTP');return ev;}
+
+function renderGrid(P,scale,dNow){
+  const days=P.total+7, ev=events(P), mets=P.I.metrics;
+  const due=(met,day)=>{const ph=phaseAt(P,Math.min(day,P.total-1)).i;const dow=add(P.d0,day).getDay();return ph>=met[2]&&met[3].includes(dow)&&day<=P.total;};
+  let h='';
+  if(scale==='day'){
+    const cols=[...Array(days+1).keys()];
+    h+='<tr><th class="rowh">Day</th>'+cols.map(d=>{const dt=add(P.d0,d);return `<th class="dayc${d===dNow?' istoday':''}">${DOW[dt.getDay()]} ${dt.getMonth()+1}/${dt.getDate()}<small>day ${d}</small></th>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Phase</th>'+cols.map(d=>{const p=d<P.total?phaseAt(P,d):null;return p?`<td class="ph${d===dNow?' istoday':''}" style="background:var(${PH[p.i]})" title="${p.name}">P${p.i+1}</td>`:`<td class="${d===dNow?'istoday':''}">RTP</td>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Milestones</th>'+cols.map(d=>`<td class="ms">${(ev[d]||[]).map(t=>`<span>${t}</span>`).join(' ')}</td>`).join('')+'</tr>';
+    h+=`<tr class="grp"><th class="rowh">Metrics</th><td colspan="${cols.length}"></td></tr>`;
+    mets.forEach(mt=>{h+=`<tr><th class="rowh">${mt[0]}${mt[1]?' ('+mt[1]+')':''}</th>`+cols.map(d=>due(mt,d)?`<td class="due${d===dNow?' istoday':''}">test</td>`:`<td class="${d===dNow?'istoday':''}"></td>`).join('')+'</tr>';});
+    h+='<tr><th class="rowh">Notes</th>'+cols.map(d=>`<td class="${d===dNow?'istoday':''}"></td>`).join('')+'</tr>';
+  }else{
+    const nW=Math.ceil((days+1)/7),wk=[...Array(nW).keys()];
+    const wNow=dNow>=0?Math.floor(dNow/7):-1;
+    h+='<tr><th class="rowh">Week</th>'+wk.map(w=>{const a=add(P.d0,w*7);return `<th class="dayc${w===wNow?' istoday':''}">Wk ${w+1}<small>${fmt(a)}</small></th>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Phase</th>'+wk.map(w=>{const mid=w*7+3;const p=mid<P.total?phaseAt(P,mid):null;return p?`<td class="ph${w===wNow?' istoday':''}" style="background:var(${PH[p.i]})" title="${p.name}">P${p.i+1}</td>`:`<td class="${w===wNow?'istoday':''}">RTP</td>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Milestones</th>'+wk.map(w=>{const t=[];for(let d=w*7;d<w*7+7;d++)(ev[d]||[]).forEach(x=>t.push(x));return `<td class="ms">${t.map(x=>`<span>${x}</span>`).join(' ')}</td>`}).join('')+'</tr>';
+    h+=`<tr class="grp"><th class="rowh">Tests per week</th><td colspan="${nW}"></td></tr>`;
+    mets.forEach(mt=>{h+=`<tr><th class="rowh">${mt[0]}${mt[1]?' ('+mt[1]+')':''}</th>`+wk.map(w=>{let n=0;for(let d=w*7;d<w*7+7;d++)if(due(mt,d))n++;return n?`<td class="due${w===wNow?' istoday':''}">×${n}</td>`:`<td class="${w===wNow?'istoday':''}"></td>`}).join('')+'</tr>';});
+  }
+  $('grid').innerHTML=h;
+  const t=$('grid').querySelector('th.istoday');
+  if(t){const sc=t.closest('.scroller');sc.scrollLeft=Math.max(0,t.offsetLeft-200);}
+}
+
+/* ---------- Excel ---------- */
+function hexFill(h){return {fill:{patternType:'solid',fgColor:{rgb:h}}};}
+const B={border:{top:{style:'thin',color:{rgb:'C9D2CE'}},bottom:{style:'thin',color:{rgb:'C9D2CE'}},left:{style:'thin',color:{rgb:'C9D2CE'}},right:{style:'thin',color:{rgb:'C9D2CE'}}}};
+const HEAD=Object.assign({font:{bold:true,color:{rgb:'FFFFFF'},name:'Calibri'},alignment:{vertical:'center',wrapText:true}},hexFill('1E6B57'),B);
+function cell(v,st){return {v:v??'',t:typeof v==='number'?'n':'s',s:Object.assign({alignment:{vertical:'center',wrapText:true},font:{name:'Calibri',sz:11}},B,st||{})};}
+function sheet(rows,widths){const ws={};let maxC=0;rows.forEach((r,ri)=>{r.forEach((c,ci)=>{if(c==null)return;ws[XLSX.utils.encode_cell({r:ri,c:ci})]=c.s?c:cell(c);maxC=Math.max(maxC,ci);});});ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(rows.length-1,0),c:maxC}});if(widths)ws['!cols']=widths.map(w=>({wch:w}));return ws;}
+
+function buildWorkbook(){
+  const P=model(),I=P.I,wb=XLSX.utils.book_new(),mets=I.metrics,ev=events(P);
+  const bold={font:{bold:true,name:'Calibri'}};
+  const input=Object.assign({},hexFill('FFF8DC'));
+  // Athlete
+  const a=[[cell('Athlete & case (fill in offline — do not paste back into shared tools)',{font:{bold:true,sz:14,name:'Calibri'}})],[],
+    [cell('Field',HEAD),cell('Entry',HEAD)]];
+  ['Athlete name','Athlete ID','Sport / position','Side (L / R)','Mechanism of injury','Diagnosed by','Imaging (date / findings)','Team physician','Athletic trainer','Performance staff lead','Baseline test date (pre-injury)','Notes'].forEach(f=>a.push([cell(f,bold),cell('',input)]));
+  a.push([],[cell('Case setup (from builder)',HEAD),cell('',HEAD)]);
+  [['Injury',I.name],['Classification',P.label],[I.dateLabel||'Injury date',fmtY(P.d0)],['Projection used',S.proj==='min'?'Fast':S.proj==='max'?'Conservative':'Typical'],
+   ['Projected return',fmtY(add(P.d0,P.total))+' (day '+P.total+')'],['Planning range',P.mn+'–'+P.mx+' days ('+fmt(add(P.d0,P.mn))+' to '+fmtY(add(P.d0,P.mx))+')'],['Evidence level',CONF[P.conf][1]],
+   ['Classification note',I.grade||''],['Safety note',I.flag||'']].forEach(r=>a.push([cell(r[0],bold),cell(r[1])]));
+  a.push([],[cell('Dates are a planning range. Progress on criteria (Phases & Criteria tab) and medical sign-off, not on the calendar.',{font:{italic:true,name:'Calibri',color:{rgb:'5B6964'}}})]);
+  const wsA=sheet(a,[34,80]);wsA['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];XLSX.utils.book_append_sheet(wb,wsA,'Athlete');
+
+  // Calendar
+  const start=add(P.d0,-((P.d0.getDay()+6)%7)); // Monday on/before
+  const endD=add(P.d0,P.total+7);
+  const cal=[[cell(I.name+' · '+P.label+' · calendar',{font:{bold:true,sz:14,name:'Calibri'}})],[],[cell('Week of',HEAD),...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>cell(d,HEAD))]];
+  for(let w=start;w<=endD;w=add(w,7)){
+    const row=[cell(fmt(w),bold)];
+    for(let k=0;k<7;k++){const dt=add(w,k),d=diff(P.d0,dt);
+      if(d<0||d>P.total+7){row.push(cell('',{fill:{patternType:'solid',fgColor:{rgb:'F1F3F2'}}}));continue;}
+      const p=d<P.total?phaseAt(P,d):null;
+      const lines=[fmt(dt)+' · day '+d,p?'P'+(p.i+1)+' '+p.name:'Post-RTP'];(ev[d]||[]).forEach(x=>lines.push('★ '+x));
+      row.push(cell(lines.join('\n'),Object.assign({alignment:{vertical:'top',wrapText:true}},p?hexFill(PHX[p.i]):hexFill('E3E8E6'))));}
+    cal.push(row);
+  }
+  cal.push([],[cell('Phase key',HEAD)]);P.phases.forEach(p=>cal.push([cell('P'+(p.i+1),hexFill(PHX[p.i])),cell(p.name+' (day '+p.start+'–'+p.end+')')]));
+  const wsC=sheet(cal,[14,24,24,24,24,24,24,24]);wsC['!rows']=cal.map((r,i)=>i>2&&i<cal.length-P.phases.length-2?{hpt:62}:{});XLSX.utils.book_append_sheet(wb,wsC,'Calendar');
+
+  // Daily log
+  const hdr=['Date','Day','Week','Phase','Milestone','Planned session',...mets.map(x=>x[0]+(x[1]?' ('+x[1]+')':'')),'Notes'];
+  const log=[hdr.map(h=>cell(h,HEAD))];
+  for(let d=0;d<=P.total+7;d++){const dt=add(P.d0,d),p=d<P.total?phaseAt(P,d):null;
+    const r=[cell(DOW[dt.getDay()]+' '+fmt(dt)),cell(d),cell(Math.floor(d/7)+1),cell(p?'P'+(p.i+1)+' '+p.name:'Post-RTP',p?hexFill(PHX[p.i]):{}),cell((ev[d]||[]).join('; ')),cell('')];
+    mets.forEach(mt=>{const ph=phaseAt(P,Math.min(d,P.total-1)).i;const isDue=ph>=mt[2]&&mt[3].includes(dt.getDay())&&d<=P.total;r.push(cell('',isDue?hexFill('FFF1B8'):{}));});
+    r.push(cell(''));log.push(r);}
+  const wsL=sheet(log,[13,6,6,30,22,22,...mets.map(()=>14),30]);wsL['!rows']=[{hpt:44}];wsL['!views']=[{state:'frozen',xSplit:4,ySplit:1}];
+  XLSX.utils.book_append_sheet(wb,wsL,'Daily Log');
+
+  // Phases & criteria
+  const pc=[[...['Phase','Planned days','Planned dates','Progression criteria','Date met','Signed off by','Notes'].map(h=>cell(h,HEAD))]];
+  P.phases.forEach(p=>p.crit.forEach((c,ci)=>pc.push([cell(ci===0?'P'+(p.i+1)+' '+p.name:'',hexFill(PHX[p.i])),cell(ci===0?'Day '+p.start+'–'+p.end:''),cell(ci===0?fmt(add(P.d0,p.start))+' – '+fmt(add(P.d0,p.end)):''),cell(c),cell('',input),cell('',input),cell('',input)])));
+  XLSX.utils.book_append_sheet(wb,sheet(pc,[30,13,18,52,12,16,26]),'Phases & Criteria');
+
+  // Sources
+  const so=[[cell('Source',HEAD),cell('Link',HEAD)]];I.src.forEach(s=>so.push([cell(s[0]),cell(s[1]||'')]));
+  so.push([],[cell('Evidence level for this classification: '+CONF[P.conf][1]+'. Phase splits inside the range are planning estimates.',{font:{italic:true,name:'Calibri'}})]);
+  XLSX.utils.book_append_sheet(wb,sheet(so,[90,60]),'Sources');
+  return {wb,P};
+}
+
+let downloads=null;
+async function doDownload(){
+  const st=$('status');
+  if(!window.XLSX){st.textContent='The spreadsheet library did not load. Reload the page and try again.';return;}
+  const {wb,P}=buildWorkbook();
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const name=('RTP_'+P.I.name+'_'+P.label.split(' (')[0]+'_'+S.date).replace(/[^A-Za-z0-9_.-]+/g,'_')+'.xlsx';
+  st.textContent='Preparing '+name+'…';
+  try{if(downloads){await downloads.save({filename:name,data:new Blob([buf])})}else{XLSX.writeFile(wb,name)}st.textContent='Saved '+name+'.';}
+  catch(e){st.textContent=e&&e.code==='declined'?'Download cancelled.':e&&e.code==='rate_limited'?'A save prompt is already open. Finish it, then try again.':'Could not save the file here ('+(e&&e.code||'error')+').';}
+}
+
+/* ---------- wiring ---------- */
+$('inj').addEventListener('change',e=>{S.inj=e.target.value;S.cls=0;S.scale=null;fillCls();render();});
+$('cls').addEventListener('change',e=>{S.cls=+e.target.value;S.scale=null;render();});
+$('dt').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;render();}});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{S.proj=b.dataset.p;S.scale=null;render();}));
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{S.scale=b.dataset.s;render();}));
+$('dl').addEventListener('click',doDownload);$('dl2').addEventListener('click',doDownload);
+fillSelects();render();
+(async()=>{try{downloads=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch(e){downloads=null;}
+  const ok=!!window.XLSX;$('dl').disabled=!ok;$('dl2').disabled=!ok;})();
+})();
+</script>
+
+</body></html>

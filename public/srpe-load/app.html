@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sRPE Load Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: HUD console — status strip, questionnaire reference rail + event workspace, load chart, export bar */
+:root{
+  --bg:#050b16; --panel:#0a1730; --panel2:#0d1e3d; --line:#1d4378; --line-soft:#13305a;
+  --fg:#d8e7f6; --muted:#86a2c0; --accent:#68ace5; --accent-deep:#002d72; --glow:rgba(104,172,229,.35);
+  --hit:#3ecf8e; --warn:#f2c14e; --bad:#ef5d5d;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:48px 48px;background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,4vw,34px);letter-spacing:.04em;margin:2px 0 0;text-transform:uppercase;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:0;color:var(--fg)}
+.sub{color:var(--muted);max-width:68ch;margin:4px 0 0}
+.panel{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px;min-width:0}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--accent);pointer-events:none}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:16px;min-width:0;align-content:start}
+.ph .btns{align-items:flex-end}
+.items{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.items li{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line-soft)}
+.code{font-family:var(--f-mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
+.scale{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.formula{font-family:var(--f-mono);font-size:12px;background:var(--bg);border:1px solid var(--line-soft);padding:10px;margin-top:10px;color:var(--fg)}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.formats{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.formats b{color:var(--fg);font-weight:500}
+label.f{display:grid;gap:4px;font-size:11px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input,select{font:inherit;font-family:var(--f-body);font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:7px 9px;min-width:0;width:100%;text-transform:none;letter-spacing:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button{font-family:var(--f-display);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;cursor:pointer;color:var(--fg);background:var(--accent-deep);border:1px solid var(--accent);padding:8px 14px}
+button:hover{background:#0a3f8f;box-shadow:0 0 14px var(--glow)}
+button.ghost{background:transparent;border-color:var(--line)}
+button.ghost:hover{border-color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.drop{border:1px dashed var(--accent);padding:16px;text-align:center;color:var(--muted);cursor:pointer;background:rgba(104,172,229,.04)}
+.drop.over{background:rgba(104,172,229,.12);color:var(--fg)}
+.drop strong{color:var(--fg);font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto}
+.tab{background:transparent;border:1px solid var(--line);font-size:12px;padding:6px 10px;text-align:left}
+.tab[aria-pressed="true"]{border-color:var(--accent);background:rgba(104,172,229,.14);box-shadow:inset 0 -2px 0 var(--accent)}
+.tab small{display:block;font-family:var(--f-mono);font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{border:1px solid var(--line-soft);padding:10px;background:var(--bg)}
+.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--line-soft);max-height:460px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--panel2);font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td input{width:78px;padding:3px 6px;text-align:right}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border:1px solid currentColor}
+.pill.ok{color:var(--hit)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)} .pill.info{color:var(--accent)}
+.comment{color:var(--warn);font-size:12px;white-space:normal;text-align:left;max-width:220px}
+.chartbox{position:relative;height:280px}
+.status{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-height:18px}
+.status.err{color:var(--bad)}
+.map{display:grid;gap:10px;border:1px solid var(--warn);padding:12px;margin-top:10px}
+.sample-tag{font-family:var(--f-mono);font-size:11px;color:var(--warn);border:1px solid var(--warn);padding:2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+td select.possel{width:auto;min-width:96px;padding:3px 6px;font-size:13px}
+.bypos{margin-top:12px;max-height:none}
+.bypos td:first-child{font-family:var(--f-display);letter-spacing:.04em}
+.muted{color:var(--muted)} .src{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body style="margin:0">
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="eyebrow" href="/" style="text-decoration:none">← JARVIS · Performance Tools</a>
+      <h1>sRPE Load Builder</h1>
+      <p class="sub">Turn questionnaire totals (AMS or TeamBuildr), Fit for 90 readiness exports or plain Name + sRPE uploads into session load (sRPE × duration) for every event, ready to bring into Neuroload.</p>
+    </div>
+    <span class="sample-tag" id="sampleTag">Showing example athletes</span>
+  </header>
+
+  <div class="grid2">
+    <!-- Reference rail -->
+    <div class="stack">
+      <section class="panel" aria-labelledby="posH">
+        <div class="ph"><h2 id="posH">Team &amp; positions</h2></div>
+        <label class="f" for="sport">Sport
+          <select id="sport">
+            <option value="lacrosse" selected>Lacrosse</option>
+            <option value="soccer">Soccer</option>
+            <option value="basketball">Basketball</option>
+            <option value="football">Football</option>
+          </select>
+        </label>
+        <div class="chips" id="posChips" aria-label="Athletes per position"></div>
+        <p class="note">Positions come from a Position column in any upload, from a roster file (Name and Position, or First Name, Last Name and Position), or from the picker on each row. Common abbreviations are read for each sport, such as GK, CB, LSM, FOGO, PG, OL and DB. Each sport keeps its own assignments, and nothing is kept after you leave the page.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="refH">
+        <div class="ph"><h2 id="refH">Questionnaire reference</h2><span class="pill info">Version 1.1</span></div>
+        <ul class="items">
+          <li><span class="code">SLEEP QNT</span><span>How many hours of sleep did you get?</span><span class="scale">hours</span></li>
+          <li><span class="code">SLEEP QL</span><span>How was your sleep quality?</span><span class="scale">1–5</span></li>
+          <li><span class="code">ENG QL</span><span>How is your energy today?</span><span class="scale">1–5</span></li>
+          <li><span class="code">MOT QL</span><span>How is your motivation to train today?</span><span class="scale">1–5</span></li>
+          <li><span class="code">SORE</span><span>How sore are you?</span><span class="scale">1–5</span></li>
+          <li><span class="code">MOOD QL</span><span>How is your mood today?</span><span class="scale">1–5</span></li>
+          <li><span class="code">SHARE</span><span>Anything else you want to share with us?</span><span class="scale">text</span></li>
+        </ul>
+        <div class="formula">Total Score = SLEEP QNT + SLEEP QL + ENG QL + MOT QL + SORE + MOOD QL</div>
+        <p class="note">Higher totals mean a better-feeling athlete; 5 is the best answer on every 1–5 item.</p>
+        <ul class="formats">
+          <li><b>Team export (.xlsx)</b>: one row per athlete for one day. Drops are read against the export's 28-day average.</li>
+          <li><b>TeamBuildr questionnaire report (.csv)</b>: one block per athlete, one row per date. Each date becomes its own event, and drops are read against the athlete's Range Average for the report. Uploading a newer report replaces the dates it covers.</li>
+          <li><b>TeamBuildr Raw Data Report (.csv)</b>: one row per answer. Answers are regrouped into one form per athlete per day (US Eastern, from Timestamp Complete). A form needs all six scored items to get a total; drops are read against the athlete's average across the file. An sRPE or session-RPE question in the same report becomes a real sRPE event, with minutes taken from a duration question when there is one.</li>
+          <li><b>Fit for 90 readiness export (.csv)</b>: Last, First, Readiness Score, Readiness Change, Sleep, Soreness, Load, Prev Load. Readiness Score (0–100) is kept as the wellness value and Readiness Change drives the drop flag. The Load column is already in AU, so it's used as the session load as-is. Enter an sRPE on any row to replace it with sRPE × duration.</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="mapH">
+        <div class="ph"><h2 id="mapH">Total score → sRPE</h2></div>
+        <div class="row">
+          <label class="f" for="mapMode">Conversion
+            <select id="mapMode">
+              <option value="cr10" selected>0–10 CR-10 scale (standard)</option>
+              <option value="inv">0–10, inverted</option>
+              <option value="raw">Use total as-is</option>
+            </select>
+          </label>
+          <label class="f" for="minTotal">Lowest total
+            <input id="minTotal" type="number" min="0" step="1" value="5">
+          </label>
+          <label class="f" for="maxTotal">Highest total
+            <input id="maxTotal" type="number" min="10" step="1" value="35">
+          </label>
+        </div>
+        <p class="note" id="mapNote"></p>
+        <div class="row" style="margin-top:10px">
+          <label class="f" for="flagPct">Flag a wellness drop of
+            <input id="flagPct" type="number" min="1" max="50" step="1" value="10">
+          </label>
+        </div>
+        <p class="note">Questionnaires: % below the athlete's average (28-day, range or file average, by format). Fit for 90: readiness points down from the last check-in.</p>
+      </section>
+    </div>
+
+    <!-- Workspace -->
+    <div class="stack">
+      <section class="panel" aria-labelledby="upH">
+        <div class="ph"><h2 id="upH">Add an event</h2><span class="status" id="upStatus"></span></div>
+        <div class="row">
+          <label class="f" for="evLabel">Event name<input id="evLabel" type="text" placeholder="e.g. Practice, Lift, Game"></label>
+          <label class="f" for="evDate">Date<input id="evDate" type="date"></label>
+          <label class="f" for="evDur">Duration (min)<input id="evDur" type="number" min="1" step="1" value="90"></label>
+        </div>
+        <p class="note">Duration fills every athlete on the event; a Duration column in the file overrides it per athlete, and you can edit any row after upload. A TeamBuildr report takes its dates from the file, so the Date box is ignored for it.</p>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a questionnaire export, a Fit for 90 export or an sRPE file">
+          <strong>Drop file or click to upload</strong><br>
+          Questionnaire export (.xlsx), TeamBuildr questionnaire or raw data report (.csv), Fit for 90 readiness export (.csv), any sheet with Name and sRPE columns, or a roster with Name and Position (.xlsx, .csv)
+        </div>
+        <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
+        <div class="map" id="mapBox" hidden>
+          <strong style="font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase">Match columns</strong>
+          <span class="note" style="margin:0">Some columns weren't recognized. Pick which column holds each field.</span>
+          <div class="row" id="mapFields"></div>
+          <div class="btns"><button id="mapGo">Add event</button><button class="ghost" id="mapCancel">Cancel</button></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="evH">
+        <div class="ph"><h2 id="evH">Events</h2>
+          <div class="btns"><label class="f" for="posFilter" style="min-width:170px">Show<select id="posFilter"></select></label><button class="ghost" id="delEv">Remove event</button><button class="ghost" id="resetAll">Reset to example</button></div>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="kpis" id="kpis" style="margin-top:12px"></div>
+        <div class="tbl bypos" id="byPosBox" hidden><table id="byPos" aria-label="Load by position"></table></div>
+        <div class="tbl" style="margin-top:12px"><table id="tbl"></table></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="chH">
+    <div class="ph"><h2 id="chH">Load across events</h2>
+      <label class="f" for="athSel" style="min-width:220px">View<select id="athSel"></select></label>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="Session load by event"></canvas></div>
+  </section>
+
+  <section class="panel" aria-labelledby="exH">
+    <div class="ph"><h2 id="exH">Export for Neuroload</h2>
+      <div class="btns"><button id="dl">Download CSV</button><button class="ghost" id="cp">Copy CSV</button></div>
+    </div>
+    <p class="note" style="margin:0">One row per athlete per event: Date, Event, Name, sRPE, Duration (min), Load (AU), Wellness Total, Source, Sport, Position. Fit for 90 rows with no load reported are left out. <span id="exStatus" class="status"></span></p>
+  </section>
+</div>
+
+<script src="/vendor/xlsx-0.18.5.full.min.js"></script>
+<script src="/vendor/chart-4.4.1.umd.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const CODES=['SLEEP QNT','SLEEP QL','ENG QL','MOT QL','SORE','MOOD QL','SHARE','TOTAL SCORE'];
+const ITEMS=['SLEEP QNT','SLEEP QL','ENG QL','MOT QL','SORE','MOOD QL'];
+const QUIET=/^(no|nope|n\/?a|none|nothing|-|)$/i;
+const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const F90='Fit for 90';
+const SPORTS={
+  lacrosse:{name:'Lacrosse',pos:['Attack','Midfield','Defense','Goalkeeper'],
+    alias:{A:'Attack',AT:'Attack',ATT:'Attack',M:'Midfield',MF:'Midfield',MID:'Midfield',MIDFIELDER:'Midfield',LSM:'Midfield',SSDM:'Midfield',DM:'Midfield',FOGO:'Midfield',FO:'Midfield',D:'Defense',DEF:'Defense',DEFENSEMAN:'Defense',DEFENDER:'Defense',G:'Goalkeeper',GK:'Goalkeeper',GOALIE:'Goalkeeper'}},
+  soccer:{name:'Soccer',pos:['Goalkeeper','Defender','Midfielder','Forward'],
+    alias:{GK:'Goalkeeper',G:'Goalkeeper',GOALIE:'Goalkeeper',KEEPER:'Goalkeeper',D:'Defender',DEF:'Defender',DEFENSE:'Defender',CB:'Defender',FB:'Defender',LB:'Defender',RB:'Defender',WB:'Defender',LWB:'Defender',RWB:'Defender',SW:'Defender',M:'Midfielder',MF:'Midfielder',MID:'Midfielder',MIDFIELD:'Midfielder',CM:'Midfielder',DM:'Midfielder',CDM:'Midfielder',AM:'Midfielder',CAM:'Midfielder',LM:'Midfielder',RM:'Midfielder',F:'Forward',FW:'Forward',FWD:'Forward',ST:'Forward',CF:'Forward',W:'Forward',LW:'Forward',RW:'Forward',STRIKER:'Forward',WINGER:'Forward',ATTACKER:'Forward'}},
+  basketball:{name:'Basketball',pos:['Guard','Forward','Center'],
+    alias:{G:'Guard',PG:'Guard',SG:'Guard',CG:'Guard','G/F':'Guard',F:'Forward',SF:'Forward',PF:'Forward',WING:'Forward','F/C':'Forward',C:'Center',CENTRE:'Center',POST:'Center'}},
+  football:{name:'Football',pos:['QB','RB','WR','TE','OL','DL','LB','DB','Specialist'],
+    alias:{QUARTERBACK:'QB',HB:'RB',FB:'RB',TB:'RB',RUNNINGBACK:'RB','RUNNING BACK':'RB',WIDEOUT:'WR',RECEIVER:'WR','WIDE RECEIVER':'WR',SLOT:'WR','TIGHT END':'TE',OT:'OL',OG:'OL',T:'OL',G:'OL',C:'OL',LT:'OL',RT:'OL',LG:'OL',RG:'OL','OFFENSIVE LINE':'OL',CENTER:'OL',GUARD:'OL',TACKLE:'OL',OLINEMAN:'OL',OLINE:'OL',DE:'DL',DT:'DL',NT:'DL',NG:'DL','DEFENSIVE LINE':'DL',DLINE:'DL',ILB:'LB',OLB:'LB',MLB:'LB',WLB:'LB',SLB:'LB',LINEBACKER:'LB',CB:'DB',S:'DB',FS:'DB',SS:'DB',NB:'DB',NICKEL:'DB',SAFETY:'DB',CORNER:'DB',CORNERBACK:'DB',K:'Specialist',P:'Specialist',LS:'Specialist',PK:'Specialist',KICKER:'Specialist',PUNTER:'Specialist','LONG SNAPPER':'Specialist'}}
+};
+const SAMPLE_POS={lacrosse:['Attack','Attack','Midfield','Midfield','Midfield','Defense','Defense','Goalkeeper'],
+  soccer:['Forward','Forward','Midfielder','Midfielder','Midfielder','Defender','Defender','Goalkeeper'],
+  basketball:['Guard','Guard','Guard','Forward','Forward','Forward','Center','Center'],
+  football:['QB','RB','WR','OL','OL','DL','LB','DB']};
+let sport='lacrosse';
+const emptyPos=()=>({lacrosse:{},soccer:{},basketball:{},football:{}});
+let posMap=emptyPos();
+const SP=()=>SPORTS[sport];
+const posOf=n=>posMap[sport][n]||'';
+// read a position as written in an export, in the current sport; null when not recognized
+function normPos(v){
+  const raw=String(v??'').trim(); if(!raw) return null;
+  const u=raw.toUpperCase().replace(/\./g,'').replace(/\s+/g,' '), sp=SP();
+  const canon=sp.pos.find(p=>p.toUpperCase()===u||p.toUpperCase()+'S'===u); if(canon) return canon;
+  if(sp.alias[u]) return sp.alias[u];
+  if(u.endsWith('S')&&sp.alias[u.slice(0,-1)]) return sp.alias[u.slice(0,-1)];
+  const first=u.split(/[\/,;|-]/)[0].trim();      // "RB/WR" → RB, "M-LSM" → M
+  if(first!==u) return normPos(first);
+  return null;
+}
+function setPos(name,raw){const p=normPos(raw); if(p){posMap[sport][name]=p;return true;} return false;}
+let events=[], active=0, pending=null, chart=null;
+
+/* ---------- sample (synthetic, not real athletes) ---------- */
+function sample(){
+  const names=['Athlete 01','Athlete 02','Athlete 03','Athlete 04','Athlete 05','Athlete 06','Athlete 07','Athlete 08'];
+  const q=names.map((n,i)=>{const it=[6+i%3,3+i%3,3+(i%2),4,2+(i%4),3+(i%3)].map(v=>Math.min(v, v>5&&v<10?v:5));
+    const sleep=6+i%3; const items=[sleep,...it.slice(1)]; const tot=items.reduce((a,b)=>a+b,0);
+    return {name:n,wellness:tot,w28:tot+(i%3===0?3:-1),items,comment:i===2?'Tight left hamstring':''};});
+  posMap=emptyPos(); Object.keys(SAMPLE_POS).forEach(k=>names.forEach((n,i)=>posMap[k][n]=SAMPLE_POS[k][i]));
+  const d=new Date(); const iso=x=>{const t=new Date(d);t.setDate(d.getDate()-x);return t.toISOString().slice(0,10)};
+  return [
+    {label:'Practice',date:iso(2),duration:95,source:'Questionnaire',rows:q.map(r=>({...r,dur:null,srpeRaw:r.wellness}))},
+    {label:'Lift',date:iso(1),duration:60,source:'sRPE upload',rows:names.map((n,i)=>({name:n,srpeRaw:[5,6,4,7,6,5,8,6][i],dur:null}))},
+    {label:'Practice',date:iso(0),duration:110,source:'sRPE upload',rows:names.map((n,i)=>({name:n,srpeRaw:[7,7,6,8,7,6,9,7][i],dur:i===5?80:null}))}
+  ];
+}
+
+/* ---------- conversion ---------- */
+function srpeOf(ev,r){
+  if(ev.source===F90) return r.srpeRaw!=null&&!isNaN(r.srpeRaw)?r.srpeRaw:null;
+  if(ev.source!=='Questionnaire') return r.srpeRaw;
+  const m=$('mapMode').value, mx=+$('maxTotal').value||35, mn=+$('minTotal').value||0, t=r.wellness;
+  if(t==null||isNaN(t)) return null;
+  if(m==='raw') return t;
+  const s=Math.max(0,Math.min(10,(t-mn)/Math.max(1,mx-mn)*10));
+  return +(m==='inv'?10-s:s).toFixed(1);
+}
+const durOf=(ev,r)=>r.dur!=null&&!isNaN(r.dur)?r.dur:ev.duration;
+function loadOf(ev,r){
+  if(ev.source===F90&&srpeOf(ev,r)==null) return r.f90Load;
+  const s=srpeOf(ev,r),d=durOf(ev,r);return s==null||!d?null:Math.round(s*d);}
+// loads that count toward team means: a Fit for 90 load of 0 means no session logged
+const counted=(ev,v)=>v!=null&&!(ev.source===F90&&v<=0);
+function noteMap(){
+  const m=$('mapMode').value;
+  const mn=+$('minTotal').value||0, mx=+$('maxTotal').value||35, ex=t=>Math.max(0,Math.min(10,10-(t-mn)/Math.max(1,mx-mn)*10)).toFixed(1);
+  $('mapNote').textContent= m==='raw'?'The wellness total goes straight into sRPE, so a 24 at 90 minutes is a load of 2,160 AU.'
+    : m==='cr10'?`sRPE = (total − ${mn}) ÷ ${mx-mn} × 10 on the 0–10 CR-10 scale; a higher wellness total gives a higher sRPE (24 → ${(10-ex(24)).toFixed(1)}, 12 → ${(10-ex(12)).toFixed(1)}). Load = sRPE × session minutes (AU), the session-RPE method used in Buchheit's and Gabbett's load monitoring.`
+    :`sRPE = 10 − (total − ${mn}) ÷ ${mx-mn} × 10. A higher wellness total gives a lower sRPE: 24 → ${ex(24)}, 12 → ${ex(12)}.`;
+}
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+function toISO(v){
+  if(v==null||v==='') return null;
+  if(typeof v==='number') return v>20000&&v<80000?XLSX.SSF.format('yyyy-mm-dd',v):null;
+  if(v instanceof Date&&!isNaN(v)) return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
+  const s=String(v).trim(); let m;
+  // TeamBuildr: 6-Oct-26, 06 Oct 2026, Oct-6-26
+  if((m=s.match(/^(\d{1,2})[-\s\/.]([A-Za-z]{3,9})[-\s\/.,]+(\d{2}|\d{4})$/))){
+    const mo=MONTHS.indexOf(m[2].slice(0,3).toLowerCase()); if(mo<0) return null;
+    let y=+m[3]; if(y<100) y+=2000; return y+'-'+pad(mo+1)+'-'+pad(+m[1]);
+  }
+  if((m=s.match(/^([A-Za-z]{3,9})[-\s\/.](\d{1,2})[-\s\/.,]+(\d{2}|\d{4})$/))){
+    const mo=MONTHS.indexOf(m[1].slice(0,3).toLowerCase()); if(mo<0) return null;
+    let y=+m[3]; if(y<100) y+=2000; return y+'-'+pad(mo+1)+'-'+pad(+m[2]);
+  }
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))){let y=+m[3]; if(y<100) y+=2000; return y+'-'+pad(+m[1])+'-'+pad(+m[2]);}
+  return null;
+}
+
+/* ---------- parsing ---------- */
+function parseBuffer(buf,fname){
+  const isCsv=/\.csv$/i.test(fname);
+  const wb=XLSX.read(buf,isCsv?{type:'array',raw:true}:{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true});
+}
+function readFile(f){
+  const rd=new FileReader();
+  rd.onload=e=>{let aoa;
+    try{aoa=parseBuffer(new Uint8Array(e.target.result),f.name);}
+    catch(err){status('Could not read '+f.name+'. Save it as .xlsx or .csv and try again.',true);return;}
+    handle(aoa,f.name);};
+  rd.readAsArrayBuffer(f);
+}
+const norm=v=>String(v??'').replace(/^﻿/,'').trim().toUpperCase().replace(/\s+/g,' ');
+function handle(aoa,fname){
+  // TeamBuildr Raw Data Report: one row per answer
+  for(let i=0;i<Math.min(aoa.length,5);i++){
+    const r=(aoa[i]||[]).map(norm);
+    if(r.includes('RESULT')&&(r.includes('QUESTION ABBREVIATION')||r.includes('QUESTION'))) return addRaw(aoa,i,fname);
+  }
+  // Questionnaire export: a row containing the item codes
+  for(let i=0;i<Math.min(aoa.length,10);i++){
+    const r=aoa[i].map(norm);
+    if(r.includes('TOTAL SCORE')&&r.includes('SLEEP QNT')){
+      const grouped=aoa.slice(i+1).some(row=>row&&toISO(row[0]));
+      return grouped?addGrouped(aoa,i,fname):addQuestionnaire(aoa,i,fname);
+    }
+  }
+  // Fit for 90 readiness export: Last, First, Readiness Score…
+  for(let i=0;i<Math.min(aoa.length,10);i++){
+    const r=(aoa[i]||[]).map(norm);
+    if(r.includes('READINESS SCORE')&&(r.includes('FIRST')||r.includes('LAST'))) return addF90(aoa,i,fname);
+  }
+  // Standard: find header row with something name-like
+  let h=-1; for(let i=0;i<Math.min(aoa.length,10);i++){ if(aoa[i].some(c=>/name|athlete|player/i.test(String(c??'')))){h=i;break;} }
+  if(h<0){status('No header row found in '+fname+'. The file needs a Name column and an sRPE column.',true);return;}
+  const head=aoa[h].map(c=>String(c??'').replace(/^﻿/,'').trim());
+  const find=re=>head.findIndex(c=>re.test(c));
+  const cols={name:find(/^(full ?name|name|athlete|player)/i),srpe:find(/s-?rpe|^rpe/i),dur:find(/dur|min/i),
+    date:find(/date/i),event:find(/event|session|type/i),pos:find(/^pos(ition)?s?\b|position/i),
+    first:find(/^first/i),last:find(/^(last|surname)/i)};
+  const body=aoa.slice(h+1).filter(r=>r.some(v=>v!=null&&v!==''));
+  const named=cols.name>=0||cols.first>=0||cols.last>=0;
+  if(cols.srpe<0&&cols.pos>=0&&named) return addRoster(body,cols,fname);
+  pending={head,body,cols,fname};
+  if(!named||cols.srpe<0) return showMap();
+  commitStandard();
+}
+function codeIndex(aoa,ci){const codes=aoa[ci].map(norm); const idx={}; CODES.forEach(c=>idx[c]=codes.indexOf(c)); return {codes,idx};}
+const numAt=(r,c)=>{if(c<0)return null;const v=parseFloat(r[c]);return isNaN(v)?null:v;};
+function addQuestionnaire(aoa,ci,fname){
+  const {idx}=codeIndex(aoa,ci); const nameCol=0, rows=[];
+  for(let i=ci+1;i<aoa.length;i++){
+    const r=aoa[i]; const n=String(r[nameCol]??'').trim();
+    if(!n||/team average/i.test(n)) continue;
+    const tot=numAt(r,idx['TOTAL SCORE']); if(tot==null) continue;
+    const share=String(r[idx['SHARE']]??'').trim();
+    rows.push({name:n,wellness:tot,w28:numAt(r,idx['TOTAL SCORE']+2),srpeRaw:tot,dur:null,
+      items:ITEMS.map(c=>numAt(r,idx[c])),
+      comment:QUIET.test(share)?'':share});
+  }
+  if(!rows.length){status('Found the questionnaire layout in '+fname+' but no athlete rows with a Total Score.',true);return;}
+  pushEvents([{source:'Questionnaire',basis:'28',rows}],fname);
+}
+/* TeamBuildr questionnaire report: athlete name row, then one row per date; Range Average on the athlete's first date row */
+function addGrouped(aoa,ci,fname){
+  const {codes,idx}=codeIndex(aoa,ci);
+  const tc=idx['TOTAL SCORE'];
+  const avgCol=codes[tc+1]==='RANGE AVERAGE'?tc+1:-1;
+  let cur=null; const byDate={}, rangeAvg={}, totals={}; let skipped=0;
+  for(let i=ci+1;i<aoa.length;i++){
+    const r=aoa[i]||[]; const c0=String(r[0]??'').trim(); if(!c0) continue;
+    const d=toISO(r[0]);
+    const rest=r.slice(1).some(v=>v!=null&&String(v).trim()!=='');
+    if(!d){ if(!rest&&!/team average/i.test(c0)) cur=c0; continue; }
+    if(!cur){skipped++;continue;}
+    const tot=numAt(r,tc); if(tot==null){skipped++;continue;}
+    const share=String(r[idx['SHARE']]??'').trim();
+    (byDate[d]=byDate[d]||[]).push({name:cur,wellness:tot,srpeRaw:tot,dur:null,
+      items:ITEMS.map(c=>numAt(r,idx[c])),comment:QUIET.test(share)?'':share});
+    (totals[cur]=totals[cur]||[]).push(tot);
+    const a=numAt(r,avgCol); if(a!=null) rangeAvg[cur]=a;
+  }
+  const dates=Object.keys(byDate).sort();
+  if(!dates.length){status('Found the TeamBuildr layout in '+fname+' but no dated rows with a Total Score.',true);return;}
+  const base=n=>rangeAvg[n]??(totals[n].reduce((a,b)=>a+b,0)/totals[n].length);
+  const list=dates.map(d=>({source:'Questionnaire',basis:'range',date:d,grouped:true,
+    rows:byDate[d].map(r=>({...r,w28:+base(r.name).toFixed(2)}))}));
+  const nAth=Object.keys(totals).length;
+  pushEvents(list,fname,`Added ${nAth} athletes across ${dates.length} dates (${dates[0]} to ${dates[dates.length-1]}) from ${fname}`+(skipped?`; ${skipped} rows skipped with no Total Score.`:'.'));
+}
+function addF90(aoa,hi,fname){
+  const head=aoa[hi].map(norm), col=n=>head.indexOf(n);
+  const c={last:col('LAST'),first:col('FIRST'),rs:col('READINESS SCORE'),rc:col('READINESS CHANGE'),sleep:col('SLEEP'),
+    sore:col('SORENESS'),load:col('LOAD'),prev:col('PREV LOAD'),hyd:col('HYDRATION')};
+  const get=(r,k)=>c[k]>=0?r[c[k]]:null;
+  // text cells: undo HTML escaping and drop internal object ids like #<Player:0x…>
+  const txt=v=>{const s=String(v??'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();return /^#<\w+:0x[0-9a-f]+>$/i.test(s)?'':s;};
+  const num=v=>{if(v==null||v==='')return null;const x=parseFloat(v);return isNaN(x)?null:x;};
+  const rows=[];
+  for(let i=hi+1;i<aoa.length;i++){
+    const r=aoa[i]; if(!r||!r.some(v=>v!=null&&v!==''))continue;
+    const name=[txt(get(r,'first')),txt(get(r,'last'))].filter(Boolean).join(' ');
+    if(!name)continue;
+    rows.push({name,wellness:num(get(r,'rs')),change:num(get(r,'rc')),sleep:num(get(r,'sleep')),sore:txt(get(r,'sore')),
+      hyd:txt(get(r,'hyd')),f90Load:num(get(r,'load')),prevLoad:num(get(r,'prev')),srpeRaw:null,dur:null});
+  }
+  if(!rows.length){status('Found the Fit for 90 layout in '+fname+' but no athlete rows.',true);return;}
+  const rep=rows.filter(r=>r.f90Load>0).length, zero=rows.filter(r=>r.f90Load===0).length, none=rows.length-rep-zero;
+  pushEvents([{source:F90,rows}],fname,`Added ${rows.length} athletes from ${fname} as a Fit for 90 event. ${rep} with a load${zero?`, ${zero} at 0`:''}${none?`, ${none} with no load reported`:''}.`);
+}
+/* TeamBuildr Raw Data Report: First Name, Last Name, User ID, …, Question, Question Abbreviation, Result, Timestamp Complete */
+const etDay=(()=>{let f;try{f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});}catch(e){}
+  return ms=>{const d=new Date(ms);if(isNaN(d))return null;return f?f.format(d):d.toISOString().slice(0,10);};})();
+function stampDay(v){
+  if(v==null||v==='') return null;
+  const n=typeof v==='number'?v:(/^\d+(\.\d+)?$/.test(String(v).trim())?+v:NaN);
+  if(!isNaN(n)){ if(n>1e12) return etDay(n); if(n>1e9) return etDay(n*1000); return toISO(n); }
+  const iso=toISO(v); if(iso) return iso;
+  const d=new Date(String(v)); return isNaN(d)?null:etDay(d.getTime());
+}
+const RPE_Q=/(^|\b)s-?rpe\b|^rpe\b|exertion|how hard was|rate (your|the) (session|workout|practice)/i;
+const DUR_Q=/duration|how (many|long).*(minute|min)\b|minutes/i;
+function addRaw(aoa,hi,fname){
+  const head=aoa[hi].map(norm), col=n=>head.indexOf(n);
+  const c={first:col('FIRST NAME'),last:col('LAST NAME'),uid:col('USER ID'),q:col('QUESTION'),ab:col('QUESTION ABBREVIATION'),res:col('RESULT'),ts:col('TIMESTAMP COMPLETE')};
+  if(c.ts<0) c.ts=head.findIndex(h=>/TIMESTAMP|DATE|COMPLETED/.test(h));
+  if(c.res<0||(c.first<0&&c.last<0)||c.ts<0){status('Found a TeamBuildr raw report in '+fname+' but it is missing the name, Result or Timestamp column.',true);return;}
+  const forms={}; let undated=0;
+  for(let i=hi+1;i<aoa.length;i++){
+    const r=aoa[i]||[]; if(!r.some(v=>v!=null&&String(v).trim()!=='')) continue;
+    const name=[r[c.first],r[c.last]].map(v=>String(v??'').trim()).filter(Boolean).join(' ');
+    if(!name) continue;
+    const day=stampDay(r[c.ts]); if(!day){undated++;continue;}
+    const key=(c.uid>=0&&r[c.uid]!=null?r[c.uid]:name)+'|'+day;
+    const f=forms[key]=forms[key]||{name,day,ans:{},text:{}};
+    const abbr=norm(c.ab>=0?r[c.ab]:''), qtext=String(c.q>=0?r[c.q]??'':'');
+    const res=r[c.res], v=parseFloat(res);
+    let code=CODES.includes(abbr)?abbr:null;
+    if(!code&&RPE_Q.test(abbr+' '+qtext)) code='RPE';
+    if(!code&&DUR_Q.test(abbr+' '+qtext)) code='DUR';
+    if(!code) continue;
+    if(code==='SHARE'){f.text.SHARE=String(res??'').trim();continue;}
+    if(!isNaN(v)) f.ans[code]=v;   // a later answer the same day replaces an earlier one
+  }
+  const wel={}, rpe={}, totals={}; let partial=0;
+  Object.values(forms).forEach(f=>{
+    const items=ITEMS.map(k=>f.ans[k]??null);
+    const share=f.text.SHARE||'', comment=QUIET.test(share)?'':share;
+    if(items.some(v=>v!=null)){
+      if(items.every(v=>v!=null)){
+        const tot=items.reduce((a,b)=>a+b,0);
+        (wel[f.day]=wel[f.day]||[]).push({name:f.name,wellness:tot,srpeRaw:tot,dur:null,items,comment});
+        (totals[f.name]=totals[f.name]||[]).push(tot);
+      } else partial++;
+    }
+    if(f.ans.RPE!=null) (rpe[f.day]=rpe[f.day]||[]).push({name:f.name,srpeRaw:f.ans.RPE,dur:f.ans.DUR??null});
+  });
+  const mean=n=>totals[n].reduce((a,b)=>a+b,0)/totals[n].length;
+  const list=[
+    ...Object.keys(wel).sort().map(d=>({source:'Questionnaire',basis:'mean',date:d,grouped:true,
+      rows:wel[d].map(r=>({...r,w28:+mean(r.name).toFixed(2)}))})),
+    ...Object.keys(rpe).sort().map(d=>({source:'sRPE upload',label:'sRPE',date:d,grouped:true,rows:rpe[d]}))
+  ];
+  if(!list.length){status(`Read ${fname} as a TeamBuildr raw report but found no complete wellness forms or sRPE answers`+(partial?` (${partial} forms were missing items).`:'.'),true);return;}
+  const days=[...new Set(list.map(e=>e.date))].sort(), nAth=new Set(list.flatMap(e=>e.rows.map(r=>r.name))).size;
+  const parts=[Object.keys(wel).length?`${Object.values(wel).flat().length} wellness forms`:'',Object.keys(rpe).length?`${Object.values(rpe).flat().length} sRPE answers`:''].filter(Boolean).join(' and ');
+  pushEvents(list,fname,`Added ${parts} for ${nAth} athletes across ${days.length} date${days.length>1?'s':''} (${days[0]}${days.length>1?' to '+days[days.length-1]:''}) from ${fname}.`
+    +(partial?` ${partial} form${partial>1?'s were':' was'} missing items and left out.`:'')+(undated?` ${undated} rows had no readable timestamp.`:''));
+}
+function nameOf(r,cols){
+  if(cols.name>=0) return String(r[cols.name]??'').trim();
+  return [cols.first,cols.last].filter(c=>c>=0).map(c=>String(r[c]??'').trim()).filter(Boolean).join(' ');
+}
+function applyPositions(body,cols){
+  const bad=new Set(); let n=0;
+  body.forEach(r=>{const name=nameOf(r,cols), raw=r[cols.pos]; if(!name||raw==null||String(raw).trim()==='') return;
+    if(setPos(name,raw)) n++; else bad.add(String(raw).trim());});
+  return {n,bad:[...bad]};
+}
+const badNote=bad=>bad.length?` Not recognized as ${SP().name} positions: ${bad.slice(0,4).join(', ')}${bad.length>4?'…':''}. Pick these on each row, or switch Sport and upload again.`:'';
+function clearSample(){ if(!$('sampleTag').hidden){events=[];posMap=emptyPos();$('sampleTag').hidden=true;} }
+function addRoster(body,cols,fname){
+  clearSample();
+  const {n,bad}=applyPositions(body,cols);
+  if(!n){status(`Read ${fname} as a roster but found no ${SP().name} positions.`+badNote(bad),true);render();return;}
+  status(`Set ${SP().name} positions for ${n} athletes from ${fname}.`+badNote(bad));
+  render();
+}
+function showMap(){
+  const f=[['name','Name'],['srpe','sRPE'],['dur','Duration (optional)']];
+  $('mapFields').innerHTML=f.map(([k,l])=>`<label class="f" for="m_${k}">${l}<select id="m_${k}"><option value="-1">—</option>${pending.head.map((h,i)=>`<option value="${i}" ${pending.cols[k]===i?'selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('')}</select></label>`).join('');
+  $('mapBox').hidden=false; status('Match the columns to finish adding '+pending.fname+'.');
+}
+function commitStandard(){
+  const {body,cols,fname}=pending;
+  const rows=body.map(r=>({name:nameOf(r,cols),srpeRaw:parseFloat(r[cols.srpe]),dur:cols.dur>=0?parseFloat(r[cols.dur]):null}))
+    .filter(r=>r.name&&!isNaN(r.srpeRaw)).map(r=>({...r,dur:isNaN(r.dur)?null:r.dur}));
+  if(!rows.length){status('No rows with both a name and a numeric sRPE in '+fname+'.',true);return;}
+  const first=body[0]||[];
+  const date=cols.date>=0?toISO(first[cols.date]):null;
+  clearSample();
+  const pr=cols.pos>=0?applyPositions(body,cols):null;
+  pushEvents([{source:'sRPE upload',rows,date,label:cols.event>=0&&first[cols.event]?String(first[cols.event]):null}],fname,
+    pr?`Added ${rows.length} athletes from ${fname} as an sRPE event, with positions for ${pr.n}.`+badNote(pr.bad):null);
+  pending=null; $('mapBox').hidden=true;
+}
+function pushEvents(list,fname,msg){
+  clearSample();
+  const typed=$('evLabel').value.trim(), dur=+$('evDur').value||90;
+  list.forEach(ev=>{
+    ev.label=typed||ev.label||(ev.grouped?'Wellness':'Event '+(events.length+1));
+    ev.date=ev.grouped?ev.date:($('evDate').value||ev.date||new Date().toISOString().slice(0,10));
+    ev.duration=dur;
+    // a newer TeamBuildr report replaces the same dates and event name
+    if(ev.grouped) events=events.filter(e=>!(e.source===ev.source&&e.date===ev.date&&e.label===ev.label));
+    events.push(ev);
+  });
+  events.sort((a,b)=>a.date.localeCompare(b.date)); active=events.indexOf(list[list.length-1]);
+  const ev=list[0];
+  status(msg||`Added ${ev.rows.length} athletes from ${fname} as ${ev.source==='Questionnaire'?'a questionnaire':'an sRPE'} event.`);
+  render();
+}
+function status(t,err){const s=$('upStatus');s.textContent=t;s.classList.toggle('err',!!err);}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v==null||isNaN(v)?'—':Math.round(v).toLocaleString();
+const fx=(v,d)=>v==null||isNaN(v)?'—':(+v).toFixed(d);
+const srcTag=s=>s==='Questionnaire'?'questionnaire':s===F90?'Fit for 90':'sRPE';
+
+/* ---------- render ---------- */
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function posSel(i,n){const p=posOf(n);
+  return `<select class="possel" aria-label="Position for ${esc(n)}" data-p="${i}"><option value="">—</option>${SP().pos.map(x=>`<option ${x===p?'selected':''}>${esc(x)}</option>`).join('')}</select>`;}
+function fillPosFilter(){
+  const sel=$('posFilter'), cur=sel.value;
+  sel.innerHTML='<option value="">All positions</option>'+SP().pos.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__none">Unassigned</option>';
+  sel.value=(cur===''||cur==='__none'||SP().pos.includes(cur))?cur:'';
+}
+const allNames=()=>[...new Set(events.flatMap(e=>e.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+function renderChips(){
+  const names=allNames(), c={}; let none=0;
+  names.forEach(n=>{const p=posOf(n); if(p) c[p]=(c[p]||0)+1; else none++;});
+  $('posChips').innerHTML=SP().pos.map(p=>`<span class="pill ${c[p]?'info':''}" style="${c[p]?'':'color:var(--muted)'}">${esc(p)} · ${c[p]||0}</span>`).join('')+
+    (names.length?`<span class="pill ${none?'warn':'ok'}">Unassigned · ${none}</span>`:'');
+}
+function renderByPos(ev){
+  const groups=[...SP().pos,''], out=[];
+  groups.forEach(p=>{
+    const rows=ev.rows.filter(r=>posOf(r.name)===p); if(!rows.length) return;
+    const ld=rows.map(r=>loadOf(ev,r)).filter(v=>counted(ev,v)), sr=rows.map(r=>srpeOf(ev,r)).filter(v=>v!=null);
+    out.push(`<tr><td>${p?esc(p):'<span class="muted">Unassigned</span>'}</td><td>${rows.length}</td><td>${sr.length?avg(sr).toFixed(1):'—'}</td><td>${fmt(avg(ld))}</td><td>${fmt(ld.length?ld.reduce((a,b)=>a+b,0):null)}</td></tr>`);
+  });
+  const any=ev.rows.some(r=>posOf(r.name));
+  $('byPosBox').hidden=!any;
+  $('byPos').innerHTML=any?`<thead><tr><th>Position</th><th>Athletes</th><th>Mean sRPE</th><th>Mean load (AU)</th><th>Total load (AU)</th></tr></thead><tbody>${out.join('')}</tbody>`:'';
+}
+function render(){
+  noteMap(); fillPosFilter(); renderChips();
+  $('tabs').innerHTML=events.map((e,i)=>`<button class="tab" aria-pressed="${i===active}" data-i="${i}">${esc(e.label)}<small>${e.date} · ${srcTag(e.source)}</small></button>`).join('')||'<span class="note">No events yet. Upload a file above.</span>';
+  const ev=events[active];
+  if(!ev){$('kpis').innerHTML='';$('tbl').innerHTML='';$('byPosBox').hidden=true;drawChart();return;}
+  const pf=$('posFilter').value;
+  const vis=ev.rows.map((r,i)=>({r,i})).filter(({r})=>!pf||(pf==='__none'?!posOf(r.name):posOf(r.name)===pf));
+  const rows=vis.map(v=>v.r);
+  const loads=rows.map(r=>loadOf(ev,r)).filter(v=>counted(ev,v));
+  const srpes=rows.map(r=>srpeOf(ev,r)).filter(v=>v!=null);
+  const pct=+$('flagPct').value||10;
+  const isQ=ev.source==='Questionnaire', isF=ev.source===F90;
+  const athLabel=pf?rows.length+' / '+ev.rows.length:ev.rows.length;
+  const empty=`<tr><td colspan="12" class="muted" style="text-align:left">No athletes ${pf==='__none'?'without a position':'at '+esc(pf)} in this event.</td></tr>`;
+  renderByPos(ev);
+  if(isF) return renderF90(ev,vis,loads,athLabel,pct,empty);
+  const flagged=isQ?rows.filter(r=>flag(r,pct)).length:0;
+  $('kpis').innerHTML=[
+    ['Athletes',athLabel],['Mean sRPE',avg(srpes)?.toFixed(1)],['Mean load (AU)',fmt(avg(loads))],['Total load (AU)',fmt(loads.reduce((a,b)=>a+b,0))],
+    ...(isQ?[['Wellness drops',flagged]]:[])
+  ].map(([l,v])=>`<div class="kpi"><div class="v">${v??'—'}</div><div class="l">${l}</div></div>`).join('');
+  const vsLabel=ev.basis==='range'?'vs range avg':ev.basis==='mean'?'vs athlete avg':'vs 28-day';
+  const qh=isQ?`<th>Wellness</th><th>${vsLabel}</th>`:'';
+  $('tbl').innerHTML=`<thead><tr><th>Name</th><th>Position</th>${qh}<th>sRPE</th><th>Duration (min)</th><th>Load (AU)</th>${isQ?'<th>Note</th>':''}</tr></thead><tbody>`+
+   (vis.length?vis.map(({r,i})=>{
+     let q='';
+     if(isQ){const d=r.w28?((r.wellness-r.w28)/r.w28*100):null;
+       const cls=d==null?'info':d<=-2*pct?'bad':d<=-pct?'warn':'ok';
+       q=`<td>${r.wellness}</td><td><span class="pill ${cls}">${d==null?'—':(d>0?'+':'')+d.toFixed(0)+'%'}</span></td>`;}
+     return `<tr><td>${esc(r.name)}</td><td>${posSel(i,r.name)}</td>${q}<td>${isQ?srpeOf(ev,r):`<input aria-label="sRPE for ${esc(r.name)}" data-k="srpeRaw" data-i="${i}" type="number" step="0.5" value="${r.srpeRaw}">`}</td>
+       <td><input aria-label="Duration for ${esc(r.name)}" data-k="dur" data-i="${i}" type="number" min="0" value="${durOf(ev,r)}"></td>
+       <td><strong>${fmt(loadOf(ev,r))}</strong></td>${isQ?`<td class="comment">${esc(r.comment||'')}</td>`:''}</tr>`;}).join(''):empty)+'</tbody>';
+  drawChart();
+}
+function renderF90(ev,vis,loads,athLabel,pct,empty){
+  const rows=vis.map(v=>v.r);
+  const rd=rows.map(r=>r.wellness).filter(v=>v!=null);
+  const drops=rows.filter(r=>r.change!=null&&r.change<=-pct).length;
+  $('kpis').innerHTML=[
+    ['Athletes',athLabel],['Load reported',loads.length+' / '+rows.length],['Mean load (AU)',fmt(avg(loads))],['Total load (AU)',fmt(loads.reduce((a,b)=>a+b,0))],
+    ['Mean readiness',avg(rd)==null?'—':avg(rd).toFixed(1)],['Readiness drops',drops]
+  ].map(([l,v])=>`<div class="kpi"><div class="v">${v??'—'}</div><div class="l">${l}</div></div>`).join('');
+  const hasHyd=ev.rows.some(r=>r.hyd);
+  $('tbl').innerHTML=`<thead><tr><th>Name</th><th>Position</th><th>Readiness</th><th>Change</th><th>Sleep (h)</th><th>Soreness</th>${hasHyd?'<th>Hydration</th>':''}<th>sRPE</th><th>Duration (min)</th><th>Load (AU)</th><th>Prev load</th></tr></thead><tbody>`+
+   (vis.length?vis.map(({r,i})=>{
+     const ch=r.change, cls=ch==null?'info':ch<=-2*pct?'bad':ch<=-pct?'warn':'ok';
+     const own=srpeOf(ev,r)!=null, L=loadOf(ev,r);
+     const loadCell=L==null?'<span class="muted">not reported</span>':L===0&&!own?'<span class="muted">0</span>':`<strong>${fmt(L)}</strong>`;
+     return `<tr><td>${esc(r.name)}</td><td>${posSel(i,r.name)}</td><td>${fx(r.wellness,1)}</td><td><span class="pill ${cls}">${ch==null?'—':(ch>0?'+':'')+ch.toFixed(1)}</span></td>
+       <td>${fx(r.sleep,1)}</td><td style="text-align:left">${esc(r.sore||'—')}</td>${hasHyd?`<td style="text-align:left">${esc(r.hyd||'—')}</td>`:''}
+       <td><input aria-label="sRPE for ${esc(r.name)}" data-k="srpeRaw" data-i="${i}" type="number" step="0.5" min="0" max="10" placeholder="—" value="${r.srpeRaw??''}"></td>
+       <td><input aria-label="Duration for ${esc(r.name)}" data-k="dur" data-i="${i}" type="number" min="0" value="${durOf(ev,r)}" ${own?'':'title="Used only when you enter an sRPE"'}></td>
+       <td>${loadCell}<span class="src">${own?'sRPE × min':L!=null?'Fit for 90':''}</span></td><td>${r.prevLoad==null?'—':fmt(r.prevLoad)}</td></tr>`;}).join(''):empty)+'</tbody>';
+  drawChart();
+}
+const flag=(r,pct)=>r.w28&&(r.wellness-r.w28)/r.w28*100<=-pct;
+
+function drawChart(){
+  const names=allNames();
+  const used=SP().pos.filter(p=>names.some(n=>posOf(n)===p));
+  const sel=$('athSel'), cur=sel.value||'__team';
+  sel.innerHTML='<option value="__team">Team average</option>'+
+    (used.length?'<optgroup label="Position average">'+used.map(p=>`<option value="__pos:${esc(p)}">${esc(p)}</option>`).join('')+'</optgroup>':'')+
+    (names.length?'<optgroup label="Athlete">'+names.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'');
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'__team';
+  const who=sel.value;
+  const labels=events.map(e=>e.label+' · '+e.date.slice(5));
+  const mean=(e,rows)=>{const l=rows.map(r=>loadOf(e,r)).filter(v=>counted(e,v));return l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):null;};
+  const data=events.map(e=>{
+    if(who==='__team') return mean(e,e.rows);
+    if(who.startsWith('__pos:')){const p=who.slice(6);return mean(e,e.rows.filter(r=>posOf(r.name)===p));}
+    const r=e.rows.find(x=>x.name===who);return r?loadOf(e,r):null;});
+  const css=getComputedStyle(document.documentElement), c=v=>css.getPropertyValue(v).trim();
+  if(!window.Chart) return;
+  if(!chart){
+    chart=new Chart($('chart'),{type:'bar',data:{labels,datasets:[{label:'Load (AU)',data,backgroundColor:c('--accent-deep'),borderColor:c('--accent'),borderWidth:1.5,hoverBackgroundColor:c('--accent')}]},
+      options:{maintainAspectRatio:false,animation:{duration:600,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+fmt(x.raw)+' AU'}}},
+        scales:{x:{ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}},
+                y:{beginAtZero:true,title:{display:true,text:'Load (AU)',color:c('--muted')},ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}}}}});
+  }else{chart.data.labels=labels;chart.data.datasets[0].data=data;chart.update();}
+}
+
+/* ---------- export ---------- */
+function csv(){
+  const L=[['Date','Event','Name','sRPE','Duration (min)','Load (AU)','Wellness Total','Source','Sport','Position']];
+  events.forEach(e=>e.rows.forEach(r=>{const ld=loadOf(e,r);if(e.source===F90&&ld==null)return;
+    const own=srpeOf(e,r)!=null;
+    L.push([e.date,e.label,r.name,srpeOf(e,r),e.source===F90&&!own?'':durOf(e,r),ld,r.wellness??'',e.source,SP().name,posOf(r.name)]);}));
+  return L.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n');
+}
+
+/* ---------- wiring ---------- */
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};
+['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>[...e.dataTransfer.files].forEach(readFile));
+$('file').onchange=e=>{[...e.target.files].forEach(readFile);e.target.value='';};
+$('mapGo').onclick=()=>{['name','srpe','dur'].forEach(k=>pending.cols[k]=+$('m_'+k).value);
+  if(pending.cols.name<0||pending.cols.srpe<0){status('Pick a Name column and an sRPE column.',true);return;} commitStandard();};
+$('mapCancel').onclick=()=>{pending=null;$('mapBox').hidden=true;status('');};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){active=+b.dataset.i;render();}};
+$('tbl').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.p!=null){const n=events[active].rows[+t.dataset.p].name; if(t.value) posMap[sport][n]=t.value; else delete posMap[sport][n]; render(); return;}
+  if(!t.dataset.k)return;const v=parseFloat(t.value);
+  events[active].rows[+t.dataset.i][t.dataset.k]=isNaN(v)?null:v;render();});
+['mapMode','minTotal','maxTotal','flagPct'].forEach(id=>$(id).addEventListener('input',render));
+$('athSel').onchange=drawChart;
+$('posFilter').onchange=render;
+$('sport').onchange=e=>{sport=e.target.value;$('posFilter').value='';status(`Positions now follow ${SP().name}.`);render();};
+$('delEv').onclick=()=>{if(!events.length)return;events.splice(active,1);active=Math.max(0,active-1);render();};
+$('resetAll').onclick=()=>{events=sample();active=0;$('sampleTag').hidden=false;status('');render();};
+$('dl').onclick=()=>{
+  const blob=new Blob([csv()],{type:'text/csv'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='srpe-load-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+  $('exStatus').textContent='If no download started, use Copy CSV and paste into a .csv file.';};
+$('cp').onclick=()=>{const t=csv();navigator.clipboard.writeText(t).then(()=>$('exStatus').textContent='Copied '+(t.split('\n').length-1)+' rows.')
+  .catch(()=>$('exStatus').textContent='Copy was blocked here. Use Download CSV instead.');};
+
+$('evDate').value=new Date().toISOString().slice(0,10);
+events=sample(); render();
+window.__test={handle,parseBuffer,toISO,events:()=>events,srpeOf,loadOf,csv,normPos,setSport:k=>{sport=k;render();},posOf};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Report Style (Sample) · JARVIS</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/bg/hub.css">
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Power BI</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/" aria-current="page">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/">All Tools</a></nav>
+<style>
+.pb button,.pb select{font:inherit;color:inherit;cursor:pointer}
+.pb .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:14px 0}
+.pb .step{border:1px solid rgba(104,172,229,.45);background:rgba(104,172,229,.07);border-radius:14px;padding:11px 14px;font-size:13px;color:var(--soft)}
+.pb .step b{display:block;color:#fff;font-size:14.5px}
+.pb .samp{border:1px dashed rgba(242,179,107,.55);border-radius:12px;padding:9px 13px;color:#E9D3B4;font-size:13px}
+.pb .cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:14px}
+.pb .menu{flex:1 1 300px;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--side);padding:13px;display:flex;flex-direction:column;gap:10px}
+.pb .board{flex:999 1 560px;min-width:0}
+.pb h2{margin:0;font-size:15px}
+.pb h3{margin:6px 0 0;font:500 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pb .m{display:block;width:100%;text-align:left;border:1px solid var(--line2);border-radius:11px;background:var(--card);padding:8px 10px;cursor:grab}
+.pb .m:hover{border-color:var(--accent)}
+.pb .m b{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pb .m span{display:block;font-size:11.5px;color:var(--muted)}
+.pb .r{font:500 11px var(--mono);color:var(--good);white-space:nowrap}.pb .r.no{color:var(--muted)}
+.pb .build{border:1px solid var(--accent);border-radius:12px;padding:10px;display:grid;gap:7px;font-size:12px}
+.pb select{min-height:34px;width:100%;background:#1A1E24;border:1px solid var(--line2);border-radius:9px;padding:0 8px;font-size:13px}
+.pb .go{min-height:36px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font-weight:600}
+.pb .bh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pb .btn{min-height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:999px;background:#1A1E24;font-size:12px}
+.pb .btn[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.pb #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.pb .t{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px;cursor:grab;min-width:0}
+.pb .t.over,.pb .drop.over{border-color:var(--accent);box-shadow:0 0 0 2px rgba(104,172,229,.35)}
+.pb .th{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pb .th b{font-size:13.5px}.pb .th small{display:block;font-size:11.5px;color:var(--muted)}
+.pb .big{font-size:30px;font-weight:600}.pb .big small{font-size:13px;color:var(--muted);font-weight:400}
+.pb .row{display:grid;grid-template-columns:82px 1fr 58px;gap:8px;align-items:center;font-size:12px}
+.pb .row i{display:block;height:11px;border-radius:4px;background:var(--accent)}.pb .row span:last-child{text-align:right}
+.pb svg{width:100%;height:auto}
+.pb .why{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin:auto 0 0}
+.pb .ctl{display:flex;gap:4px;flex-wrap:wrap}
+.pb .drop{border:1px dashed var(--line2);border-radius:14px;min-height:150px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.pb .src{margin-top:16px;font-size:12.5px;color:var(--muted);max-width:900px}
+.pb .req{display:inline-flex;align-items:center;min-height:36px;padding:0 15px;border:1px solid var(--accent);border-radius:999px;text-decoration:none;color:#fff;font-size:13px}
+</style>
+<main class="pb">
+  <h1>Power BI Report Style <i class="tg s">Sample</i></h1>
+  <p class="lede">A demo of the report style planned for coaches: build your own view and choose the metrics that sharpen your read.</p>
+  <p class="samp"><b>SAMPLE DEMO.</b> This is a web mock-up, not Power BI itself. Every number is made up and nothing is connected or saved. The real reports are not available yet.</p>
+  <div class="steps"><div class="step"><b>1 · Drag and drop</b>Drag a metric from the menu onto the board. Drag tiles to reorder them. On a phone, tap to add.</div><div class="step"><b>2 · Custom metrics</b>Pair two metrics, such as HSR : Volume or Acceleration : Change of Direction.</div></div>
+  <a class="req" href="mailto:jcromw12@jh.edu?subject=Power%20BI%20report%20request&amp;body=Team%3A%0AQuestion%20you%20want%20answered%3A%0AMetrics%20you%20want%3A%0AHow%20often%3A%0A%0A(Please%20leave%20out%20athlete%20names%20and%20data.)">Send a request →</a>
+  <div class="cols">
+    <div class="menu"><h2>Metric menu</h2>
+      <div class="build"><b>Make a custom metric</b><select id="a" aria-label="First metric"></select><select id="op" aria-label="How to combine"><option value="ratio">compared with (A : B)</option><option value="min">per minute of A</option></select><select id="b" aria-label="Second metric"></select><button class="go" id="mk">Add to board</button></div>
+      <div id="menu" style="display:contents"></div>
+    </div>
+    <section class="board" aria-label="Report board">
+      <div class="bh"><h2>Coach board · last 7 sample days</h2><div class="ctl"><button class="btn" id="reset">Reset</button><button class="btn" id="clear">Clear</button></div></div>
+      <div id="tiles"></div><p id="live" role="status" class="mono" style="min-height:16px"></p>
+    </section>
+  </div>
+  <div class="src"><b>How to read the r values.</b> They come from one systematic review and meta-analysis of male soccer players (11 studies, 165 players; <a href="https://doi.org/10.1186/s40798-019-0219-7">Hader et al., 2019</a>). Each links a match load measure with countermovement jump peak power 24 hours later. A negative r means more load went with lower jump power. They show association, not cause or injury risk. The study's speed and acceleration thresholds may differ from ours, and the values do not come from the sample data on this page. They do not carry over to ratios. "No r shown" means this demo makes no correlation claim for that metric.</div>
+</main>
+<script>
+(function(){
+var M={td:['Distance','yd',5200],hsr:['HSR','yd',620],spr:['Sprint distance','yd',170],acc:['Accelerations','',34],dec:['Decelerations','',31],cod:['Change of Direction','',46],hie:['High-intensity events','',22],min:['Minutes','min',78]};
+var NOTE={cod:'Stand-in: court exports list Lateral Accelerations. Our field export has no change-of-direction column.',hsr:'High-speed running; PlayerData calls it High Intensity Running.'};
+var LINK={hsr:['r = −0.52','Research used running above 5.5 m/s. Strong evidence.'],acc:['r = −0.61','High accelerations only. Moderate evidence.']};
+var R=[['HSR : Volume','ratio','hsr','td','Share of all distance run at high speed.'],['Acceleration : Change of Direction','ratio','acc','cod','Straight-line speed-ups against changes of direction.'],['Deceleration : Acceleration','ratio','dec','acc','How much braking comes with the speeding up.'],['Sprint : HSR','ratio','spr','hsr','Sprint yards set against HSR yards. Check whether your HSR zone includes sprinting.'],['HSR per minute','min','hsr','min','Speed density, so long and short days compare.']];
+var pos=['Attack','Midfield','Defense'],mult={hsr:[1.05,1.2,.75],spr:[1.1,1.1,.75],td:[.96,1.14,.9],acc:[1.12,.96,.92],dec:[1.05,1,.95],cod:[1.14,.9,.98],hie:[1.05,1.12,.84],min:[1,1,1]},wave=[.82,1.18,1.04,.66,.48,1.26,.9];
+function rnd(s){var x=Math.sin(s*12.9898)*43758.5453;return x-Math.floor(x)}
+var D=[],ks=Object.keys(M);for(var p=0;p<18;p++){var days=[];for(var d=0;d<7;d++){var o={};ks.forEach(function(k,j){o[k]=M[k][2]*mult[k][p%3]*(k==='min'?(.75+.25*wave[d]):wave[d])*(.82+.36*rnd(p*97+d*13+j*7+1))});days.push(o)}D.push({n:'Athlete '+String(p+1).padStart(2,'0'),g:pos[p%3],d:days})}
+function val(t,rows){var A=0,B=0,n=0;rows.forEach(function(o){A+=o[t.a];if(t.b)B+=o[t.b];n++});if(t.type==='base')return A/n;return A/B}
+function share(t){return t.type==='ratio'&&t.a==='hsr'&&t.b==='td'}
+function fmt(t,v){if(share(t))return (v*100).toFixed(1)+'%';if(t.type==='ratio')return v.toFixed(2);return v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(1)}
+function unit(t){if(t.type==='base')return (M[t.a][1]?M[t.a][1]+' ':'')+'per athlete per day';if(t.type==='min')return (M[t.a][1]||'count')+' per minute';return share(t)?M[t.a][0]+' as % of '+M[t.b][0]:M[t.a][0]+' for each 1 of '+M[t.b][0]}
+function flat(f){var r=[];D.forEach(function(x){x.d.forEach(function(o,i){if(!f||f(x,i))r.push(o)})});return r}
+function def(type,a,b,name,why){return {type:type,a:a,b:b,name:name,why:why}}
+var TILE={acc:'Outside research on the base metric: high accelerations, r = −0.61 with jump power 24 h later (soccer matches).',hsr:'Outside research: running above 5.5 m/s, r = −0.52 with jump power 24 h later (soccer matches). '+NOTE.hsr};
+function base(k){return def('base',k,null,M[k][0],TILE[k]||NOTE[k]||'')}
+function preset(r){return def(r[1],r[2],r[3],r[0],r[4]+((r[2]==='cod'||r[3]==='cod')?' '+NOTE.cod:''))}
+var MENU={};ks.forEach(function(k){if(k!=='min')MENU[k]=base(k)});R.forEach(function(r,i){MENU['r'+i]=preset(r)});
+function item(id,tag,cls,sub){var t=MENU[id];return '<button class="m" draggable="true" data-m="'+id+'"><b>'+t.name+'<em class="r '+cls+'" style="font-style:normal">'+tag+'</em></b><span>'+sub+'</span></button>'}
+document.getElementById('menu').innerHTML='<h3>Linked to next-day jump power</h3>'+['acc','hsr'].map(function(k){return item(k,LINK[k][0],'',LINK[k][1])}).join('')+'<h3>Custom ratios · coaching lens</h3>'+R.map(function(r,i){return item('r'+i,'No r shown','no',r[4])}).join('')+'<h3>More metrics</h3>'+item('dec','Limited evidence','no','Linked in the review, with limited evidence.')+item('td','Weak link','no','The review found weaker links for total distance.')+['spr','cod','hie'].map(function(k){return item(k,'No r shown','no',k==='cod'?'Court stand-in: Lateral Accelerations.':'Base metric.')}).join('');
+var opts=ks.map(function(k){return '<option value="'+k+'">'+M[k][0]+'</option>'}).join('');var sa=document.getElementById('a'),sb=document.getElementById('b'),op=document.getElementById('op');sa.innerHTML=opts;sb.innerHTML=opts;sa.value='hsr';sb.value='td';
+op.addEventListener('change',function(){sb.hidden=op.value==='min'});
+var tiles=[],uid=0;
+function mk(t,view){var c={};for(var k in t)c[k]=t[k];c.id=++uid;c.view=view||'kpi';return c}
+function reset(){tiles=[mk(MENU.r0,'pos'),mk(MENU.r1,'trend'),mk(MENU.acc,'kpi'),mk(MENU.hsr,'top')]}
+function body(t){
+ if(t.view==='kpi')return '<div class="big">'+fmt(t,val(t,flat()))+' <small>team</small></div>';
+ if(t.view==='pos'){var v=pos.map(function(g){return val(t,flat(function(x){return x.g===g}))}),mx=Math.max.apply(null,v);return pos.map(function(g,i){return '<div class="row"><span>'+g+'</span><span><i style="width:'+(v[i]/mx*100)+'%"></i></span><span>'+fmt(t,v[i])+'</span></div>'}).join('')}
+ if(t.view==='top'){var l=D.map(function(x){return [x.n,val(t,x.d)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);return l.map(function(a){return '<div class="row"><span>'+a[0]+'</span><span><i style="width:'+(a[1]/l[0][1]*100)+'%"></i></span><span>'+fmt(t,a[1])+'</span></div>'}).join('')+'<small class="mono">Five highest. Higher means more, not better.</small>'}
+ var s=[0,1,2,3,4,5,6].map(function(d){return val(t,flat(function(x,i){return i===d}))}),hi=Math.max.apply(null,s),lo=Math.min.apply(null,s),pt=s.map(function(v,i){return [8+i*47.3,(hi===lo?50:78-(v-lo)/(hi-lo)*58)]});
+ return '<svg viewBox="0 0 300 100" role="img" aria-label="Team value by day"><polyline fill="none" stroke="#68ACE5" stroke-width="2.5" points="'+pt.map(function(q){return q.join(',')}).join(' ')+'"/>'+pt.map(function(q,i){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#68ACE5"><title>Day '+(i+1)+': '+fmt(t,s[i])+'</title></circle><text x="'+q[0]+'" y="97" fill="#8B93A0" font-size="9" text-anchor="middle">D'+(i+1)+'</text>'}).join('')+'</svg><small class="mono">Low '+fmt(t,lo)+' · high '+fmt(t,hi)+'</small>'}
+var V=[['kpi','Number'],['pos','Position'],['trend','Trend'],['top','Athletes']];
+function render(){document.getElementById('tiles').innerHTML=tiles.map(function(t){return '<article class="t" draggable="true" data-id="'+t.id+'"><div class="th"><div><b>'+t.name+'</b><small>'+unit(t)+'</small></div><button class="btn" data-x="'+t.id+'" aria-label="Remove '+t.name+'">✕</button></div>'+body(t)+'<div class="ctl">'+V.map(function(v){return '<button class="btn" data-v="'+v[0]+'" data-i="'+t.id+'" aria-pressed="'+(t.view===v[0])+'">'+v[1]+'</button>'}).join('')+'<button class="btn" data-up="'+t.id+'" aria-label="Move earlier">←</button></div>'+(t.why?'<p class="why">'+t.why+'</p>':'')+'</article>'}).join('')+'<div class="drop">Drop a metric here</div>'}
+function say(x){document.getElementById('live').textContent=x}
+function idx(id){return tiles.findIndex(function(t){return t.id===id})}
+function add(t,before){var n=mk(t),i=before?idx(before):-1;if(i<0)tiles.push(n);else tiles.splice(i,0,n);render();say(n.name+' added')}
+document.getElementById('mk').addEventListener('click',function(){var a=sa.value,b=op.value==='min'?'min':sb.value;if(a===b){say('Pick two different metrics');return}
+ var hit=R.filter(function(r){return r[1]===op.value&&r[2]===a&&r[3]===b})[0];add(hit?preset(hit):def(op.value,a,b,op.value==='min'?M[a][0]+' per minute':M[a][0]+' : '+M[b][0],'Your custom metric. No correlation is claimed.'+((a==='cod'||b==='cod')?' '+NOTE.cod:'')))});
+document.querySelector('.pb').addEventListener('click',function(e){var q=e.target.closest('button');if(!q)return;
+ if(q.dataset.m)add(MENU[q.dataset.m]);else if(q.dataset.x){tiles.splice(idx(+q.dataset.x),1);render()}else if(q.dataset.v){tiles[idx(+q.dataset.i)].view=q.dataset.v;render()}else if(q.dataset.up){var i=idx(+q.dataset.up);if(i>0){tiles.splice(i-1,0,tiles.splice(i,1)[0]);render()}}else if(q.id==='reset'){reset();render()}else if(q.id==='clear'){tiles=[];render()}});
+var drag=null,P=document.querySelector('.pb');
+P.addEventListener('dragstart',function(e){var m=e.target.closest('.m'),t=e.target.closest('.t');drag=m?{m:m.dataset.m}:t?{id:+t.dataset.id}:null;if(drag){e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','x')}});
+function clr(){P.querySelectorAll('.over').forEach(function(x){x.classList.remove('over')})}
+P.addEventListener('dragover',function(e){if(!drag||!e.target.closest('#tiles'))return;e.preventDefault();clr();var z=e.target.closest('.t,.drop');if(z)z.classList.add('over')});
+P.addEventListener('drop',function(e){if(!drag||!e.target.closest('#tiles'))return;e.preventDefault();var z=e.target.closest('.t'),before=z?+z.dataset.id:0;
+ if(drag.m)add(MENU[drag.m],before);else if(drag.id!==before){var from=idx(drag.id),to=before?idx(before):tiles.length-1,it=tiles.splice(from,1)[0];tiles.splice(to,0,it);render();say(it.name+' moved')}drag=null;clr()});
+P.addEventListener('dragend',function(){drag=null;clr()});
+reset();render();
+})();
+</script>
+
+<p class="mono" style="text-align:center;margin:0 0 14px"><a href="/test-hub/" style="color:#9FD0F7;text-decoration:none">Test hub · pilot tools →</a></p>
+<footer class="mono">Fixed code · no AI calls · files you load stay in your browser</footer>
+<script src="/bg/tornado.js" defer></script>
+</body>
+</html>

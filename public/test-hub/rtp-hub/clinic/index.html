@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sports Medicine Clinic Dashboard (Demo) · JARVIS</title>
+<style>
+:root{
+  --hb:#002D72;--sb:#68ACE5;--ink:#0d1b3d;--ink2:#46526b;--mute:#8590a6;--line:#e3e8f1;--bg:#f4f6fa;--card:#fff;
+  --done:#5fae5a;--tx:#5b9bd5;--wait:#e2b93b;--sched:#d5dbe6;--ns:#c9413a;
+  --mod:#f0a75a;--out:#c9413a;--av:#5fae5a;
+  --d1:#68ACE5;--d2:#3d6cd0;--d3:#e2b93b;--d4:#c9413a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--hb);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:17px;margin:0;letter-spacing:.3px;font-weight:800;text-transform:uppercase}
+header .sub{color:#b9c9e6;font-size:12px}
+header .spacer{flex:1}
+.pill{font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#dbe6f7;white-space:nowrap}
+.pill.demo{background:#F5B941;color:#3a2a00;font-weight:700}
+nav{display:flex;gap:4px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav a{padding:12px 14px;font-weight:600;color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on{color:var(--ink);border-color:var(--sb)}
+main{padding:18px 20px 90px;max-width:1440px;margin:0 auto}
+.greet{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:14px}
+.greet h2{margin:0;font-size:22px;font-weight:700}
+.greet p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.greet .spacer{flex:1}
+select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.row2{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);margin-top:14px}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.card h3{margin:0;font-size:15px;font-weight:650}
+.card .cap{margin:3px 0 12px;color:var(--mute);font-size:12px}
+.card-h{display:flex;align-items:flex-start;gap:10px}
+.card-h .spacer{flex:1}
+.kpi .lab{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12.5px}
+.kpi .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+.kpi .val{display:flex;align-items:baseline;gap:8px;margin:10px 0 8px}
+.kpi .val b{font-size:30px;font-weight:650;letter-spacing:-.5px}
+.kpi .val small{font-size:12px;color:var(--mute)}
+.kpi .delta{margin-left:auto;font-size:12px;font-weight:600}
+.up{color:#2f8a3a}.dn{color:#c9413a}.flat{color:var(--mute)}
+.dots{display:block;width:100%;height:46px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.legend button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
+.legend button.off{opacity:.35;text-decoration:line-through}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chartwrap{position:relative}
+#hourChart{width:100%;height:260px;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(13,27,61,.12);padding:10px 12px;font-size:12px;min-width:210px;display:none;z-index:5}
+.tip b{display:block;margin-bottom:6px}
+.tip .r{display:flex;align-items:center;gap:6px;margin:2px 0}
+.tip .r span{flex:1;color:var(--ink2)}
+.attn{list-style:none;margin:0;padding:0}
+.attn li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.attn li:first-child{border-top:0}
+.attn .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.attn .tx{flex:1;min-width:0}
+.attn .tx b{display:block;font-size:13px;font-weight:600}
+.attn .tx small{color:var(--mute);font-size:11.5px}
+.tag{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-hi{background:#fde8e6;color:#a32d25}.t-md{background:#fff3d6;color:#8a6100}.t-lo{background:#e6effb;color:#2c55a8}
+.load{list-style:none;margin:0;padding:0}
+.load li{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:center;padding:7px 0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;grid-row:span 2}
+.load .nm{font-size:13px;font-weight:600}
+.load .ct{font-size:12px;color:var(--ink2);text-align:right}
+.bar{grid-column:2/4;height:6px;border-radius:6px;background:#edf0f6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--sb)}
+.donutwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#donut{width:150px;height:150px;flex:none}
+.dl{flex:1;min-width:140px;font-size:12.5px}
+.dl div{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.dl div:first-child{border-top:0}
+.dl i{width:10px;height:10px;border-radius:3px}
+.dl span{flex:1;color:var(--ink2)}
+.pos{list-style:none;margin:0;padding:0}
+.pos li{padding:7px 0}
+.pos .h{display:flex;font-size:12.5px;margin-bottom:5px}
+.pos .h span{flex:1;font-weight:600}
+.pos .h small{color:var(--mute)}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#edf0f6}
+.stack i{display:block;height:100%}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+.pipe div{background:#f3f6fb;border-radius:10px;padding:10px 6px;text-align:center}
+.pipe b{display:block;font-size:20px}
+.pipe small{font-size:10.5px;color:var(--mute)}
+.feed{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.feed li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.feed li:first-child{border-top:0}
+.feed .code{flex:none;width:44px;height:26px;border-radius:7px;background:#eef3fb;color:var(--hb);font-weight:700;font-size:11px;display:grid;place-items:center}
+.feed .w{flex:1;color:var(--ink2)}
+.feed .w b{color:var(--ink);font-weight:600}
+.feed time{flex:none;color:var(--mute);font-size:11.5px}
+a.more{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--hb);font-weight:600;text-decoration:none}
+.demo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99;display:flex;gap:10px;align-items:center;background:#0B1630;border:1px solid #F5B941;color:#FFE1A3;border-radius:999px;padding:7px 16px;font:12px/1.4 system-ui,sans-serif;max-width:calc(100vw - 28px)}
+.demo-bar a{color:#9FD0F7}
+@media (max-width:1150px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.row3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.row2,.row3{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){main{padding:12px 12px 100px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px}.kpi .val b{font-size:24px}.kpi .delta{display:none}.dots{height:32px}.pipe{grid-template-columns:repeat(3,1fr)}.demo-bar span{display:none}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sports Medicine Clinic</h1>
+    <div class="sub">Athletic training room dashboard · coded athletes only</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="clock"></span>
+  <span class="pill demo">DEMO · SAMPLE DATA</span>
+</header>
+<nav>
+  <a href="/test-hub/rtp-hub/">Return to Play Hub</a>
+  <a href="/test-hub/rtp-hub/clinic/" class="on">Clinic Dashboard</a>
+  <a href="/test-hub/">Pilots</a>
+</nav>
+<main>
+  <div class="greet">
+    <div>
+      <h2 id="hello">Good morning</h2>
+      <p id="summary"></p>
+    </div>
+    <div class="spacer"></div>
+    <label style="font-size:12px;color:var(--ink2)">Team&nbsp;
+      <select id="team">
+        <option value="wlax">Women's Lacrosse</option>
+        <option value="mlax">Men's Lacrosse</option>
+        <option value="fh">Field Hockey</option>
+        <option value="wsoc">Women's Soccer</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid row2">
+    <div class="card">
+      <div class="card-h">
+        <div><h3>Treatment room traffic by hour</h3><p class="cap">Today. Bars show booked visits by status. Click a legend item to hide it.</p></div>
+      </div>
+      <div class="legend" id="hourLegend"></div>
+      <div class="chartwrap"><svg id="hourChart" role="img" aria-label="Visits by hour"></svg><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="card">
+      <h3>Needs attention</h3>
+      <p class="cap">Highest priority first</p>
+      <ul class="attn" id="attn"></ul>
+    </div>
+  </section>
+
+  <section class="grid row3">
+    <div class="card">
+      <h3>Staff load</h3>
+      <p class="cap">Seen versus scheduled today</p>
+      <ul class="load" id="load"></ul>
+    </div>
+    <div class="card">
+      <h3>Time-loss by duration</h3>
+      <p class="cap" id="tlCap"></p>
+      <div class="donutwrap"><svg id="donut" viewBox="0 0 120 120"></svg><div class="dl" id="dl"></div></div>
+    </div>
+    <div class="card">
+      <h3>Availability by position</h3>
+      <p class="cap">Full · modified · out</p>
+      <ul class="pos" id="pos"></ul>
+    </div>
+  </section>
+
+  <section class="grid row2">
+    <div class="card">
+      <h3>Live activity</h3>
+      <p class="cap">Treatment and RTP updates, newest first</p>
+      <ul class="feed" id="feed"></ul>
+    </div>
+    <div class="card">
+      <h3>RTP pipeline</h3>
+      <p class="cap">Athletes by return-to-play phase</p>
+      <div class="pipe" id="pipe"></div>
+      <a class="more" href="/test-hub/rtp-hub/">Open RTP timelines →</a>
+    </div>
+  </section>
+</main>
+<div class="demo-bar"><b>PILOT DEMO</b><span>Made-up coded athletes and staff. Nothing is saved. Reload to reset.</span><a href="/test-hub/rtp-hub/">RTP Hub</a></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TEAMS={
+  wlax:{name:"Women's Lacrosse",pre:'WL',roster:38,pos:[['Attack',10],['Midfield',14],['Defense',10],['Goalie',4]],seed:7},
+  mlax:{name:"Men's Lacrosse",pre:'ML',roster:46,pos:[['Attack',11],['Midfield',18],['Defense',12],['Goalie',5]],seed:19},
+  fh:{name:'Field Hockey',pre:'FH',roster:28,pos:[['Forward',8],['Midfield',9],['Defense',8],['Goalkeeper',3]],seed:31},
+  wsoc:{name:"Women's Soccer",pre:'WS',roster:30,pos:[['Forward',8],['Midfield',10],['Defense',9],['Goalkeeper',3]],seed:43}
+};
+const ST=[['done','Completed','var(--done)'],['tx','In treatment','var(--tx)'],['wait','Waiting','var(--wait)'],['sched','Scheduled','var(--sched)'],['ns','No-show','var(--ns)']];
+const HOURS=[7,8,9,10,11,12,13,14,15,16,17];
+const hidden=new Set();
+let rnd;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const hfmt=h=>(h%12||12)+(h<12?' AM':' PM');
+
+/* demo clock: real time, clamped into clinic hours so the "now" line always shows */
+function nowH(){const d=new Date();let h=d.getHours()+d.getMinutes()/60;return Math.min(Math.max(h,9.5),16.7)}
+
+let D;
+function build(key){
+  const T=TEAMS[key];rnd=mulberry(T.seed);
+  const now=nowH();
+  // hourly traffic: morning rehab, lunch dip, pre-practice rush 2-3 PM
+  const base={7:4,8:6,9:5,10:7,11:5,12:3,13:7,14:11,15:9,16:4,17:3};
+  const hours=HOURS.map(h=>{
+    const n=Math.max(1,base[h]+ri(-1,2)+Math.round(T.roster/40)-1);
+    const c={done:0,tx:0,wait:0,sched:0,ns:0};
+    for(let i=0;i<n;i++){
+      if(h+1<=now){ c[rnd()<.09?'ns':'done']++ }
+      else if(h<=now){ const r=rnd(); c[r<.35?'done':r<.65?'tx':r<.9?'wait':'ns']++ }
+      else c.sched++;
+    }
+    return {h,c,n};
+  });
+  const total=hours.reduce((a,x)=>a+x.n,0);
+  const seen=hours.reduce((a,x)=>a+x.c.done+x.c.tx,0);
+  const out=ri(2,4), mod=ri(3,6);
+  const avail=T.roster-out-mod;
+  const code=()=>T.pre+'-'+String(ri(1,T.roster)).padStart(2,'0');
+  // positions
+  const pos=T.pos.map(([p,n])=>({p,n,o:0,m:0,f:n}));
+  const place=k=>{const open=pos.filter(x=>x.f>1);const x=open[Math.floor(rnd()*open.length)];x[k]++;x.f--};
+  for(let i=0;i<out;i++)place('o');for(let i=0;i<mod;i++)place('m');
+  // time-loss duration buckets (athletes currently out or modified)
+  const injured=out+mod+ri(1,3);
+  const b=[ri(2,4),ri(2,3),ri(1,2)];b.push(Math.max(0,injured-b[0]-b[1]-b[2]));
+  const tl=[['0–7 days',b[0],'var(--d1)'],['8–21 days',b[1],'var(--d2)'],['22–42 days',b[2],'var(--d3)'],['43+ days',b[3],'var(--d4)']];
+  // RTP phases
+  const pipe=[ri(0,2),ri(1,2),ri(0,2),ri(1,2),ri(0,1),ri(0,2)];
+  // staff
+  const staffDef=[['Head AT','HA','#002D72'],['Assistant AT','AA','#3d6cd0'],['GA AT','GA','#2A9886'],['Rehab PT','PT','#7A5BC8']];
+  let left=total;
+  const staff=staffDef.map(([r,i,c],k)=>{const sch=k===staffDef.length-1?left:Math.round(total*[.34,.28,.22,.16][k]);left-=sch;
+    const s=Math.min(sch,Math.round(sch*Math.min(1,(now-6.5)/11)*(.85+rnd()*.25)));return {r,i,c,sch,s}});
+  // attention
+  const attn=[
+    {ic:'⏱',bg:'#fde8e6',t:`${code()} RTP Phase 3 progression overdue`,s:'Stage check was due 2 days ago · ACL late stage',tag:['Overdue','t-hi']},
+    {ic:'🩺',bg:'#fde8e6',t:`${code()} missing physician clearance`,s:'Cleared by AT for full practice, team physician sign-off pending',tag:['Blocker','t-hi']},
+    {ic:'🧠',bg:'#fff3d6',t:`${code()} concussion protocol · Stage 4 today`,s:'Non-contact training drills · symptom check before practice',tag:['Today','t-md']},
+    {ic:'📋',bg:'#fff3d6',t:`${ri(3,7)} SOAP notes unsigned over 24 h`,s:'Assistant AT 3 · GA AT 2 · Rehab PT 1',tag:['Notes','t-md']},
+    {ic:'⌛',bg:'#e6effb',t:`${code()} no rehab logged in 48 h`,s:'Modified status · hamstring strain grade 1',tag:['Follow up','t-lo']},
+    {ic:'🗓',bg:'#e6effb',t:`Pre-practice wait above 15 min at 2 PM`,s:`${hours.find(x=>x.h===14).n} booked in one hour · consider a second taping station`,tag:['Staffing','t-lo']}
+  ];
+  // feed
+  const acts=[['checked in for','pre-practice taping'],['completed','rehab session · Phase 2'],['moved to','Modified status'],['cleared for','full practice'],['started','concussion protocol Stage 3'],['completed','post-practice recovery'],['logged','pain 2/10 after jog progression'],['scheduled for','re-eval Thursday'],['moved to','RTP Phase 4'],['missed','morning treatment']];
+  let t=Math.floor(now*60);
+  const feed=Array.from({length:12},()=>{t-=ri(4,19);const a=pick(acts);return {c:code(),v:a[0],o:a[1],t:`${(Math.floor(t/60)%12)||12}:${String(t%60).padStart(2,'0')} ${t/60<12?'AM':'PM'}`}});
+  // KPI sparks: 14-day history
+  const hist=(m,sd)=>Array.from({length:21},()=>Math.max(0,Math.round(m+(rnd()-.5)*2*sd)));
+  const notes=attn[3].t.match(/\d+/)[0];
+  const kpis=[
+    {l:'Visits today',ic:'🏥',bg:'#e6effb',v:total,sm:`${seen} seen`,d:['+8%','up'],c:'var(--sb)',h:hist(total*.9,6)},
+    {l:'Avg wait',ic:'⏳',bg:'#fff3d6',v:ri(5,9),sm:'min',d:['−3 min','up'],c:'var(--wait)',h:hist(8,4)},
+    {l:'Available to train',ic:'✅',bg:'#e3f2df',v:avail,sm:`of ${T.roster}`,d:[`${Math.round(avail/T.roster*100)}%`,'flat'],c:'var(--done)',h:hist(avail,2)},
+    {l:'RTP checks due',ic:'🔁',bg:'#f1ebfb',v:pipe.reduce((a,b)=>a+b,0)>6?4:3,sm:'today',d:['+1','dn'],c:'#7A5BC8',h:hist(3,2)},
+    {l:'Unsigned notes',ic:'📝',bg:'#fde8e6',v:+notes,sm:'over 24 h',d:['+2','dn'],c:'var(--ns)',h:hist(4,3)}
+  ];
+  D={T,now,hours,total,seen,out,mod,avail,pos,tl,pipe,staff,attn,feed,kpis};
+}
+
+function dotSpark(h,color){
+  const cols=h.length,rows=6,mx=Math.max(...h,1),cw=10,ch=7.6;let s='';
+  h.forEach((v,i)=>{const lit=Math.max(1,Math.round(v/mx*rows));for(let r=0;r<rows;r++){const on=r<lit;
+    s+=`<circle cx="${(i+.5)*cw}" cy="${46-(r+.5)*ch}" r="2.6" fill="${on?color:'#e4e8f0'}"/>`}});
+  return `<svg class="dots" viewBox="0 0 ${cols*cw} 46" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+}
+
+function renderKpis(){
+  $('#kpis').innerHTML=D.kpis.map(k=>`<div class="card kpi">
+    <div class="lab"><span class="ico" style="background:${k.bg}">${k.ic}</span>${k.l}</div>
+    <div class="val"><b>${k.v}</b><small>${k.sm}</small><span class="delta ${k.d[1]}">${k.d[0]}</span></div>
+    ${dotSpark(k.h,k.c)}</div>`).join('');
+}
+
+function renderHours(){
+  $('#hourLegend').innerHTML=ST.map(([k,l,c])=>`<button data-k="${k}" class="${hidden.has(k)?'off':''}"><i style="background:${c}"></i>${l}</button>`).join('');
+  document.querySelectorAll('#hourLegend button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);renderHours()});
+  const svg=$('#hourChart'),W=svg.clientWidth||700,H=260,pl=28,pr=8,pt=26,pb=24;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vis=x=>ST.filter(s=>!hidden.has(s[0])).reduce((a,s)=>a+x.c[s[0]],0);
+  const mx=Math.max(5,Math.ceil(Math.max(...D.hours.map(vis))/5)*5);
+  const iw=W-pl-pr,ih=H-pt-pb,step=iw/D.hours.length,bw=Math.min(38,step*.55);
+  const y=v=>pt+ih-v/mx*ih;
+  let s='';
+  for(let g=0;g<=mx;g+=mx/2){s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(g)}" y2="${y(g)}" stroke="#eef1f6"/><text x="${pl-6}" y="${y(g)+4}" text-anchor="end" font-size="11" fill="#8590a6">${g}</text>`}
+  D.hours.forEach((x,i)=>{
+    const cx=pl+step*(i+.5);let acc=0;const cur=x.h<=D.now&&D.now<x.h+1;
+    if(cur)s+=`<rect x="${cx-step/2+2}" y="${pt}" width="${step-4}" height="${ih}" fill="#f3f6fb" rx="8"/>`;
+    const segs=ST.filter(st=>!hidden.has(st[0])&&x.c[st[0]]>0);
+    segs.forEach(([k,,c],j)=>{const v=x.c[k],y0=y(acc+v),hh=y(acc)-y0;acc+=v;
+      const top=j===segs.length-1;
+      s+=`<rect x="${cx-bw/2}" y="${y0+(j?1:0)}" width="${bw}" height="${Math.max(0,hh-(j?1:0))}" rx="${top?6:2}" fill="${c}"/>`});
+    s+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="${cur?'#0d1b3d':'#8590a6'}" font-weight="${cur?700:400}">${hfmt(x.h)}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${cx-step/2}" y="${pt}" width="${step}" height="${ih}" fill="transparent"/>`;
+  });
+  const nx=pl+step*(D.now-HOURS[0]);
+  const mm=Math.round((D.now%1)*60),lab=`Now ${(Math.floor(D.now)%12)||12}:${String(mm).padStart(2,'0')}`;
+  s+=`<line x1="${nx}" x2="${nx}" y1="${pt-2}" y2="${pt+ih}" stroke="#0d1b3d" stroke-dasharray="3 3"/>
+      <rect x="${nx-34}" y="2" width="68" height="20" rx="6" fill="#0d1b3d"/><text x="${nx}" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">${lab}</text>`;
+  svg.innerHTML=s;
+  const tip=$('#tip');
+  svg.querySelectorAll('.hit').forEach(r=>{
+    r.onmousemove=e=>{const x=D.hours[+r.dataset.i];
+      tip.innerHTML=`<b>${hfmt(x.h)} to ${hfmt(x.h+1)}, ${x.n} booked</b>`+ST.filter(s=>x.c[s[0]]).map(([k,l,c])=>`<div class="r"><i style="width:9px;height:9px;border-radius:2px;background:${c}"></i><span>${l}</span>${x.c[k]}</div>`).join('');
+      const box=svg.getBoundingClientRect();let lx=e.clientX-box.left+14;if(lx>box.width-230)lx=e.clientX-box.left-230;
+      tip.style.left=lx+'px';tip.style.top=Math.max(0,e.clientY-box.top-30)+'px';tip.style.display='block'};
+    r.onmouseleave=()=>tip.style.display='none';
+    r.ontouchstart=r.onmousemove;
+  });
+}
+
+function renderRest(){
+  $('#attn').innerHTML=D.attn.map(a=>`<li><span class="ic" style="background:${a.bg}">${a.ic}</span><div class="tx"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><span class="tag ${a.tag[1]}">${a.tag[0]}</span></li>`).join('');
+  $('#load').innerHTML=D.staff.map(s=>`<li><span class="av" style="background:${s.c}">${s.i}</span><span class="nm">${s.r}</span><span class="ct">${s.s} of ${s.sch}</span><span class="bar"><i style="width:${s.sch?Math.round(s.s/s.sch*100):0}%;background:${s.c}"></i></span></li>`).join('')
+    +`<p class="cap" style="margin:8px 0 0">Coverage at 2 PM: ${D.hours.find(x=>x.h===14).n} visits across ${D.staff.length} staff</p>`;
+  const tot=D.tl.reduce((a,x)=>a+x[1],0);
+  $('#tlCap').textContent=`${tot} athletes with an open injury · days since onset`;
+  let a0=-Math.PI/2,ds='';const R=48,r=33,cx=60,cy=60;
+  D.tl.forEach(([l,v,c])=>{if(!v)return;const a1=a0+v/tot*Math.PI*2-0.03,lg=a1-a0>Math.PI?1:0;
+    const p=(a,rr)=>`${cx+rr*Math.cos(a)} ${cy+rr*Math.sin(a)}`;
+    ds+=`<path d="M${p(a0,R)} A${R} ${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${lg} 0 ${p(a0,r)}Z" fill="${c}"/>`;a0=a1+0.03});
+  ds+=`<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="#0d1b3d">${tot}</text><text x="60" y="73" text-anchor="middle" font-size="9" fill="#8590a6">open injuries</text>`;
+  $('#donut').innerHTML=ds;
+  $('#dl').innerHTML=D.tl.map(([l,v,c])=>`<div><i style="background:${c}"></i><span>${l}</span><b>${v}</b>&nbsp;<small style="color:var(--mute)">${Math.round(v/tot*100)}%</small></div>`).join('');
+  $('#pos').innerHTML=D.pos.map(p=>`<li><div class="h"><span>${p.p}</span><small>${p.f} full · ${p.m} mod · ${p.o} out</small></div>
+    <div class="stack"><i style="width:${p.f/p.n*100}%;background:var(--av)"></i><i style="width:${p.m/p.n*100}%;background:var(--mod)"></i><i style="width:${p.o/p.n*100}%;background:var(--out)"></i></div></li>`).join('');
+  $('#feed').innerHTML=D.feed.map(f=>`<li><span class="code">${f.c}</span><span class="w"><b>${f.c}</b> ${f.v} ${esc(f.o)}</span><time>${f.t}</time></li>`).join('');
+  $('#pipe').innerHTML=D.pipe.map((n,i)=>`<div><b>${n}</b><small>Phase ${i+1}</small></div>`).join('');
+}
+
+function renderHead(){
+  const h=new Date().getHours();
+  $('#hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Sports Medicine';
+  const d=new Date();
+  $('#clock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  $('#summary').textContent=`${D.T.name}: ${D.total} visits booked today, ${D.avail} of ${D.T.roster} available to train, ${D.out} out and ${D.mod} modified, ${D.attn.length} items need attention.`;
+}
+
+function renderAll(){build($('#team').value);renderHead();renderKpis();renderHours();renderRest()}
+$('#team').onchange=renderAll;
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(renderHours,120)});
+renderAll();
+})();
+</script>
+</body>
+</html>

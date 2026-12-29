@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Site demo view: sample data only. Nothing is saved, nothing can be uploaded or downloaded. */
+(function(){
+  var m={}, st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},
+    removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};
+  try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return st}})}catch(e){}
+  try{Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return st}})}catch(e){}
+  try{Object.defineProperty(window,'claude',{configurable:true,get:function(){return undefined},set:function(){}})}catch(e){}
+  URL.createObjectURL=function(){throw new Error('Downloads are turned off in the demo')};
+  var ac=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){ if(this.hasAttribute('download')) return; return ac.apply(this,arguments); };
+  var blockFile=function(e){ var t=e.target; if(t&&t.closest&&(t.closest('input[type=file]')||(t.closest('label')&&t.closest('label').querySelector('input[type=file]')))){ e.preventDefault(); e.stopImmediatePropagation(); } };
+  document.addEventListener('click',blockFile,true);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.type==='file'){ e.stopImmediatePropagation(); e.target.value=''; } },true);
+  var HIDE_IDS=['keyFile','clearKey','dlJson','ulJson','dlStatus','dlAtt','copyOut','copyRow','outBox','xXlsx','rosterPaste','applyRoster','rosterMsg','sync'];
+  var HIDE_PANELS=/^(Name key|Export & backup|Save, move & back up)/;
+  var css=document.createElement('style');
+  css.textContent='#'+HIDE_IDS.join(',#')+'{display:none!important}.demo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;gap:10px;align-items:center;background:#0B1630;border:1px solid #F5B941;color:#FFE1A3;border-radius:999px;padding:7px 16px;font:12px/1.4 system-ui,sans-serif;max-width:calc(100vw - 28px)}.demo-bar a{color:#9FD0F7}';
+  document.head.appendChild(css);
+  function tidy(){
+    document.querySelectorAll('input[type=file]').forEach(function(i){ i.disabled=true; var l=i.closest('label'); if(l) l.style.display='none'; });
+    document.querySelectorAll('h3').forEach(function(h){ if(HIDE_PANELS.test(h.textContent.trim())){ var c=h.closest('.card-box'); if(c) c.style.display='none'; } });
+    var rp=document.getElementById('rosterPaste'); if(rp&&rp.previousElementSibling&&rp.previousElementSibling.matches('p.note')) rp.previousElementSibling.style.display='none';
+    var ap=document.getElementById('applyRoster'); if(ap&&ap.parentElement) ap.parentElement.style.display='none';
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    tidy();
+    var seed=document.getElementById('seedBtn'); if(seed) seed.click();
+    var b=document.createElement('div'); b.className='demo-bar';
+    b.innerHTML='<b>PILOT DEMO</b><span>Made-up coded athletes. Click around freely: nothing is saved, and uploads and downloads are off. Reload to reset.</span><a href="/test-hub/">Pilots</a>';
+    document.body.appendChild(b);
+    setTimeout(function(){ tidy(); var s=document.getElementById('seedBtn'); if(s) s.click(); },400);
+  });
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return to Play Hub (Demo) · JARVIS</title><meta name="robots" content="noindex">
+<style>
+:root{
+  --ink:#0d1b3d;--ink2:#46526b;--mute:#8590a6;--line:#dde3ee;--bg:#f5f7fb;--card:#fff;--accent:#3b6cf6;
+  --s-avail:#5fae5a;--s-asym:#b9df6a;--s-sym:#f3e36b;--s-mod:#f0a75a;--s-out:#c9413a;--s-other:#9aa1ad;
+  --g-rtp:#fbe3d2;--g-mod:#fdf0d8;--g-av:#e3f2df;--g-away:#dfe8f7;
+  --b-game:#b8522f;--b-rec:#9fd48b;--b-load:#f6e07a;--b-taper:#f2b48e;--b-off:#c9d3e6;
+  --p1:#D45D79;--p2:#D7962A;--p3:#2A9886;--p4:#3D6CD0;--p5:#7A5BC8;--p6:#4A9640;--today:#C2410C;--due:#FFF4CC;--due-ink:#7A5A00;--sunk:#E8ECEA;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:17px;margin:0;letter-spacing:.3px;font-weight:800;text-transform:uppercase}
+header .sub{color:#aab6d3;font-size:12px}
+header .spacer{flex:1}
+header input[type=date]{background:#1b2b55;color:#fff;border:1px solid #33467a;border-radius:6px;padding:5px 8px;font:inherit}
+.sync{font-size:11px;padding:4px 9px;border-radius:20px;background:#1b2b55;color:#aab6d3;white-space:nowrap}
+.sync.ok{background:#173d2a;color:#8fe0a8}.sync.local{background:#3d3317;color:#f3d97a}
+.toggle{display:flex;background:#1b2b55;border-radius:8px;padding:3px}
+.toggle button{background:none;border:0;color:#aab6d3;padding:5px 10px;border-radius:6px;font:inherit;font-size:12px;cursor:pointer}
+.toggle button.on{background:var(--accent);color:#fff}
+nav{display:flex;gap:4px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;padding:12px 14px;font:inherit;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{padding:16px;max-width:1500px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .n{font-size:24px;font-weight:800}
+.kpi .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.kpi .bar{height:4px;border-radius:2px;margin-top:6px}
+.section-h{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px;flex-wrap:wrap}
+.section-h h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:0;color:var(--ink2)}
+.section-h .hint{font-size:12px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.col{border-radius:12px;padding:8px;min-height:110px;border:2px dashed transparent}
+.col.over{border-color:var(--accent)}
+.col h3{font-size:12px;margin:2px 4px 8px;color:var(--ink2);font-weight:700;display:flex;justify-content:space-between}
+.col h3 span{color:var(--mute);font-weight:600}
+.col.rtp{background:var(--g-rtp)}.col.mod{background:var(--g-mod)}.col.av{background:var(--g-av)}.col.away{background:var(--g-away)}
+.acard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:grab;box-shadow:0 1px 2px rgba(13,27,61,.06);user-select:none}
+.acard .top{display:flex;align-items:center;gap:7px}
+.av-dot{width:28px;height:28px;border-radius:50%;background:#e8ecf5;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--ink2);flex:none}
+.acard .nm{font-weight:700;font-size:13px;line-height:1.1}
+.acard .ps{font-size:11px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#e9edf4;color:var(--ink2)}
+.st-avail{background:var(--s-avail);color:#fff}.st-asym{background:var(--s-asym);color:#2d3a10}.st-sym{background:var(--s-sym);color:#4a4000}
+.st-mod{background:var(--s-mod);color:#fff}.st-out{background:var(--s-out);color:#fff}.st-other{background:var(--s-other);color:#fff}
+.chip.q{background:#eef1ff;color:#3b4fa8}.chip.rtpc{background:#fff1e8;color:#a2461b}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:11px;color:var(--ink2);background:#f8faff;font-weight:700}
+td.name,th.name{text-align:left;position:sticky;left:0;background:#fff;z-index:1;font-weight:700}
+th.name{background:#f8faff}
+.cell{display:inline-block;min-width:66px;padding:4px 6px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer}
+.a-full{background:#8fd17a;color:#173d0f}.a-partial{background:#f6e07a;color:#4a4000}.a-modified{background:#f2b075;color:#5a2b00}.a-missed{background:#d9534c;color:#fff}.a-none{background:#eceff4;color:#9aa1ad}
+.tag{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:5px;background:#e3eafc;color:#2c4aa8;margin-top:2px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,input[type=text],textarea,input[type=date]{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;color:var(--ink)}
+.blk{display:inline-block;min-width:58px;padding:6px 4px;border-radius:6px;font-weight:800;cursor:pointer;font-size:12px}
+.b-game{background:var(--b-game);color:#fff}.b-recovery{background:var(--b-rec)}.b-loading{background:var(--b-load)}.b-taper{background:var(--b-taper)}.b-off{background:var(--b-off);color:#3a4766}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.gday{font-size:10.5px;color:var(--mute);font-weight:600}
+.modal-bg{position:fixed;inset:0;background:rgba(13,27,61,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:50;overflow:auto}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:18px}
+.modal h3{margin:0 0 12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.field select,.field input,.field textarea{width:100%}
+.lblset{display:flex;flex-wrap:wrap;gap:6px}
+.lblset label{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;background:#f1f4f9;padding:4px 8px;border-radius:6px;display:flex;gap:4px;align-items:center;color:var(--ink)}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.card-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card-box h3{margin:0 0 6px;font-size:14px}
+textarea.out{width:100%;height:140px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.pill-warn{color:#b23a33;font-weight:700}
+.lock{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;background:#eaf6ee;color:#1e6b3a;margin-left:6px;vertical-align:middle}
+.lock.dev{background:#fff4dc;color:#8a5a00}
+body.safe .staff-only{display:none!important}
+.empty{padding:30px;text-align:center;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:12px}
+/* RTP */
+.rtp-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
+.case{background:#fff;border:1px solid var(--line);border-left:4px solid var(--p1);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.case.on{box-shadow:0 0 0 2px var(--accent)}
+.case b{font-size:13px}.case .s{font-size:11.5px;color:var(--mute)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.controls label.f{display:grid;gap:4px;font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.seg button{flex:1;font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink);padding:7px 6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{display:grid;gap:2px}.stat b{font-size:18px;font-weight:800}.stat .s{color:var(--mute);font-size:12px}
+.eyebrow{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.phasebar{display:flex;height:30px;border-radius:7px;overflow:hidden;margin-top:12px;position:relative}
+.phasebar div{display:flex;align-items:center;padding:0 8px;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;min-width:0}
+.phasebar .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--today);padding:0}
+.scroller{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+table.tl{border-collapse:separate;border-spacing:2px;font-size:11.5px;width:auto}
+table.tl th,table.tl td{background:#fff;min-width:54px;height:28px;text-align:center;padding:2px 4px;border-radius:4px;border:0}
+table.tl th.rowh{position:sticky;left:0;z-index:2;text-align:left;min-width:150px;max-width:170px;white-space:normal;line-height:1.2;padding:4px 8px}
+table.tl tr.grp th.rowh,table.tl tr.grp td{background:var(--sunk);color:var(--mute);font-size:10.5px;text-transform:uppercase}
+table.tl .dayc small{display:block;color:var(--mute);font-size:10px;font-weight:500}
+table.tl .istoday{box-shadow:inset 0 0 0 2px var(--today)}
+table.tl td.ph{color:#fff;font-weight:700;font-size:11px}
+table.tl td.due{background:var(--due);color:var(--due-ink);font-size:10.5px}
+table.tl td.ms{font-size:10.5px;white-space:normal;line-height:1.15;min-width:72px}
+table.tl td.ms span{display:inline-block;background:#f5f7fb;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.cols2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.phase{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;margin-top:10px}
+.phase .stripe{border-radius:3px}.phase h4{margin:0;font-size:13.5px}.phase .when{font-size:11.5px;color:var(--mute)}
+.phase ul{margin:4px 0 0;padding-left:18px}
+.ref{font-size:12px;color:var(--ink2);border-left:2px solid var(--line);padding-left:10px;margin-top:8px}
+.flagbox{border:1px solid var(--line);border-left:3px solid var(--today);padding:8px 12px;border-radius:6px;font-size:12.5px;margin-top:10px;background:#fbfcff}
+.conf{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.conf i{width:8px;height:8px;border-radius:50%}
+@media (max-width:860px){.rtp-layout,.cols2{grid-template-columns:1fr}}
+@media (max-width:600px){main{padding:10px}.board{grid-template-columns:1fr 1fr}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body>
+<header>
+  <div>
+    <h1>Return to Play Hub</h1>
+    <div class="sub">Status board · attendance · week plan · RTP timelines — coded athletes only</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="sync" id="sync">Connecting…</span>
+  <input type="date" id="today">
+  <div class="toggle" title="Athlete-safe view hides injury detail, buckets and notes">
+    <button id="vStaff" class="on">Staff</button>
+    <button id="vSafe">Athlete-safe</button>
+  </div>
+</header>
+<nav>
+  <button data-v="board" class="on">Status Board</button>
+  <button data-v="rtp">RTP Timelines</button>
+  <button data-v="att">Attendance</button>
+  <button data-v="week">Week Plan</button>
+  <button data-v="data">Roster, Key &amp; Data</button>
+</nav>
+<main>
+  <section class="view on" id="v-board">
+    <div id="boardEmpty"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="section-h"><h2>Return to Play &amp; Modified</h2><span class="hint">Drag cards between columns · tap a card to edit</span></div>
+    <div class="board" id="boardRtp"></div>
+    <div class="section-h"><h2>Available</h2><span class="hint">Functional groups — players in a similar situation, planned together</span></div>
+    <div class="board" id="boardAv"></div>
+    <div class="section-h staff-only"><h2>Flags</h2><span class="hint">From status, attendance and RTP timelines</span></div>
+    <div class="card-box staff-only" id="flags"></div>
+  </section>
+
+  <section class="view" id="v-rtp">
+    <div class="rtp-layout">
+      <div>
+        <div class="row"><button class="btn primary" id="newCase">+ New RTP case</button></div>
+        <div id="caseList"></div>
+        <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showClosed"> Show closed cases</label>
+      </div>
+      <div id="caseView"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-att">
+    <div class="row">
+      <input type="date" id="sesDate">
+      <select id="sesType"></select>
+      <button class="btn primary" id="addSes">+ Add session</button>
+      <select id="attWindow"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="28">Last 28 days</option><option value="9999">All</option></select>
+      <span class="note">Tap a cell: Full → Partial → Modified → Missed → – (not planned)</span>
+    </div>
+    <div class="table-wrap"><table id="attTable"></table></div>
+    <div class="section-h" style="margin-top:16px"><h2>Exposure summary</h2><span class="hint">Completed / planned, by session type, in window</span></div>
+    <div class="table-wrap"><table id="expTable"></table></div>
+  </section>
+
+  <section class="view" id="v-week">
+    <div class="row">
+      <span class="note" style="margin:0">Week starting</span><input type="date" id="wkStart">
+      <span class="note" style="margin:0">Last game</span><input type="date" id="lastGame">
+      <span class="note" style="margin:0">Next game</span><input type="date" id="nextGame">
+      <button class="btn primary" id="autoPlan">Auto-fill from games</button>
+    </div>
+    <div class="legend">
+      <span><i class="b-game"></i>Game</span><span><i class="b-recovery"></i>Recovery</span><span><i class="b-loading"></i>Loading</span><span><i class="b-taper"></i>Taper</span><span><i class="b-off"></i>Off</span>
+      <span class="note" style="margin:0">Tap a cell to change block · tap the number for intensity 1–3</span>
+    </div>
+    <div class="table-wrap"><table id="weekTable"></table></div>
+    <p class="note">Order of planning: 1) recovery after the last game, 2) taper into the next game, 3) loading fills what's left.</p>
+  </section>
+
+  <section class="view" id="v-data">
+    <div class="card-box">
+      <h3>Privacy model</h3>
+      <p class="note" style="margin-top:0">
+        <b>Saved with the hub</b><span class="lock" id="lockShared">SHARED</span> — athlete codes, position, bucket, status, group, body region (fixed list), attendance, week plan, RTP case setup. No names, no free text.<br>
+        <b>This device only</b><span class="lock dev">DEVICE</span> — the name key (code → name) and staff notes. Never uploaded, never in the hub backup. Load the key on each device you use.
+      </p>
+    </div>
+    <div class="card-box">
+      <h3>Name key <span class="lock dev">DEVICE</span></h3>
+      <p class="note" style="margin-top:0">Load a CSV with <b>Code, Name</b> per line (e.g. <code>A04, First Last</code>). It stays in this browser so names show on cards here. <span id="keyStatus"></span></p>
+      <div class="row">
+        <label class="btn">Load key file<input type="file" id="keyFile" accept=".csv,.txt" hidden></label>
+        <button class="btn" id="clearKey">Forget key on this device</button>
+      </div>
+    </div>
+    <div class="card-box">
+      <h3>Roster <span class="lock">SHARED</span></h3>
+      <div class="row"><button class="btn" id="addAth">+ Add athlete code</button><button class="btn" id="loadSample">Load sample team</button></div>
+      <div class="table-wrap"><table id="rosterTable"></table></div>
+      <p class="note">Paste codes from the workbook (one per line: <b>Code, Position, Bucket</b>) to replace the roster. Names are refused here — use the key.</p>
+      <textarea id="rosterPaste" class="out" style="height:80px" placeholder="A01, M, Q1&#10;A02, A, Q3"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn" id="applyRoster">Replace roster</button><span class="note" id="rosterMsg"></span></div>
+    </div>
+    <div class="card-box">
+      <h3>Export &amp; backup</h3>
+      <p class="note" style="margin-top:0">Exports save to this device and include names from your key if it's loaded. The backup contains coded data only.</p>
+      <div class="row">
+        <button class="btn" id="dlStatus">Status → Excel (.csv)</button>
+        <button class="btn" id="dlAtt">Attendance → Excel (.csv)</button>
+        <button class="btn primary" id="dlJson">Backup (.json, coded)</button>
+        <label class="btn">Load backup<input type="file" id="ulJson" accept=".json" hidden></label>
+      </div>
+      <textarea id="outBox" class="out" style="display:none"></textarea>
+      <div class="row" id="copyRow" style="display:none"><button class="btn sm" id="copyOut">Copy</button><span class="note" id="outMsg"></span></div>
+    </div>
+    <div class="card-box">
+      <h3>Status history</h3>
+      <div class="table-wrap"><table id="logTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="mTitle">Edit athlete</h3>
+    <div class="field"><label>Medical status</label><select id="mStatus"></select></div>
+    <div class="field"><label>Training group</label><select id="mGroup"></select></div>
+    <div class="field staff-only"><label>Labels</label><div class="lblset" id="mLabels"></div></div>
+    <div class="field staff-only"><label>Body region <span class="lock">SHARED</span></label><select id="mRegion"></select></div>
+    <div class="field staff-only"><label>Staff note <span class="lock dev">DEVICE ONLY</span></label><textarea id="mNote" rows="2"></textarea></div>
+    <div class="row staff-only" id="mRtpRow"></div>
+    <div class="row" style="justify-content:flex-end;margin:6px 0 0"><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSave">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="caseModal">
+  <div class="modal">
+    <h3>New RTP case</h3>
+    <div class="field"><label>Athlete code</label><select id="cAth"></select></div>
+    <div class="field"><label>Injury</label><select id="cInj"></select></div>
+    <div class="field"><label>Classification</label><select id="cCls"></select></div>
+    <div class="field"><label id="cDateLbl">Injury date</label><input type="date" id="cDate"></div>
+    <p class="note">Creating a case moves the athlete to RTP · Phase 1 and sets status to Unavailable. Adjust anytime.</p>
+    <div class="row" style="justify-content:flex-end;margin:6px 0 0"><button class="btn" id="cCancel">Cancel</button><button class="btn primary" id="cSave">Create case</button></div>
+  </div>
+</div>
+
+
+<script>
+(function(){
+/* ======================= definitions ======================= */
+const STATUSES=[
+ {k:'avail',l:'Available',d:'Available – no issues',safe:'Full'},
+ {k:'asym',l:'Asymptomatic',d:'Available – asymptomatic issues (well controlled)',safe:'Full'},
+ {k:'sym',l:'Symptomatic',d:'Available – symptomatic, full training/competition',safe:'Full'},
+ {k:'mod',l:'Modified',d:'Modified – symptomatic, modified training',safe:'Modified'},
+ {k:'out',l:'Unavailable',d:'Unavailable – no training',safe:'Out'},
+ {k:'other',l:'Other',d:'Other – unknown / not yet classified',safe:'Check in'}];
+const GROUPS=[
+ {k:'rtp1',l:'RTP · Phase 1',c:'rtp',sec:'rtp'},{k:'rtp2',l:'RTP · Phase 2',c:'rtp',sec:'rtp'},{k:'rtp3',l:'RTP · Phase 3',c:'rtp',sec:'rtp'},
+ {k:'modg',l:'Modified / Sideline',c:'mod',sec:'rtp'},
+ {k:'start',l:'Starters',c:'av',sec:'av'},{k:'rot',l:'Rotation',c:'av',sec:'av'},{k:'dev',l:'Developing / Scout',c:'av',sec:'av'},
+ {k:'away',l:'Travel / Leave',c:'away',sec:'av'}];
+const LABELS=['Current Injury','Current Illness','Previous Injury','Previous Illness','Food Allergies','Drug Allergies'];
+const REGIONS=['','Head / Neck','Shoulder – L','Shoulder – R','Elbow / Forearm','Wrist / Hand – L','Wrist / Hand – R','Trunk / Chest','Low Back','Hip / Groin – L','Hip / Groin – R','Hamstring – L','Hamstring – R','Quadriceps – L','Quadriceps – R','Knee – L','Knee – R','Calf / Shin – L','Calf / Shin – R','Ankle – L','Ankle – R','Foot – L','Foot – R','Illness / Systemic','Other'];
+const SES_TYPES=['Speed','Acceleration','Conditioning','Lift','Practice','Offensive','Defensive','Game'];
+const ATT=['full','partial','modified','missed','none'];
+const ATT_L={full:'Full',partial:'Partial',modified:'Modified',missed:'Missed',none:'–'};
+const BLOCKS=['game','recovery','loading','taper','off'];
+const PLAN_ROWS=[{k:'start',l:'Starters'},{k:'rot',l:'Rotation'},{k:'dev',l:'Developing / Scout'},{k:'inj',l:'Injured / RTP'}];
+const CODE_RE=/^[A-Z]{1,3}\d{1,3}$/;
+
+/* ======================= RTP reference base (from RTP Timeline Builder) ======================= */
+const PH=['--p1','--p2','--p3','--p4','--p5','--p6'];
+const PHX=['F6D3DB','F8E3BE','C7EAE4','CFDCF6','DDD3F2','D3EACF'];
+const CONF={cohort:['var(--p3)','Cohort data'],consensus:['var(--p4)','Consensus'],guidance:['var(--p2)','Clinical guidance'],estimate:['var(--p1)','Planning estimate']};
+const ALL=[1,2,3,4,5,6,0], WK=[1,2,3,4,5];
+const M={
+  pain:['Pain (0–10)','',0,ALL],
+  cmj:['CMJ jump height','cm',1,[1]], rsi:['RSI-modified','',1,[1]], land:['CMJ landing asymmetry','%',1,[1]],
+  brake:['Eccentric braking asymmetry','%',1,[1]],
+  nbL:['NordBord peak force L','N',1,[3]], nbR:['NordBord peak force R','N',1,[3]], nbA:['NordBord asymmetry','%',1,[3]],
+  fly:['SmartSpeed 10/1 fly','s',2,[5]], acc:['SmartSpeed 0–10 yd','s',2,[5]],
+  td:['GPS total distance','m',2,WK], hsr:['GPS HSR','m',2,WK], vmax:['Max velocity','% MSS',2,WK],
+  hop:['10/5 hop RSI','',2,[1]], slcmj:['Single-leg CMJ LSI','%',2,[1]]
+};
+const m=(k,start,days)=>{const a=M[k].slice();if(start!=null)a[2]=start;if(days)a[3]=days;return a;};
+const C=(name,unit,start,days)=>[name,unit,start,days];
+const DB={
+ ham:{name:'Hamstring strain',region:'Hamstring',cls:[
+   ['BAMIC 0 (MRI negative)',4,9,17,'cohort'],['BAMIC 1a / 1b (small)',8,15,32,'cohort'],['BAMIC 2a / 2b (moderate)',12,20,49,'cohort'],
+   ['BAMIC 2c (intratendinous)',21,36,56,'cohort'],['BAMIC 3a / 3b (extensive)',21,30,49,'estimate'],['BAMIC 3c (extensive, tendon)',56,84,112,'cohort'],['BAMIC 4 (complete / surgical)',84,112,150,'estimate']],
+   grade:'Grade I ≈ BAMIC 0–1, Grade II ≈ BAMIC 2, Grade III ≈ BAMIC 3–4. BAMIC predicts time loss better, so use it when MRI is available.',
+   phases:[['Protect and isometrics',.15,['Pain-free walking','Pain-free submax isometric bridge and knee flexion']],
+           ['Restore and load',.45,['Full pain-free hamstring ROM (active knee extension within 10° of other side)','NordBord asymmetry under 20%','Start of Nordics without pain']],
+           ['Strength and return to run',.75,['NordBord asymmetry under 10%','Running progressed to 90%+ of MSS on SmartSpeed fly','CMJ and RSI back near baseline']],
+           ['Return to train and play',1,['Full training completed with no symptoms','GPS HSR and sprint exposure at or above typical match demand','Sign-off by medical staff']]],
+   metrics:[m('pain'),m('nbL'),m('nbR'),m('nbA'),m('cmj'),m('rsi'),m('fly'),m('td'),m('hsr'),m('vmax')],
+   ms:[[.45,'Return to run start'],[.75,'Return to team training']],
+   src:[['Pollock N et al. 2022, Br J Sports Med 56(5). Elite track & field, 70 injuries. Median time to full training: BAMIC 0 = 9 d, 1a = 12 d, 1b = 17 d, 2a = 19 d. Cohort mean 18.6 d.','https://eld.bl.uk/catalog/100152582324_0x000001'],
+        ['Pollock N et al. 2016, Br J Sports Med. Intratendinous ("c") injuries take longer and recur more; mean TRFT reached about 84 d in the most severe classes.','https://scite.ai/reports/time-to-return-to-full-WrbW3J'],
+        ['Elite football cohort, BMJ Open SEM: "c" injuries 36 d vs 24 d without tendon involvement.','https://research.birmingham.ac.uk/files/153426141/e001010.full.pdf'],
+        ['McAuley S et al. 2022: each step up in grade added about 3 d; being removed from play added about 11 d.','https://lida.sport-iat.de/dfb/Record/4076846?lng=en']]},
+ ank:{name:'Lateral ankle sprain',region:'Ankle',cls:[['Grade I (stretch)',1,7,14,'guidance'],['Grade II (partial tear)',10,21,42,'guidance'],['Grade III (complete tear)',35,56,84,'guidance']],
+   grade:'Grade by clinical exam (anterior drawer, swelling, weight-bearing). Rule out fracture with the Ottawa rules and check for a high (syndesmotic) sprain, which runs much longer.',
+   phases:[['Protect and mobilize',.15,['Full weight-bearing without limp','Swelling settling']],
+           ['ROM, balance, strength',.45,['Weight-bearing lunge (knee-to-wall) within 2 cm of other side','Single-leg balance 30 s eyes closed','Single-leg calf raises 25+ each side']],
+           ['Hop, run, change direction',.8,['10/5 hop RSI within 10% of other side','Linear running at full speed without pain','Pre-planned cutting drills completed']],
+           ['Sport-specific and return',1,['Reactive agility and small-sided games without symptoms','Taping or bracing plan set for return season']]],
+   metrics:[m('pain'),C('Knee-to-wall L','cm',1,[1,3,5]),C('Knee-to-wall R','cm',1,[1,3,5]),m('hop',2),m('land'),m('acc'),m('td'),m('hsr')],
+   ms:[[.45,'Hopping and running start'],[.8,'Team drills']],
+   src:[['Most people with a lateral ankle sprain return to activity within about six weeks, but many report lingering pain and instability; recurrence is common.','https://core.ac.uk/download/479931486.pdf'],
+        ['Tassignon B et al. 2019, Sports Med 49(4): criteria-based RTS for lateral ankle sprain; there is no agreed time-based standard, so the grade ranges here are clinical guidance.','https://pubmed.ncbi.nlm.nih.gov/30747379/'],
+        ['Expert-opinion review (J Sport Rehabil 2020): no consensus on RTS criteria; rushing return likely raises reinjury risk.','https://pubmed.ncbi.nlm.nih.gov/31141438/']]},
+ acl:{name:'ACL reconstruction',region:'Knee',dateLabel:'Surgery date',cls:[['Reconstruction (from surgery date)',270,300,365,'cohort']],
+   grade:'Plan from the surgery date. A late-stage athlete enters this timeline wherever today falls; the grid marks today.',
+   phases:[['Early: ROM, effusion, quad activation',.15,['Full extension, 120°+ flexion','Trace effusion or less','Straight leg raise without lag']],
+           ['Strength foundation',.33,['Quad strength LSI 70%+','Normal gait and stairs']],
+           ['Return to run',.52,['Quad LSI 80%+','No effusion after running sessions']],
+           ['Plyometrics and agility',.75,['Quad and hamstring LSI 85%+','Single-leg CMJ LSI 85%+','Landing asymmetry trending to baseline']],
+           ['On-field, sport-specific',.9,['All hop tests 90%+ LSI','Full-speed cutting and reactive agility']],
+           ['Return to sport',1,['9+ months post-op','Quad LSI over 90% and all RTS tests over 90','Sign-off by surgeon and medical staff']]],
+   metrics:[m('pain'),C('Effusion (stroke test grade)','',0,[1,3,5]),C('Quad strength LSI','%',1,[2]),m('nbA',2),m('cmj',2),m('brake',2),m('slcmj',3),m('hop',3),m('fly',3),m('td',3),m('hsr',3)],
+   ms:[[.52,'Return to run'],[.75,'Agility block'],[.9,'On-field rehab']],floor:[270,'9-month RTS floor'],
+   src:[['Grindem H et al. 2016, Br J Sports Med (Delaware-Oslo cohort, n = 106): reinjury rate fell 51% for each month RTS was delayed up to 9 months, then plateaued. Passing RTS criteria (all scores over 90) and more symmetrical quad strength cut reinjury further.','https://www.ncbi.nlm.nih.gov/pubmed/27162233'],
+        ['Phase anchors between surgery and 9 months are planning estimates; progress on the criteria, not the dates.','']]},
+ add:{name:'Adductor strain',region:'Hip / Groin',cls:[['MRI grade 0–2',14,18,27,'cohort'],['MRI grade 3 (avulsion / complete)',68,78,98,'cohort'],['Clinical grade I',7,14,28,'guidance'],['Clinical grade II',21,35,56,'guidance'],['Clinical grade III',56,84,112,'guidance']],
+   grade:'MRI grades 0–2 run similar timelines; grade 3 (avulsion or complete disruption) is a different injury and may need a surgical opinion.',
+   phases:[['Protect and isometrics',.2,['Pain-free walking','Pain-free adductor squeeze at 50%']],
+           ['Restore and load',.5,['Pain-free full squeeze','Copenhagen short-lever holds pain-free']],
+           ['Strength, run, change direction',.8,['Copenhagen long-lever 20+ s each side','Pain-free sprinting and cutting']],
+           ['Return to train and play',1,['Full training without symptoms','Kicking or shooting volume back to normal']]],
+   metrics:[m('pain'),C('Adductor squeeze pain (0–10)','',0,[1,3,5]),C('Copenhagen hold L','s',1,[2,4]),C('Copenhagen hold R','s',1,[2,4]),m('cmj'),m('rsi'),m('acc'),m('td'),m('hsr')],
+   ms:[[.5,'Running start'],[.8,'Team drills']],
+   src:[['Serner A et al. 2020 (81 athletes): grade 0–2 median 18 d to full team training (IQR 14–27); grade 3 median 78 d (IQR 68–98). 1-year reinjury 8%.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6990618'],
+        ['AMSSM fact sheet: grade 1 about 1–4 weeks, grade 2 3–8 weeks, grade 3 8–12+ weeks.','https://www.sportsmedtoday.com/recovery-in-sports-va-204.htm'],
+        ['UEFA cohort: median 22 d absence across 671 adductor injuries.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8822003']]},
+ calf:{name:'Calf strain',region:'Calf / Shin',cls:[['MRI grade 0',4,8,14,'cohort'],['MRI grade 1',10,17,28,'cohort'],['MRI grade 2',17,25,40,'cohort'],['MRI grade 3 (connective tissue failure)',35,48,70,'cohort']],
+   grade:'Grades follow Prakash 2018 (connective tissue integrity). Soleus injuries with aponeurotic disruption and running-related mechanisms run longer.',
+   phases:[['Protect and isometrics',.15,['Pain-free walking','Pain-free isometric calf raise']],
+           ['Restore and load',.45,['Single-leg calf raises 25+ each side','Isometric plantarflexion asymmetry under 15%']],
+           ['Plyometrics and running',.8,['Pogo hops and 10/5 hop pain-free','Running progressed to 90%+ MSS']],
+           ['Return to train and play',1,['Full training without symptoms','Sprint and acceleration exposure at match demand']]],
+   metrics:[m('pain'),C('SL calf raise L','reps',1,[2,4]),C('SL calf raise R','reps',1,[2,4]),C('Isometric plantarflexion asymmetry','%',1,[1]),m('hop',2),m('land'),m('acc'),m('td'),m('hsr')],
+   ms:[[.45,'Running start'],[.8,'Team training']],
+   src:[['Prakash A et al. 2018, Br J Sports Med (100 patients): mean RTP grade 0 = 8 d, grade 1 = 17 d, grade 2 = 25 d, grade 3 = 48 d. Ranges here are planning estimates around those means.','https://eld.bl.uk/catalog/100141749732_0x000001'],
+        ['Green B et al. 2020, AJSM (AFL, 149 injuries): severe aponeurotic disruption 31 d vs 19 d without; running mechanisms took longer.','https://www.ovid.com/journals/ajsm/pdf/10.1177/0363546520959327~return-to-play-and-recurrence-after-calf-muscle-strain']]},
+ conc:{name:'Concussion',region:'Head / Neck',cls:[['Graduated return-to-sport (adult / collegiate)',6,14,28,'consensus']],
+   grade:'Steps 1–3 can start with mild symptoms. Steps 4–6 begin only after symptoms, cognition and clinical findings have resolved and a physician has cleared the athlete. Each step takes at least 24 hours.',
+   phases:[['Step 1 · Symptom-limited activity',.14,['Daily activities that do not worsen symptoms','Relative rest only in the first 24–48 h']],
+           ['Step 2 · Aerobic exercise',.36,['Light then moderate aerobic work','Symptoms rise no more than 2 points (0–10) and settle within an hour']],
+           ['Step 3 · Individual sport-specific',.57,['Running and drills away from contact','Medical clearance before this step if drills carry head-impact risk']],
+           ['Step 4 · Non-contact training',.71,['Medical clearance obtained','Full symptom resolution, including after exertion']],
+           ['Step 5 · Full contact practice',.86,['No symptoms during non-contact training']],
+           ['Step 6 · Return to sport',1,['Normal game play']]],
+   metrics:[C('Symptom score (SCAT6)','',0,ALL),C('Step completed (Y/N)','',0,ALL),C('Symptom change with exertion','pts',1,ALL),C('Peak HR','bpm',1,ALL),C('Medical clearance (date)','',3,[1])],
+   ms:[[.57,'Medical clearance needed before Step 4']],
+   flag:'Refer for specialist care if symptoms last more than 4 weeks. If symptoms return in Steps 4–6, go back to Step 3.',
+   src:[['Patricios JS et al. 2023, Br J Sports Med 57:695–711 (Amsterdam 2022 consensus): six-step RTS, each step at least 24 h; symptom-limited activity may start within 24 h.','https://www.cdc.gov/headsup/basics/return_to_sports.html'],
+        ['Steps 4–6 begin after symptoms, cognition and clinical findings resolve; symptoms in Steps 4–6 send the athlete back to Step 3.','https://passport.world.rugby/player-welfare-medical/concussion-management-for-doctors-and-health-care-professionals/return-to-sport/'],
+        ['Refer when symptoms persist beyond 4 weeks. The 14-day typical line is a planning estimate, not a rule.','https://nfhs.org/stories/international-consensus-on-sports-concussion-summary-for-schools']]},
+ cont:{name:'Contusion (quadriceps / thigh)',region:'Quadriceps',cls:[['Mild (knee flexion over 90°)',6,13,20,'cohort'],['Moderate (45–90°)',12,19,30,'cohort'],['Severe (under 45°)',14,21,45,'cohort']],
+   grade:'Grade by knee flexion range 12–24 h after the blow (Jackson & Feagin). Hold the knee in 120° flexion for the first 24 h. Watch for compartment syndrome and myositis ossificans.',
+   phases:[['Limit bleeding (knee in 120° flexion)',.1,['24 h in flexion completed','No signs of compartment syndrome']],
+           ['Restore range',.4,['Pain-free active knee flexion past 120°','Pain-free isometric quad contraction']],
+           ['Strength and function',.75,['Quad strength 90–95% of other side','Pain-free jogging and squatting']],
+           ['Return to play',1,['120° knee flexion with hip extended','Sport activity without pain']]],
+   metrics:[m('pain'),C('Knee flexion ROM','°',0,[1,3,5]),C('Thigh girth','cm',0,[1,3,5]),C('Quad strength LSI','%',2,[2]),m('cmj',2),m('td'),m('hsr')],
+   ms:[[.4,'Jogging start'],[.75,'Sport drills']],
+   flag:'Myositis ossificans risk rises with knee motion under 120°, football injuries, prior quad injury, and treatment delayed past 3 days.',
+   src:[['Ryan JB et al. 1991, AJSM (West Point update): average disability 13 d mild, 19 d moderate, 21 d severe. Ranges are planning estimates around those means.','https://www.qxmd.com/r/1867338'],
+        ['Aronen JG et al. 2006, Clin J Sport Med: 120° flexion for 24 h, then pain-free stretching; return in 3.5 d on average (range 2–5) in midshipmen.','https://pubmed.ncbi.nlm.nih.gov/17016112/']]},
+ wrist:{name:'Wrist sprain',region:'Wrist / Hand',cls:[['Grade I (stretch)',7,14,21,'guidance'],['Grade II (partial tear)',21,32,42,'guidance'],['Grade III (complete tear)',56,84,120,'guidance']],
+   grade:'Rule out scaphoid fracture (snuffbox tenderness) before calling it a sprain. Grade III and suspected scapholunate injury go to a hand specialist.',
+   phases:[['Protect (splint)',.25,['Swelling controlled','Splint plan set (moderate sprains often 7–10 days)']],
+           ['Restore range',.5,['Wrist flexion and extension within 10° of other side','Pain-free daily use']],
+           ['Grip and load',.8,['Grip strength 90%+ of other side','Pain-free weight-bearing through the hand']],
+           ['Sport-specific return',1,['Stick or ball handling without pain','Taping or bracing plan set']]],
+   metrics:[m('pain'),C('Wrist flexion ROM','°',1,[1,3,5]),C('Wrist extension ROM','°',1,[1,3,5]),C('Grip L','kg',2,[1,4]),C('Grip R','kg',2,[1,4]),C('Grip LSI','%',2,[1,4]),C('Brace / tape (Y/N)','',3,WK)],
+   ms:[[.25,'Out of splint'],[.8,'Sport handling']],
+   src:[['Mass General Brigham Sports Medicine: grade 1 about 1–3 weeks, grade 2 about 3–6 weeks, grade 3 can last several months.','https://www.massgeneralbrigham.org/en/patient-care/services-and-specialties/sports-medicine/conditions/hand-arm/wrist-sprain'],
+        ['Moderate sprains in athletes are often immobilized in a splint for 7–10 days.','https://www.2minutemedicine.com/?p=12370'],
+        ['After surgical repair, healing usually takes 6–8 weeks, and full motion can take months.','https://www.floridaortho.com/?p=228']]},
+ lbp:{name:'Low back pain (general)',region:'Low Back',cls:[['Acute, non-specific (mild)',0,3,7,'cohort'],['Acute, non-specific (persistent)',8,14,30,'cohort'],['Suspected bone stress (spondylolysis)',90,120,180,'estimate']],
+   grade:'Screen for red flags first: numbness or weakness in the legs, bowel or bladder change, fever, weight loss, night pain. Pain past 2 weeks in a young athlete, or pain with extension, warrants a physician and possibly imaging.',
+   phases:[['Calm symptoms, keep moving',.2,['Pain settling with daily movement','No red flags']],
+           ['Restore movement and control',.5,['Pain-free hinge, squat and rotation patterns','Bodyweight trunk endurance tests near baseline']],
+           ['Load tolerance and power',.8,['Loaded hinge and rotation without symptom flare','Jumping and sprinting pain-free']],
+           ['Return to train and play',1,['Full training without symptom flare next day']]],
+   metrics:[m('pain'),C('Oswestry (ODI)','%',0,[1]),C('Pain-free hinge / rotation (Y/N)','',1,[1,3,5]),m('cmj',2),m('td'),m('hsr')],
+   ms:[[.5,'Loading block'],[.8,'Team training']],
+   flag:'Bone stress lines are a planning estimate only; that path is physician-directed with imaging.',
+   src:[['NCAA football (ISP 2009/10–2013/14): unspecified low back pain was the most common back injury; 59.6% returned within 24 h.','https://core.ac.uk/download/225561126.pdf'],
+        ['NCAA women’s volleyball: 72.3% returned within 24 h, 16.4% in 1–6 days, 11.3% in 7–12 days; 29.2% recurred.','https://www.scribd.com/document/679644493/10-1177-23259671211050893'],
+        ['Adolescent rugby: lumbar injuries cost a median 14 days (IQR 8–30).','https://pmc.ncbi.nlm.nih.gov/articles/PMC4555597']]},
+ lac:{name:'Laceration (sutured)',region:'Other',cls:[['Face',3,5,7,'guidance'],['Scalp',7,8,10,'guidance'],['Trunk',7,10,14,'guidance'],['Upper extremity',7,10,14,'guidance'],['Lower extremity',10,12,14,'guidance'],['Over a joint, hands or feet',12,14,21,'guidance']],
+   grade:'Timeline runs to suture removal, which depends on location. Many athletes keep playing with the wound covered and padded once a physician allows it.',
+   phases:[['Closure and wound protection',.2,['Wound clean and dry','Tetanus status checked']],
+           ['Protected participation',.9,['Physician OK to play with dressing and padding','No signs of infection (redness, heat, drainage)']],
+           ['Suture removal, unrestricted',1,['Sutures out, wound closed','Edges intact after a full session']]],
+   metrics:[C('Wound check (OK / concern)','',0,ALL),C('Covered and padded (Y/N)','',1,WK),m('pain')],
+   ms:[[.9,'Suture removal']],
+   src:[['Am Fam Physician 2017 (Laceration Repair): removal timing depends on location and rests on expert opinion.','https://www.scribd.com/document/455414528/FERIMENTOS'],
+        ['Typical removal windows: face 3–7 d, scalp 7–10 d, trunk 7–14 d, extremities 10–14 d, joints and palms or soles 14–21 d.','https://embroideryhoopstore.com/blogs/articles/how-to-pull-out-stitches-step-by-step-guide-for-safe-removal']]}
+};
+
+/* ======================= utils ======================= */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c);};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const addS=(s,n)=>isoD(addD(parse(s),n));
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt=d=>MON[d.getMonth()]+' '+d.getDate(); const fmtY=d=>fmt(d)+', '+d.getFullYear();
+const realToday=isoD(new Date());
+const TODAY=()=>$('#today').value||realToday;
+const dayName=s=>DOW[parse(s).getDay()];
+const short=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ======================= state ======================= */
+function emptyState(){const t=realToday;const sat=addS(t,-((parse(t).getDay()+1)%7));
+  return {v:1,roster:[],sessions:[],att:{},log:[],cases:[],plan:{start:sat,lastGame:sat,nextGame:addS(sat,7),cells:{}}};}
+let S=emptyState();
+// device-only
+const LKEY='rtpHub.device.v1',SKEY='rtpHub.state.v1';
+let LOCAL={names:{},notes:{}};
+try{const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l)LOCAL=Object.assign(LOCAL,l)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LOCAL))}catch(e){}};
+
+/* sanitize before anything leaves the device */
+function sanitize(st){
+  const out={v:1,roster:[],sessions:[],att:{},log:[],cases:[],plan:{start:st.plan.start,lastGame:st.plan.lastGame,nextGame:st.plan.nextGame,cells:{}}};
+  const codes=new Set();
+  st.roster.forEach(a=>{const code=String(a.code||'').toUpperCase();if(!CODE_RE.test(code))return;codes.add(code);
+    out.roster.push({code,pos:String(a.pos||'').slice(0,4).replace(/[^A-Za-z\/]/g,''),bucket:['Q1','Q2','Q3','Q4'].includes(a.bucket)?a.bucket:'Q1',
+      status:STATUSES.some(s=>s.k===a.status)?a.status:'other',group:GROUPS.some(g=>g.k===a.group)?a.group:'dev',
+      labels:(a.labels||[]).filter(l=>LABELS.includes(l)),region:REGIONS.includes(a.region)?a.region:''})});
+  st.sessions.forEach(s=>{if(/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&SES_TYPES.includes(s.type))out.sessions.push({id:String(s.id).slice(0,24),date:s.date,type:s.type})});
+  for(const k in st.att){const[c]=k.split('|');if(codes.has(c)&&ATT.includes(st.att[k]))out.att[k]=st.att[k]}
+  st.log.slice(0,300).forEach(x=>{if(codes.has(x.code))out.log.push({date:x.date,code:x.code,field:x.field,from:String(x.from).slice(0,40),to:String(x.to).slice(0,40)})});
+  st.cases.forEach(c=>{if(codes.has(c.code)&&DB[c.inj])out.cases.push({id:String(c.id).slice(0,24),code:c.code,inj:c.inj,cls:+c.cls||0,date:c.date,proj:['min','typ','max'].includes(c.proj)?c.proj:'typ',open:!!c.open})});
+  for(const k in st.plan.cells){const c=st.plan.cells[k];if(BLOCKS.includes(c.b))out.plan.cells[k]={b:c.b,i:Math.min(3,Math.max(1,+c.i||1))}}
+  return out;
+}
+
+/* ---------- storage: shared db when available, else this browser ---------- */
+let db=null,docRef=null,mode='local',saveTimer=null,lastWritten='';
+function setSync(t,cls){const e=$('#sync');e.textContent=t;e.className='sync '+(cls||'')}
+function persist(){
+  const clean=sanitize(S);S=clean;
+  const json=JSON.stringify(clean);
+  if(mode==='db'&&docRef){clearTimeout(saveTimer);setSync('Saving…','ok');
+    saveTimer=setTimeout(async()=>{try{lastWritten=json;await docRef.set({state:json,updated:Date.now()});setSync('Saved · coded data only','ok')}
+      catch(e){setSync(e&&e.code==='not_granted'?'Read-only':'Save failed — retry by editing','');}},900);}
+  else{try{localStorage.setItem(SKEY,json);setSync('Saved on this device','local')}catch(e){setSync('Not saved (storage blocked)','')}}
+}
+async function initStore(){
+  try{const l=localStorage.getItem(SKEY);if(l)S=sanitize(JSON.parse(l))}catch(e){}
+  renderAll();
+  if(!(window.claude&&window.claude.use)){setSync('Saved on this device','local');return}
+  setSync('Connecting…');
+  const timer=new Promise(r=>setTimeout(()=>r(null),10000));
+  try{db=await Promise.race([window.claude.use('db'),timer])}catch(e){db=null}
+  if(!db){setSync('Saved on this device','local');return}
+  mode='db';docRef=db.doc('hub/state');
+  let first=true;
+  const to=setTimeout(()=>{if(first){setSync('Offline — local copy','local');mode='local'}},10000);
+  docRef.onSnapshot(snap=>{
+    clearTimeout(to);
+    const data=snap&&(typeof snap.data==='function'?snap.data():snap);
+    if(data&&data.state){if(data.state!==lastWritten&&data.state!==JSON.stringify(S)){try{S=sanitize(JSON.parse(data.state));renderAll()}catch(e){}}}
+    else if(first&&S.roster.length){persist()} // first run: push local copy up
+    first=false;setSync('Synced · coded data only','ok');
+  },()=>{setSync('Offline — local copy','local');mode='local'});
+}
+
+/* ======================= display helpers ======================= */
+const stDef=k=>STATUSES.find(s=>s.k===k)||STATUSES[5];
+const grDef=k=>GROUPS.find(g=>g.k===k)||GROUPS[6];
+const safe=()=>document.body.classList.contains('safe');
+const nameOf=code=>LOCAL.names[code]||'';
+const label=code=>nameOf(code)||code;
+function logChange(a,field,from,to){S.log.unshift({date:TODAY(),code:a.code,field,from,to})}
+const openCase=code=>S.cases.find(c=>c.code===code&&c.open);
+
+/* ======================= RTP model ======================= */
+function model(c){
+  const I=DB[c.inj],cl=I.cls[Math.min(c.cls,I.cls.length-1)];
+  const[label,mn,ty,mx,conf]=cl;
+  const target=c.proj==='min'?mn:c.proj==='max'?mx:ty;
+  const n=I.phases.length,total=Math.max(target,n);
+  let start=0;
+  const phases=I.phases.map((p,i)=>{const end=Math.min(Math.max(start+1,Math.round(p[1]*total)),total-(n-1-i));const o={i,name:p[0],start,end,crit:p[2]};start=end;return o});
+  phases[phases.length-1].end=total;
+  return {I,label,mn,ty,mx,conf,total,phases,d0:parse(c.date)};
+}
+const phaseAt=(P,day)=>{for(const p of P.phases)if(day<p.end)return p;return P.phases[P.phases.length-1]};
+function caseNow(c){const P=model(c);const d=diff(P.d0,parse(TODAY()));const p=d<0?null:d>=P.total?null:phaseAt(P,d);
+  const frac=p?(p.i)/(P.phases.length):1;
+  const sugg=d>=P.total?'cleared':frac<1/3?'rtp1':frac<2/3?'rtp2':'rtp3';
+  return {P,d,p,sugg}}
+function events(P){const ev={};const put=(d,t)=>{(ev[d]=ev[d]||[]).push(t)};P.I.ms.forEach(([f,t])=>put(Math.round(f*P.total),t));if(P.I.floor)put(P.I.floor[0],P.I.floor[1]);put(P.total,'Projected RTP');return ev}
+
+/* ======================= BOARD ======================= */
+function statusChip(a){const d=stDef(a.status);
+  if(safe()){const mm={Full:'avail',Modified:'mod',Out:'out','Check in':'other'};return `<span class="chip st-${mm[d.safe]}">${d.safe}</span>`}
+  return `<span class="chip st-${d.k}">${d.l}</span>`}
+function card(a){
+  const c=document.createElement('div');c.className='acard';c.draggable=true;
+  const nm=nameOf(a.code);const oc=openCase(a.code);
+  let extra='';
+  if(!safe()){if(a.region)extra+=`<span class="chip">${esc(a.region)}</span>`;extra+=`<span class="chip q">${a.bucket}</span>`;
+    if(oc){const k=caseNow(oc);extra+=`<span class="chip rtpc">${k.d<0?'Starts '+fmt(k.P.d0):k.p?'d'+k.d+' · P'+(k.p.i+1)+'/'+k.P.phases.length:'Window cleared'}</span>`}}
+  c.innerHTML=`<div class="top"><div class="av-dot">${esc(a.code)}</div><div><div class="nm">${esc(nm||a.code)}</div><div class="ps">${esc(a.pos)}${nm?' · '+esc(a.code):''}</div></div></div><div class="chips">${statusChip(a)}${extra}</div>`;
+  c.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',a.code));
+  c.addEventListener('click',()=>openModal(a.code));
+  return c;
+}
+function renderBoard(){
+  $('#boardEmpty').innerHTML=S.roster.length?'':`<div class="empty">No athletes yet. Add codes in <b>Roster, Key &amp; Data</b>, or <button class="btn sm" id="seedBtn">load the sample team</button>.</div>`;
+  const sb=$('#seedBtn');if(sb)sb.onclick=seed;
+  ['rtp','av'].forEach(sec=>{const host=sec==='rtp'?$('#boardRtp'):$('#boardAv');host.innerHTML='';
+    GROUPS.filter(g=>g.sec===sec).forEach(g=>{
+      const list=S.roster.filter(a=>a.group===g.k);
+      const col=document.createElement('div');col.className='col '+g.c;col.innerHTML=`<h3>${g.l}<span>${list.length}</span></h3>`;
+      list.forEach(a=>col.appendChild(card(a)));
+      col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});
+      col.addEventListener('dragleave',()=>col.classList.remove('over'));
+      col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('over');const a=S.roster.find(x=>x.code===e.dataTransfer.getData('text/plain'));
+        if(a&&a.group!==g.k){logChange(a,'Group',grDef(a.group).l,g.l);a.group=g.k;persist();renderAll()}});
+      host.appendChild(col)})});
+  const n=S.roster.length,cnt=k=>S.roster.filter(a=>a.status===k).length;
+  const avail=S.roster.filter(a=>['avail','asym','sym'].includes(a.status)&&a.group!=='away').length;
+  const tiles=[{n:`${avail}/${n}`,l:'Available to train today',c:'var(--s-avail)'},{n:cnt('mod'),l:'Modified',c:'var(--s-mod)'},{n:cnt('out'),l:'Unavailable',c:'var(--s-out)'},
+    {n:S.roster.filter(a=>a.group==='away').length,l:'Travel / Leave',c:'#8aa4d6'},{n:S.cases.filter(c=>c.open).length,l:'Open RTP cases',c:'var(--p1)',staff:1},{n:cnt('other'),l:'Other – classify',c:'var(--s-other)',staff:1}];
+  $('#kpis').innerHTML=n?tiles.map(t=>`<div class="kpi ${t.staff?'staff-only':''}"><div class="n">${t.n}</div><div class="l">${t.l}</div><div class="bar" style="background:${t.c}"></div></div>`).join(''):'';
+  renderFlags();
+}
+function renderFlags(){
+  const out=[],win=14,from=addS(TODAY(),-win),ses=S.sessions.filter(s=>s.date>=from&&s.date<=TODAY());
+  S.roster.forEach(a=>{const L=esc(label(a.code));
+    if(a.status==='other')out.push(`<b>${L}</b> — status “Other”: classify when you know more.`);
+    if(['start','rot','dev'].includes(a.group)&&['mod','out'].includes(a.status))out.push(`<b>${L}</b> — in an available group but status is ${stDef(a.status).l}.`);
+    const oc=openCase(a.code);
+    if(oc){const k=caseNow(oc);
+      if(k.sugg==='cleared')out.push(`<b>${L}</b> — RTP window for ${DB[oc.inj].name.toLowerCase()} has passed: review criteria and close the case.`);
+      else if(k.d>=0&&a.group.startsWith('rtp')&&a.group!==k.sugg)out.push(`<b>${L}</b> — board says ${grDef(a.group).l}, timeline suggests ${grDef(k.sugg).l} (criteria decide).`);}
+    else if(a.group.startsWith('rtp'))out.push(`<b>${L}</b> — in RTP with no timeline. <a href="#" data-nc="${a.code}">Start a case</a>.`);
+    const speed=ses.filter(s=>['Speed','Acceleration'].includes(s.type));
+    if(speed.length&&['start','rot','dev'].includes(a.group)){const done=speed.filter(s=>['full','partial'].includes(S.att[a.code+'|'+s.id])).length;
+      if(done===0)out.push(`<b>${L}</b> — <span class="pill-warn">no speed/accel exposure</span> in last ${win} days (${speed.length} planned).`)}
+    const missed=ses.filter(s=>S.att[a.code+'|'+s.id]==='missed').length;if(missed>=3)out.push(`<b>${L}</b> — missed ${missed} sessions in last ${win} days.`);
+  });
+  $('#flags').innerHTML=out.length?out.map(x=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)">${x}</div>`).join(''):'<span class="note">No flags.</span>';
+  $('#flags').querySelectorAll('[data-nc]').forEach(x=>x.onclick=e=>{e.preventDefault();newCaseDialog(x.dataset.nc)});
+}
+
+/* ---------- athlete modal ---------- */
+let editCode=null;
+function openModal(code){
+  editCode=code;const a=S.roster.find(x=>x.code===code);
+  $('#mTitle').textContent=(nameOf(code)?nameOf(code)+' · ':'')+code+' · '+a.pos;
+  $('#mStatus').innerHTML=STATUSES.map(s=>`<option value="${s.k}" ${s.k===a.status?'selected':''}>${s.d}</option>`).join('');
+  $('#mGroup').innerHTML=GROUPS.map(g=>`<option value="${g.k}" ${g.k===a.group?'selected':''}>${g.l}</option>`).join('');
+  $('#mLabels').innerHTML=LABELS.map(l=>`<label><input type="checkbox" value="${l}" ${a.labels.includes(l)?'checked':''}>${l}</label>`).join('');
+  $('#mRegion').innerHTML=REGIONS.map(r=>`<option value="${r}" ${r===a.region?'selected':''}>${r||'— none —'}</option>`).join('');
+  $('#mNote').value=LOCAL.notes[code]||'';
+  const oc=openCase(code);
+  $('#mRtpRow').innerHTML=oc?`<button class="btn sm" id="mOpenCase">Open RTP timeline →</button>`:`<button class="btn sm" id="mNewCase">+ Start RTP case</button>`;
+  const b1=$('#mOpenCase');if(b1)b1.onclick=()=>{$('#modal').classList.remove('on');selCase=oc.id;go('rtp')};
+  const b2=$('#mNewCase');if(b2)b2.onclick=()=>{$('#modal').classList.remove('on');newCaseDialog(code)};
+  $('#modal').classList.add('on');
+}
+$('#mCancel').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+$('#mSave').onclick=()=>{
+  const a=S.roster.find(x=>x.code===editCode);const ns=$('#mStatus').value,ng=$('#mGroup').value;
+  if(ns!==a.status){logChange(a,'Medical status',stDef(a.status).l,stDef(ns).l);a.status=ns}
+  if(ng!==a.group){logChange(a,'Group',grDef(a.group).l,grDef(ng).l);a.group=ng}
+  if(!safe()){a.labels=[...document.querySelectorAll('#mLabels input:checked')].map(i=>i.value);
+    const r=$('#mRegion').value;if(r!==a.region){logChange(a,'Region',a.region||'—',r||'—');a.region=r}
+    const n=$('#mNote').value.trim();if(n)LOCAL.notes[editCode]=n;else delete LOCAL.notes[editCode];saveLocal();}
+  persist();$('#modal').classList.remove('on');renderAll();
+};
+
+/* ======================= RTP TIMELINES ======================= */
+let selCase=null;
+function renderCases(){
+  const showClosed=$('#showClosed').checked;
+  const list=S.cases.filter(c=>c.open||showClosed);
+  if(!selCase||!S.cases.find(c=>c.id===selCase))selCase=(list[0]||{}).id||null;
+  $('#caseList').innerHTML=list.length?list.map(c=>{const k=caseNow(c);const col=k.p?`var(${PH[k.p.i]})`:'var(--s-avail)';
+    return `<div class="case ${c.id===selCase?'on':''}" data-id="${c.id}" style="border-left-color:${col}"><b>${esc(label(c.code))}</b>${nameOf(c.code)?` <span class="s">${c.code}</span>`:''}${c.open?'':' <span class="s">· closed</span>'}<br>
+      <span class="s">${DB[c.inj].name} · ${esc(k.P.label)}</span><br>
+      <span class="s">${k.d<0?'Not started':k.p?'Day '+k.d+' · P'+(k.p.i+1)+' '+esc(k.p.name):'Window cleared'} · RTP ${fmt(addD(k.P.d0,k.P.total))}</span></div>`}).join('')
+    :`<div class="empty" style="padding:18px">No ${showClosed?'':'open '}cases.</div>`;
+  $('#caseList').querySelectorAll('.case').forEach(e=>e.onclick=()=>{selCase=e.dataset.id;renderCases()});
+  renderCase();
+}
+function renderCase(){
+  const host=$('#caseView');const c=S.cases.find(x=>x.id===selCase);
+  if(!c){host.innerHTML=`<div class="empty">Start a case from the board (tap a card) or with <b>+ New RTP case</b>. Each case is the RTP Timeline Builder, tied to an athlete code.</div>`;return}
+  const k=caseNow(c),P=k.P,dNow=k.d,a=S.roster.find(x=>x.code===c.code);
+  const scale=c.scale||(P.total+7>84?'week':'day');
+  const [ccol,cl]=CONF[P.conf];
+  host.innerHTML=`
+  <div class="card-box"><div class="controls">
+    <label class="f">Athlete<input type="text" value="${esc(label(c.code))}${nameOf(c.code)?' ('+c.code+')':''}" disabled></label>
+    <label class="f">Injury<select id="xInj">${Object.entries(DB).map(([kk,v])=>`<option value="${kk}" ${kk===c.inj?'selected':''}>${v.name}</option>`).join('')}</select></label>
+    <label class="f">Classification<select id="xCls">${P.I.cls.map((cc,i)=>`<option value="${i}" ${i===c.cls?'selected':''}>${cc[0]}</option>`).join('')}</select></label>
+    <label class="f">${P.I.dateLabel||'Injury date'}<input type="date" id="xDate" value="${c.date}"></label>
+    <div class="f" style="display:grid;gap:4px"><span class="eyebrow">Projection</span><div class="seg">${['min','typ','max'].map(p=>`<button data-p="${p}" aria-pressed="${c.proj===p}">${p==='min'?'Fast':p==='max'?'Conservative':'Typical'}</button>`).join('')}</div></div>
+  </div></div>
+  <div class="card-box">
+    <div class="summary">
+      <div class="stat"><span class="eyebrow">Projected return</span><b>${fmtY(addD(P.d0,P.total))}</b><span class="s">Day ${P.total}</span></div>
+      <div class="stat"><span class="eyebrow">Planning range</span><b>${P.mn}–${P.mx} d</b><span class="s">${fmt(addD(P.d0,P.mn))} to ${fmtY(addD(P.d0,P.mx))}</span></div>
+      <div class="stat"><span class="eyebrow">Today</span><b>${dNow<0?'Not started':'Day '+dNow}</b><span class="s">${k.p?esc(k.p.name):dNow<0?'Date is in the future':'Cleared window'}</span></div>
+      <div class="stat"><span class="eyebrow">Board</span><b style="font-size:14px">${a?grDef(a.group).l:'—'}</b><span class="s">${k.sugg==='cleared'?'Timeline window passed':'Timeline suggests '+grDef(k.sugg).l}</span></div>
+      <div class="stat"><span class="eyebrow">Evidence</span><span class="conf"><i style="background:${ccol}"></i>${cl}</span><span class="s">${esc(P.label)}</span></div>
+    </div>
+    <div class="phasebar">${P.phases.map(p=>`<div style="flex:${p.end-p.start};background:var(${PH[p.i]})" title="${esc(p.name)}">${p.end-p.start>=Math.max(4,P.total*.12)?esc(p.name.replace(/^Step \d · /,'')):''}</div>`).join('')}${dNow>=0&&dNow<=P.total?`<div class="tick" style="left:calc(${dNow/P.total*100}% - 1px)"></div>`:''}</div>
+    <div class="legend" style="margin-top:8px">${P.phases.map(p=>`<span><i style="background:var(${PH[p.i]})"></i>${esc(p.name)} · d${p.start}–${p.end}</span>`).join('')}</div>
+    ${P.I.grade?`<div class="flagbox">${P.I.grade}</div>`:''}${P.I.flag?`<div class="flagbox">${P.I.flag}</div>`:''}
+    <div class="row" style="margin:12px 0 0">
+      ${k.sugg!=='cleared'&&a&&a.group!==k.sugg?`<button class="btn" id="xSync">Move board card to ${grDef(k.sugg).l}</button>`:''}
+      <button class="btn" id="xXlsx">Download Excel template</button>
+      ${c.open?`<button class="btn" id="xClose">Close case (returned)</button>`:`<button class="btn" id="xReopen">Reopen case</button>`}
+      <button class="btn" id="xDel" style="color:#b23a33">Delete</button>
+      <span class="note" id="xMsg"></span>
+    </div>
+  </div>
+  <div class="card-box">
+    <div class="section-h" style="justify-content:space-between"><h2>Timeline</h2><div class="seg" style="min-width:160px"><button data-s="day" aria-pressed="${scale==='day'}">Days</button><button data-s="week" aria-pressed="${scale==='week'}">Weeks</button></div></div>
+    <div class="scroller"><table class="tl" id="grid"></table></div>
+    <p class="note">Yellow cells are scheduled tests: force plate early in the week, NordBord mid-week, SmartSpeed end of week, GPS on field days once running starts.</p>
+  </div>
+  <div class="cols2">
+    <div class="card-box"><h3>Phases and progression criteria</h3>${P.phases.map(p=>`<div class="phase"><div class="stripe" style="background:var(${PH[p.i]})"></div><div><h4>${esc(p.name)}</h4><div class="when">Day ${p.start}–${p.end} · ${fmt(addD(P.d0,p.start))} – ${fmt(addD(P.d0,p.end))}</div><ul>${p.crit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>
+    <div class="card-box"><h3>Evidence behind this timeline</h3><p class="note">Fast ${P.mn} d · typical ${P.ty} d · conservative ${P.mx} d. Phase splits inside the range are planning estimates.</p>${P.I.src.map(s=>`<div class="ref">${esc(s[0])}${s[1]?` <a href="${s[1]}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('')}</div>
+  </div>`;
+  renderGrid(P,scale,dNow);
+  const upd=f=>{f();persist();renderAll()};
+  $('#xInj').onchange=e=>upd(()=>{c.inj=e.target.value;c.cls=0;c.scale=null});
+  $('#xCls').onchange=e=>upd(()=>{c.cls=+e.target.value});
+  $('#xDate').onchange=e=>{if(e.target.value)upd(()=>{c.date=e.target.value})};
+  host.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>upd(()=>{c.proj=b.dataset.p}));
+  host.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.scale=b.dataset.s;renderCase()});
+  const xs=$('#xSync');if(xs)xs.onclick=()=>upd(()=>{logChange(a,'Group',grDef(a.group).l,grDef(k.sugg).l);a.group=k.sugg});
+  const xc=$('#xClose');if(xc)xc.onclick=()=>upd(()=>{c.open=false;if(a){logChange(a,'RTP case','Open','Closed');if(a.group.startsWith('rtp')||a.group==='modg'){logChange(a,'Group',grDef(a.group).l,'Developing / Scout');a.group='dev'}if(['out','mod'].includes(a.status)){logChange(a,'Medical status',stDef(a.status).l,'Available');a.status='avail'}}});
+  const xr=$('#xReopen');if(xr)xr.onclick=()=>upd(()=>{c.open=true});
+  const xd=$('#xDel');xd.onclick=()=>{if(xd.dataset.armed)upd(()=>{S.cases=S.cases.filter(x=>x.id!==c.id);selCase=null});else{xd.dataset.armed=1;xd.textContent='Tap again to delete'}};
+  $('#xXlsx').onclick=()=>downloadXlsx(c);
+}
+function renderGrid(P,scale,dNow){
+  const days=P.total+7,ev=events(P),mets=P.I.metrics;
+  const due=(mt,day)=>{const ph=phaseAt(P,Math.min(day,P.total-1)).i;const dow=addD(P.d0,day).getDay();return ph>=mt[2]&&mt[3].includes(dow)&&day<=P.total};
+  let h='';
+  if(scale==='day'){const cols=[...Array(days+1).keys()];
+    h+='<tr><th class="rowh">Day</th>'+cols.map(d=>{const dt=addD(P.d0,d);return `<th class="dayc${d===dNow?' istoday':''}">${DOW[dt.getDay()]} ${dt.getMonth()+1}/${dt.getDate()}<small>day ${d}</small></th>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Phase</th>'+cols.map(d=>{const p=d<P.total?phaseAt(P,d):null;return p?`<td class="ph${d===dNow?' istoday':''}" style="background:var(${PH[p.i]})">P${p.i+1}</td>`:`<td class="${d===dNow?'istoday':''}">RTP</td>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Milestones</th>'+cols.map(d=>`<td class="ms">${(ev[d]||[]).map(t=>`<span>${t}</span>`).join(' ')}</td>`).join('')+'</tr>';
+    h+=`<tr class="grp"><th class="rowh">Metrics</th><td colspan="${cols.length}"></td></tr>`;
+    mets.forEach(mt=>{h+=`<tr><th class="rowh">${mt[0]}${mt[1]?' ('+mt[1]+')':''}</th>`+cols.map(d=>due(mt,d)?`<td class="due${d===dNow?' istoday':''}">test</td>`:`<td class="${d===dNow?'istoday':''}"></td>`).join('')+'</tr>'});
+  }else{const nW=Math.ceil((days+1)/7),wk=[...Array(nW).keys()],wNow=dNow>=0?Math.floor(dNow/7):-1;
+    h+='<tr><th class="rowh">Week</th>'+wk.map(w=>`<th class="dayc${w===wNow?' istoday':''}">Wk ${w+1}<small>${fmt(addD(P.d0,w*7))}</small></th>`).join('')+'</tr>';
+    h+='<tr><th class="rowh">Phase</th>'+wk.map(w=>{const mid=w*7+3;const p=mid<P.total?phaseAt(P,mid):null;return p?`<td class="ph${w===wNow?' istoday':''}" style="background:var(${PH[p.i]})">P${p.i+1}</td>`:`<td class="${w===wNow?'istoday':''}">RTP</td>`}).join('')+'</tr>';
+    h+='<tr><th class="rowh">Milestones</th>'+wk.map(w=>{const t=[];for(let d=w*7;d<w*7+7;d++)(ev[d]||[]).forEach(x=>t.push(x));return `<td class="ms">${t.map(x=>`<span>${x}</span>`).join(' ')}</td>`}).join('')+'</tr>';
+    h+=`<tr class="grp"><th class="rowh">Tests per week</th><td colspan="${nW}"></td></tr>`;
+    mets.forEach(mt=>{h+=`<tr><th class="rowh">${mt[0]}${mt[1]?' ('+mt[1]+')':''}</th>`+wk.map(w=>{let n=0;for(let d=w*7;d<w*7+7;d++)if(due(mt,d))n++;return n?`<td class="due${w===wNow?' istoday':''}">×${n}</td>`:`<td class="${w===wNow?'istoday':''}"></td>`}).join('')+'</tr>'});}
+  const g=$('#grid');g.innerHTML=h;const t=g.querySelector('th.istoday');if(t){const sc=t.closest('.scroller');sc.scrollLeft=Math.max(0,t.offsetLeft-200)}
+}
+/* new case dialog */
+function newCaseDialog(code){
+  if(!S.roster.length){go('data');return}
+  $('#cAth').innerHTML=S.roster.map(a=>`<option value="${a.code}" ${a.code===code?'selected':''}>${esc(label(a.code))}${nameOf(a.code)?' ('+a.code+')':''}</option>`).join('');
+  $('#cInj').innerHTML=Object.entries(DB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  const fillCls=()=>{const I=DB[$('#cInj').value];$('#cCls').innerHTML=I.cls.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('#cDateLbl').textContent=I.dateLabel||'Injury date'};
+  $('#cInj').onchange=fillCls;fillCls();$('#cDate').value=TODAY();
+  $('#caseModal').classList.add('on');
+}
+$('#newCase').onclick=()=>newCaseDialog();
+$('#cCancel').onclick=()=>$('#caseModal').classList.remove('on');
+$('#cSave').onclick=()=>{
+  const code=$('#cAth').value,a=S.roster.find(x=>x.code===code);
+  S.cases.forEach(c=>{if(c.code===code&&c.open)c.open=false});
+  const c={id:uid('c'),code,inj:$('#cInj').value,cls:+$('#cCls').value,date:$('#cDate').value||TODAY(),proj:'typ',open:true};S.cases.push(c);
+  if(a){logChange(a,'RTP case','—',DB[c.inj].name);if(a.group!=='rtp1'){logChange(a,'Group',grDef(a.group).l,'RTP · Phase 1');a.group='rtp1'}
+    if(a.status!=='out'){logChange(a,'Medical status',stDef(a.status).l,'Unavailable');a.status='out'}
+    if(!a.labels.includes('Current Injury')&&c.inj!=='conc')a.labels.push('Current Injury');
+    if(!a.region){const base=DB[c.inj].region;a.region=REGIONS.find(r=>r===base)||REGIONS.find(r=>r.startsWith(base))||''}}
+  selCase=c.id;persist();$('#caseModal').classList.remove('on');renderAll();go('rtp');
+};
+$('#showClosed').onchange=renderCases;
+
+/* Excel template (same 5-tab workbook as the builder) */
+function hexFill(h){return {fill:{patternType:'solid',fgColor:{rgb:h}}}}
+const BR={border:{top:{style:'thin',color:{rgb:'C9D2CE'}},bottom:{style:'thin',color:{rgb:'C9D2CE'}},left:{style:'thin',color:{rgb:'C9D2CE'}},right:{style:'thin',color:{rgb:'C9D2CE'}}}};
+const HEAD=Object.assign({font:{bold:true,color:{rgb:'FFFFFF'},name:'Calibri'},alignment:{vertical:'center',wrapText:true}},hexFill('0D1B3D'),BR);
+function xc(v,st){return {v:v??'',t:typeof v==='number'?'n':'s',s:Object.assign({alignment:{vertical:'center',wrapText:true},font:{name:'Calibri',sz:11}},BR,st||{})}}
+function sheet(rows,widths){const ws={};let maxC=0;rows.forEach((r,ri)=>r.forEach((c,ci)=>{if(c==null)return;ws[XLSX.utils.encode_cell({r:ri,c:ci})]=c.s?c:xc(c);maxC=Math.max(maxC,ci)}));ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(rows.length-1,0),c:maxC}});if(widths)ws['!cols']=widths.map(w=>({wch:w}));return ws}
+function buildWorkbook(c){
+  const P=model(c),I=P.I,wb=XLSX.utils.book_new(),mets=I.metrics,ev=events(P);const bold={font:{bold:true,name:'Calibri'}},input=hexFill('FFF8DC');
+  const nm=nameOf(c.code);
+  const a=[[xc('Athlete & case',{font:{bold:true,sz:14,name:'Calibri'}})],[],[xc('Field',HEAD),xc('Entry',HEAD)]];
+  [['Athlete code',c.code],['Athlete name',nm],['Sport / position',''],['Side (L / R)',''],['Mechanism of injury',''],['Diagnosed by',''],['Imaging (date / findings)',''],['Team physician',''],['Athletic trainer',''],['Performance staff lead',''],['Baseline test date (pre-injury)',''],['Notes','']].forEach(f=>a.push([xc(f[0],bold),xc(f[1],f[1]?{}:input)]));
+  a.push([],[xc('Case setup',HEAD),xc('',HEAD)]);
+  [['Injury',I.name],['Classification',P.label],[I.dateLabel||'Injury date',fmtY(P.d0)],['Projection used',c.proj==='min'?'Fast':c.proj==='max'?'Conservative':'Typical'],['Projected return',fmtY(addD(P.d0,P.total))+' (day '+P.total+')'],['Planning range',P.mn+'–'+P.mx+' days'],['Evidence level',CONF[P.conf][1]],['Classification note',I.grade||''],['Safety note',I.flag||'']].forEach(r=>a.push([xc(r[0],bold),xc(r[1])]));
+  a.push([],[xc('Dates are a planning range. Progress on criteria and medical sign-off, not on the calendar.',{font:{italic:true,name:'Calibri',color:{rgb:'5B6964'}}})]);
+  const wsA=sheet(a,[34,80]);wsA['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];XLSX.utils.book_append_sheet(wb,wsA,'Athlete');
+  const start=addD(P.d0,-((P.d0.getDay()+6)%7)),endD=addD(P.d0,P.total+7);
+  const cal=[[xc(I.name+' · '+P.label+' · calendar',{font:{bold:true,sz:14,name:'Calibri'}})],[],[xc('Week of',HEAD),...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>xc(d,HEAD))]];
+  for(let w=start;w<=endD;w=addD(w,7)){const row=[xc(fmt(w),bold)];for(let k=0;k<7;k++){const dt=addD(w,k),d=diff(P.d0,dt);
+    if(d<0||d>P.total+7){row.push(xc('',hexFill('F1F3F2')));continue}const p=d<P.total?phaseAt(P,d):null;const lines=[fmt(dt)+' · day '+d,p?'P'+(p.i+1)+' '+p.name:'Post-RTP'];(ev[d]||[]).forEach(x=>lines.push('★ '+x));
+    row.push(xc(lines.join('\n'),Object.assign({alignment:{vertical:'top',wrapText:true}},p?hexFill(PHX[p.i]):hexFill('E3E8E6'))))}cal.push(row)}
+  cal.push([],[xc('Phase key',HEAD)]);P.phases.forEach(p=>cal.push([xc('P'+(p.i+1),hexFill(PHX[p.i])),xc(p.name+' (day '+p.start+'–'+p.end+')')]));
+  const wsC=sheet(cal,[14,24,24,24,24,24,24,24]);wsC['!rows']=cal.map((r,i)=>i>2&&i<cal.length-P.phases.length-2?{hpt:62}:{});XLSX.utils.book_append_sheet(wb,wsC,'Calendar');
+  const hdr=['Date','Day','Week','Phase','Milestone','Planned session',...mets.map(x=>x[0]+(x[1]?' ('+x[1]+')':'')),'Notes'];const log=[hdr.map(h=>xc(h,HEAD))];
+  for(let d=0;d<=P.total+7;d++){const dt=addD(P.d0,d),p=d<P.total?phaseAt(P,d):null;const r=[xc(DOW[dt.getDay()]+' '+fmt(dt)),xc(d),xc(Math.floor(d/7)+1),xc(p?'P'+(p.i+1)+' '+p.name:'Post-RTP',p?hexFill(PHX[p.i]):{}),xc((ev[d]||[]).join('; ')),xc('')];
+    mets.forEach(mt=>{const ph=phaseAt(P,Math.min(d,P.total-1)).i;r.push(xc('',ph>=mt[2]&&mt[3].includes(dt.getDay())&&d<=P.total?hexFill('FFF1B8'):{}))});r.push(xc(''));log.push(r)}
+  const wsL=sheet(log,[13,6,6,30,22,22,...mets.map(()=>14),30]);wsL['!rows']=[{hpt:44}];wsL['!views']=[{state:'frozen',xSplit:4,ySplit:1}];XLSX.utils.book_append_sheet(wb,wsL,'Daily Log');
+  const pc=[['Phase','Planned days','Planned dates','Progression criteria','Date met','Signed off by','Notes'].map(h=>xc(h,HEAD))];
+  P.phases.forEach(p=>p.crit.forEach((cr,ci)=>pc.push([xc(ci===0?'P'+(p.i+1)+' '+p.name:'',hexFill(PHX[p.i])),xc(ci===0?'Day '+p.start+'–'+p.end:''),xc(ci===0?fmt(addD(P.d0,p.start))+' – '+fmt(addD(P.d0,p.end)):''),xc(cr),xc('',input),xc('',input),xc('',input)])));
+  XLSX.utils.book_append_sheet(wb,sheet(pc,[30,13,18,52,12,16,26]),'Phases & Criteria');
+  const so=[[xc('Source',HEAD),xc('Link',HEAD)]];I.src.forEach(s=>so.push([xc(s[0]),xc(s[1]||'')]));XLSX.utils.book_append_sheet(wb,sheet(so,[90,60]),'Sources');
+  return {wb,P};
+}
+async function downloadXlsx(c){
+  const msg=$('#xMsg');if(!window.XLSX){msg.textContent='Spreadsheet library not loaded (needs internet once).';return}
+  const {wb,P}=buildWorkbook(c);const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const name=('RTP_'+c.code+'_'+P.I.name+'_'+c.date).replace(/[^A-Za-z0-9_.-]+/g,'_')+'.xlsx';
+  const r=await saveFile(name,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));msg.textContent=r;
+}
+
+/* ======================= ATTENDANCE ======================= */
+function inWindow(){const w=+$('#attWindow').value;return S.sessions.filter(s=>w>9000||s.date>=addS(TODAY(),-w)).sort((a,b)=>a.date<b.date?-1:1)}
+function renderAtt(){
+  const ses=inWindow();
+  let h=`<tr><th class="name">Athlete</th>${ses.map(s=>`<th>${dayName(s.date)} ${short(s.date)}<br><span class="tag">${s.type}</span><br><button class="btn sm" data-del="${s.id}" style="margin-top:3px;padding:1px 6px">×</button></th>`).join('')}<th>% Full</th></tr>`;
+  S.roster.forEach(a=>{let planned=0,full=0;
+    const cells=ses.map(s=>{const v=S.att[a.code+'|'+s.id]||'none';if(v!=='none')planned++;if(v==='full')full++;return `<td><span class="cell a-${v}" data-k="${a.code}|${s.id}">${ATT_L[v]}</span></td>`}).join('');
+    h+=`<tr><td class="name">${esc(label(a.code))} <span style="font-weight:400;color:var(--mute);font-size:11px">${esc(a.pos)}</span></td>${cells}<td><b>${planned?Math.round(full/planned*100)+'%':'–'}</b></td></tr>`});
+  const t=$('#attTable');t.innerHTML=h;
+  t.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{const k=c.dataset.k;const cur=S.att[k]||'none';S.att[k]=ATT[(ATT.indexOf(cur)+1)%ATT.length];persist();renderAtt();renderFlags()});
+  t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){S.sessions=S.sessions.filter(s=>s.id!==b.dataset.del);persist();renderAtt();renderFlags()}else{b.dataset.armed=1;b.textContent='Delete?';b.style.color='#c9413a'}});
+  const types=[...new Set(ses.map(s=>s.type))];
+  let e=`<tr><th class="name">Athlete</th>${types.map(t=>`<th>${t}</th>`).join('')}<th>Missed</th></tr>`;
+  S.roster.forEach(a=>{const row=types.map(tp=>{const of=ses.filter(s=>s.type===tp);const done=of.filter(s=>['full','partial','modified'].includes(S.att[a.code+'|'+s.id])).length;const plan=of.filter(s=>(S.att[a.code+'|'+s.id]||'none')!=='none').length;return `<td>${plan?done+'/'+plan:'–'}</td>`}).join('');
+    const missed=ses.filter(s=>S.att[a.code+'|'+s.id]==='missed').length;e+=`<tr><td class="name">${esc(label(a.code))}</td>${row}<td>${missed?`<span class="pill-warn">${missed}</span>`:'0'}</td></tr>`});
+  $('#expTable').innerHTML=e;
+}
+$('#sesType').innerHTML=SES_TYPES.map(t=>`<option>${t}</option>`).join('');
+$('#addSes').onclick=()=>{const d=$('#sesDate').value||TODAY(),tp=$('#sesType').value,id=uid('s');S.sessions.push({id,date:d,type:tp});
+  S.roster.forEach(a=>{let v='full';if(a.group==='rtp1'||a.group==='away')v='none';else if(['rtp2','rtp3','modg'].includes(a.group))v='modified';S.att[a.code+'|'+id]=v});persist();renderAtt();renderFlags()};
+$('#attWindow').onchange=renderAtt;
+
+/* ======================= WEEK PLAN ======================= */
+function autoBlock(row,d){const gp=diff(parse(S.plan.lastGame),parse(d)),gm=diff(parse(d),parse(S.plan.nextGame));const played=row==='start'||row==='rot';
+  if(gp===0||gm===0)return played?{b:'game',i:1}:{b:'loading',i:1};
+  if(row==='inj')return gm===2?{b:'recovery',i:3}:{b:gp===2?'recovery':'loading',i:gp===1?2:gp===2?3:(gp%3)+1};
+  if(gp===1)return{b:played?'recovery':'loading',i:2};if(gp===2)return{b:'recovery',i:3};if(gm===1)return{b:'taper',i:2};if(gm===2)return{b:'taper',i:3};return{b:'loading',i:gp%2?1:2}}
+function renderWeek(){
+  $('#wkStart').value=S.plan.start;$('#lastGame').value=S.plan.lastGame;$('#nextGame').value=S.plan.nextGame;
+  const days=[...Array(8)].map((_,i)=>addS(S.plan.start,i));
+  const gtag=d=>`G+${diff(parse(S.plan.lastGame),parse(d))} · G−${diff(parse(d),parse(S.plan.nextGame))}`;
+  let h=`<tr><th class="name">Group</th>${days.map(d=>`<th>${dayName(d)} ${short(d)}<br><span class="gday">${gtag(d)}</span></th>`).join('')}</tr>`;
+  PLAN_ROWS.forEach(r=>{const cnt=r.k==='inj'?S.roster.filter(a=>['rtp1','rtp2','rtp3','modg'].includes(a.group)).length:S.roster.filter(a=>a.group===r.k).length;
+    h+=`<tr><td class="name">${r.l} <span style="color:var(--mute);font-weight:400">(${cnt})</span></td>`+days.map(d=>{const key=r.k+'|'+d;const c=S.plan.cells[key]||autoBlock(r.k,d);
+      return `<td><span class="blk b-${c.b}" data-k="${key}">${c.b==='game'?'GAME':c.b==='off'?'OFF':`<span data-i="1">${c.i}</span>`}</span></td>`}).join('')+'</tr>'});
+  const t=$('#weekTable');t.innerHTML=h;
+  t.querySelectorAll('.blk').forEach(b=>b.onclick=e=>{const k=b.dataset.k,[r,d]=k.split('|');const c={...(S.plan.cells[k]||autoBlock(r,d))};
+    if(e.target.dataset.i)c.i=c.i%3+1;else c.b=BLOCKS[(BLOCKS.indexOf(c.b)+1)%BLOCKS.length];S.plan.cells[k]=c;persist();renderWeek()});
+}
+['wkStart','lastGame','nextGame'].forEach(id=>$('#'+id).onchange=e=>{if(!e.target.value)return;S.plan[{wkStart:'start',lastGame:'lastGame',nextGame:'nextGame'}[id]]=e.target.value;persist();renderWeek()});
+$('#autoPlan').onclick=()=>{S.plan.cells={};persist();renderWeek()};
+
+/* ======================= ROSTER / KEY / DATA ======================= */
+function renderRoster(){
+  let h='<tr><th class="name">Code</th><th>Name (device)</th><th>Pos</th><th class="staff-only">Bucket</th><th>Status</th><th>Group</th><th></th></tr>';
+  S.roster.forEach(a=>{h+=`<tr><td class="name">${esc(a.code)}</td><td style="text-align:left">${esc(nameOf(a.code))||'<span class="note">—</span>'}</td>
+    <td><input type="text" value="${esc(a.pos)}" data-f="pos" data-c="${a.code}" style="width:52px"></td>
+    <td class="staff-only"><select data-f="bucket" data-c="${a.code}">${['Q1','Q2','Q3','Q4'].map(q=>`<option ${q===a.bucket?'selected':''}>${q}</option>`).join('')}</select></td>
+    <td>${statusChip(a)}</td><td>${grDef(a.group).l}</td><td><button class="btn sm" data-rm="${a.code}">Remove</button></td></tr>`});
+  const t=$('#rosterTable');t.innerHTML=S.roster.length?h:'<tr><td class="note">No athletes yet.</td></tr>';
+  t.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{const a=S.roster.find(x=>x.code===i.dataset.c);a[i.dataset.f]=i.value;persist();renderAll()});
+  t.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){S.roster=S.roster.filter(a=>a.code!==b.dataset.rm);persist();renderAll()}else{b.dataset.armed=1;b.textContent='Confirm'}});
+  const rows=safe()?S.log.filter(x=>x.field!=='Region'):S.log;
+  $('#logTable').innerHTML='<tr><th>Date</th><th>Athlete</th><th>Field</th><th>From</th><th>To</th></tr>'+(rows.slice(0,80).map(x=>`<tr><td>${x.date}</td><td>${esc(label(x.code))}</td><td>${x.field}</td><td>${esc(x.from)}</td><td>${esc(x.to)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">No changes logged yet.</td></tr>');
+  const n=Object.keys(LOCAL.names).length;$('#keyStatus').innerHTML=n?`<b>${n} names loaded on this device.</b>`:'No key loaded on this device.';
+}
+function nextCode(){let i=1;const set=new Set(S.roster.map(a=>a.code));while(set.has('A'+pad(i)))i++;return 'A'+pad(i)}
+$('#addAth').onclick=()=>{S.roster.push({code:nextCode(),pos:'M',bucket:'Q1',status:'avail',group:'dev',labels:[],region:''});persist();renderAll()};
+$('#applyRoster').onclick=()=>{
+  const lines=$('#rosterPaste').value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return;
+  const bad=[],next=[];
+  lines.forEach(l=>{const[code,pos,bucket]=l.split(/\s*[,\t]\s*/);const c=String(code||'').toUpperCase();if(!CODE_RE.test(c)){bad.push(code);return}
+    const prev=S.roster.find(a=>a.code===c);next.push(Object.assign({status:'avail',group:'dev',labels:[],region:''},prev||{},{code:c,pos:pos||'',bucket:(bucket||'Q1').toUpperCase()}))});
+  if(bad.length){$('#rosterMsg').innerHTML=`<span class="pill-warn">Not saved:</span> ${bad.length} line(s) aren't codes (e.g. “${esc(bad[0])}”). Use codes like A04 — put names in the key.`;return}
+  S.roster=next;persist();renderAll();$('#rosterPaste').value='';$('#rosterMsg').textContent=`Roster replaced (${next.length}).`;
+};
+$('#keyFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const names={};
+  String(r.result).split(/\r?\n/).forEach(l=>{const[c,...rest]=l.split(/\s*[,\t]\s*/);const code=String(c||'').trim().toUpperCase();const nm=rest.join(' ').trim();if(CODE_RE.test(code)&&nm)names[code]=nm});
+  LOCAL.names=names;saveLocal();renderAll();e.target.value=''};r.readAsText(f)};
+$('#clearKey').onclick=e=>{const b=e.target;if(b.dataset.armed){LOCAL.names={};saveLocal();renderAll();b.textContent='Forget key on this device';delete b.dataset.armed}else{b.dataset.armed=1;b.textContent='Tap again to forget'}};
+function seed(){
+  const pos=['A','A','A','M','M','M','M','M','D','D','D','D','G','M','A','D','M','G'],q=['Q1','Q2','Q3','Q4'];
+  S=emptyState();
+  for(let i=1;i<=18;i++){const code='A'+pad(i);let st='avail',gr=i<=7?'start':i<=12?'rot':'dev',labels=[],region='';
+    if(i===4){st='out';gr='rtp1';labels=['Current Injury'];region='Hamstring – R'}
+    if(i===5){st='sym';gr='rtp3';labels=['Current Injury'];region='Shoulder – L'}
+    if(i===6){st='out';gr='rtp2';labels=['Current Injury'];region='Knee – R'}
+    if(i===9){st='mod';gr='modg';labels=['Current Injury'];region='Ankle – L'}
+    if(i===2){st='asym';labels=['Previous Injury'];region='Knee – L'}
+    if(i===10)gr='away';if(i===16)st='other';
+    S.roster.push({code,pos:pos[i-1],bucket:q[(i*7)%4],status:st,group:gr,labels,region})}
+  S.cases.push({id:uid('c'),code:'A04',inj:'ham',cls:2,date:addS(realToday,-4),proj:'typ',open:true});
+  S.cases.push({id:uid('c'),code:'A06',inj:'acl',cls:0,date:addS(realToday,-190),proj:'typ',open:true});
+  S.cases.push({id:uid('c'),code:'A09',inj:'ank',cls:1,date:addS(realToday,-11),proj:'typ',open:true});
+  const types=['Practice','Speed','Lift','Conditioning','Practice','Acceleration','Lift','Practice','Speed','Lift'];
+  for(let k=0;k<10;k++){const id='s'+k,d=addS(realToday,-13+Math.round(k*1.35));S.sessions.push({id,date:d,type:types[k]});
+    S.roster.forEach((a,j)=>{let v='full';const r=(j*31+k*17)%23;if(r===0)v='missed';else if(r===5||r===11)v='partial';
+      if(a.group==='rtp1')v='none';if(['rtp2','rtp3','modg'].includes(a.group))v=types[k]==='Conditioning'?'none':'modified';if(a.group==='away'&&k>6)v='none';
+      if(a.code==='A13'&&(types[k]==='Speed'||types[k]==='Acceleration'))v='missed';S.att[a.code+'|'+id]=v})}
+  persist();renderAll();
+}
+$('#loadSample').onclick=e=>{const b=e.target;if(!S.roster.length||b.dataset.armed){seed();b.textContent='Load sample team';delete b.dataset.armed}else{b.dataset.armed=1;b.textContent='Replaces current data — tap again'}};
+
+/* file delivery: platform save → browser download → copy box */
+let dlCap=null;
+async function saveFile(name,blob,text){
+  if(dlCap){try{await dlCap.save({filename:name,data:blob});return 'Saved '+name+'.'}catch(e){if(e&&e.code==='declined')return 'Download cancelled.'}}
+  try{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){}
+  if(text!=null){$('#outBox').style.display='block';$('#outBox').value=text;$('#copyRow').style.display='flex'}
+  return 'Downloading '+name+' — if nothing appears, use Copy.';
+}
+function csv(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+async function deliverText(name,text,mime){$('#outMsg').textContent=await saveFile(name,new Blob([text],{type:mime}),text);$('#copyRow').style.display='flex'}
+$('#copyOut').onclick=async()=>{try{await navigator.clipboard.writeText($('#outBox').value);$('#outMsg').textContent='Copied.'}catch(e){$('#outBox').select();$('#outMsg').textContent='Select-all and copy manually.'}};
+$('#dlStatus').onclick=()=>{const staff=!safe(),d=TODAY();
+  const head=['Date','Code','Name (device key)','Position',...(staff?['Bucket']:[]),'Medical status','Group',...(staff?['Labels','Region','RTP case','RTP day','RTP phase','Projected return','Note (device)']:[])];
+  const rows=S.roster.map(a=>{const oc=openCase(a.code);const k=oc?caseNow(oc):null;
+    return [d,a.code,nameOf(a.code),a.pos,...(staff?[a.bucket]:[]),staff?stDef(a.status).d:stDef(a.status).safe,grDef(a.group).l,
+      ...(staff?[a.labels.join('; '),a.region,oc?DB[oc.inj].name:'',k&&k.d>=0?k.d:'',k&&k.p?k.p.name:'',k?isoD(addD(k.P.d0,k.P.total)):'',LOCAL.notes[a.code]||'']:[])]});
+  deliverText(`status-${d}.csv`,csv([head,...rows]),'text/csv')};
+$('#dlAtt').onclick=()=>{const rows=[['Date','Session type','Code','Name (device key)','Position','Attendance']];
+  S.sessions.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(s=>S.roster.forEach(a=>rows.push([s.date,s.type,a.code,nameOf(a.code),a.pos,ATT_L[S.att[a.code+'|'+s.id]||'none']])));
+  deliverText(`attendance-${TODAY()}.csv`,csv(rows),'text/csv')};
+$('#dlJson').onclick=()=>deliverText(`rtp-hub-backup-${TODAY()}.json`,JSON.stringify(sanitize(S),null,1),'application/json');
+$('#ulJson').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.roster){S=sanitize(d);persist();renderAll();$('#outMsg').textContent='Backup loaded.'}else $('#outMsg').textContent='Not a hub backup.'}catch(err){$('#outMsg').textContent='That file could not be read.'}$('#copyRow').style.display='flex';e.target.value=''};r.readAsText(f)};
+
+/* ======================= shell ======================= */
+function go(v){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='rtp')renderCases()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#vStaff').onclick=()=>{document.body.classList.remove('safe');$('#vStaff').classList.add('on');$('#vSafe').classList.remove('on');renderAll()};
+$('#vSafe').onclick=()=>{document.body.classList.add('safe');$('#vSafe').classList.add('on');$('#vStaff').classList.remove('on');renderAll()};
+$('#today').value=realToday;$('#sesDate').value=realToday;
+$('#today').onchange=renderAll;
+function renderAll(){renderBoard();renderAtt();renderWeek();renderRoster();renderCases()}
+initStore();
+(async()=>{try{if(window.claude&&window.claude.use)dlCap=await window.claude.use('downloads')}catch(e){dlCap=null}})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Builder · JARVIS (sample previews)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+:root{--bg:#0D0F13;--side:#111318;--card:#15181D;--in:#1C2027;--line:#22262D;--ink:#EEF1F5;--soft:#C9D3E0;--mut:#8B93A0;--dim:#6E7684;--acc:#68ACE5;--warn:#F2B36B}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Geist,Inter,system-ui,sans-serif}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+a{color:var(--soft)}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.rbh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.sheet td:first-child{color:inherit;font-weight:400;white-space:normal}.sheet th{font:600 12px Geist,sans-serif;letter-spacing:0;text-transform:none;color:#fff}.sheet table{min-width:420px}.sheet .mono{text-transform:none;letter-spacing:0}
+h1{margin:2px 0 0;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.tag{font:500 11px "Geist Mono",monospace;padding:4px 10px;border-radius:999px;border:1px solid var(--warn);color:var(--warn)}
+.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.pane{background:var(--side);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cap{font:500 11px "Geist Mono",monospace;letter-spacing:.1em;color:var(--dim);padding:6px 10px}
+.rb{text-align:left;min-height:52px;padding:8px 12px;border:1px solid transparent;border-radius:12px;background:transparent;font-weight:500;transition:background .2s,border-color .2s}
+.rb:hover{background:#1F242C}.rb[aria-pressed=true]{background:var(--in);border-color:var(--acc)}
+.rb small{display:block;font:500 11px "Geist Mono",monospace;color:var(--dim)}.rb[aria-pressed=true] small{color:var(--acc)}
+.prev{flex:3 1 520px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sheet{position:relative;overflow:hidden;border-radius:10px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .45s cubic-bezier(.16,1,.3,1) both}
+.sheet::after{content:'SAMPLE';position:absolute;right:-30px;top:44%;transform:rotate(-24deg);font:700 92px/1 Geist,sans-serif;letter-spacing:.12em;color:var(--head);opacity:.07;pointer-events:none}
+.demo{font:500 11px "Geist Mono",monospace;padding:2px 9px;border-radius:999px;border:1px solid var(--dc);color:var(--dc)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.kpi{border:1px solid var(--rule);border-radius:10px;padding:12px}
+.kpi b{display:block;font:700 24px Geist,sans-serif;font-variant-numeric:tabular-nums;color:var(--head)}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:12px}
+.trk{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.fill{display:block;height:100%;width:0;border-radius:6px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:420px;margin-top:16px}
+th{background:var(--head);color:#fff;text-align:left;padding:7px 8px;font-weight:600}
+td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+.fmt{flex:1 1 240px;padding:14px;gap:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:14px;background:#1A1E24}
+.seg button{flex:1 1 auto;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--soft);font-weight:500;font-size:13px;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.cta{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--acc);color:var(--bg)!important;font-weight:600;text-decoration:none;transition:filter .2s}.cta:hover{filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Report Builder · sample previews</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/" aria-current="page">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/">All Tools</a></nav>
+<div id="app"></div>
+<script>
+(function(){
+var S={cur:'gps1',o:{}};
+var seed=11;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+var P=['ATT','MID','DEF'],B={ATT:[5200,520,17.8],MID:[6400,760,18.6],DEF:[4700,380,17.1]},ath=[];
+for(var i=0;i<18;i++){var p=P[i%3],b=B[p];ath.push({n:'Athlete '+String(i+1).padStart(2,'0'),p:p,dist:Math.round(b[0]*(0.8+rnd()*0.4)),hsr:Math.round(b[1]*(0.6+rnd()*0.8)),top:+(b[2]*(0.92+rnd()*0.12)).toFixed(1),cmj:+(28+rnd()*14).toFixed(1),dcmj:+((rnd()-0.6)*12).toFixed(1),nl:Math.round(290+rnd()*170),nr:Math.round(290+rnd()*170),s10:+(1.62+rnd()*0.25).toFixed(2),s20:+(1.18+rnd()*0.16).toFixed(2),fly:+(1.05+rnd()*0.14).toFixed(2),rpe:Math.round(3+rnd()*6),min:Math.round(60+rnd()*50),acwr:+(0.7+rnd()*0.8).toFixed(2)})}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function avg(a,f){return a.reduce(function(s,x){return s+f(x)},0)/a.length}
+function asym(a){return Math.abs(a.nl-a.nr)/Math.max(a.nl,a.nr)*100}
+function byDesc(f){return function(x,y){return f(y)-f(x)}}
+var HD='var(--head)',WARN='#C2410C',BLUE='#68ACE5';
+function bars(arr,f,lab,c){var mx=Math.max.apply(null,arr.map(f));return arr.map(function(a){return {n:a.n,w:f(a)/mx*100,v:lab(a),c:(c&&c(a))||HD}})}
+function C(v,fg){return {v:String(v),fg:fg||''}}
+var R={
+gps1:{hub:'GPS',name:'GPS Staff Report',short:'Staff Report',url:'gps',ctl:[['view','View',['Team','Athlete']],['metric','Metric',['Distance','HSR','Top speed']]],
+ build:function(s){var k={Distance:['dist','yd'],HSR:['hsr','yd'],'Top speed':['top','mph']}[s.metric],f=function(a){return a[k[0]]},nf=function(x){return k[0]==='top'?x.toFixed(1):fmt(x)},lab=function(a){return nf(f(a))+' '+k[1]};
+  if(s.view==='Athlete'){var a=ath[0],t=avg(ath,f);return {title:'Athlete report · '+a.n,sub:a.p+' · session',kpis:[[fmt(a.dist),'Distance (yd)'],[fmt(a.hsr),'HSR (yd)'],[a.top,'Top speed (mph)']],barLabel:s.metric+': athlete vs team average',bars:[{n:a.n,w:100,v:lab(a),c:HD},{n:'Team avg',w:t/f(a)*100,v:nf(t)+' '+k[1],c:'#9AA6BB'}],cols:['Metric','Athlete','Team avg'],rows:[[C('Distance'),C(fmt(a.dist)),C(fmt(avg(ath,function(x){return x.dist})))],[C('HSR'),C(fmt(a.hsr)),C(fmt(avg(ath,function(x){return x.hsr})))]]}}
+  var top=ath.slice().sort(byDesc(f)).slice(0,8);
+  return {title:'Session report',sub:'Team · '+ath.length+' athletes',kpis:[[fmt(avg(ath,function(x){return x.dist})),'Avg distance (yd)'],[fmt(avg(ath,function(x){return x.hsr})),'Avg HSR (yd)'],[Math.max.apply(null,ath.map(function(x){return x.top})).toFixed(1),'Top speed (mph)']],barLabel:s.metric+' by athlete',bars:bars(top,f,lab),cols:['Athlete','Pos','Dist','HSR'],rows:top.slice(0,5).map(function(a){return [C(a.n),C(a.p),C(fmt(a.dist)),C(fmt(a.hsr))]})}}},
+gps2:{hub:'GPS',name:'GPS Condensed',short:'Condensed',url:'gps-condensed',ctl:[['pos','Position',['All','ATT','MID','DEF']],['flag','Flag low HSR',['Off','On']]],
+ build:function(s){var d=s.pos==='All'?ath:ath.filter(function(a){return a.p===s.pos}),top=d.slice().sort(byDesc(function(a){return a.dist})).slice(0,7),fl=function(a){return s.flag==='On'&&a.hsr<450};
+  return {title:'Condensed dashboard',sub:'Position · '+s.pos,kpis:[[fmt(avg(d,function(x){return x.dist})),'Avg distance'],[fmt(avg(d,function(x){return x.hsr})),'Avg HSR'],[d.length,'Athletes'],[d.filter(function(a){return a.hsr<450}).length,'HSR under 450 yd']],barLabel:'Distance, top '+top.length,bars:bars(top,function(a){return a.dist},function(a){return fmt(a.dist)},function(a){return fl(a)?WARN:HD}),cols:['Athlete','Pos','Dist (yd)','HSR (yd)'],rows:top.slice(0,6).map(function(a){return [C(a.n),C(a.p),C(fmt(a.dist)),C(fmt(a.hsr)+(fl(a)?' ▲ low':''),fl(a)?WARN:'')]})}}},
+vald:{hub:'FORCE',name:'ForceDecks + NordBord',short:'ForceDecks + NordBord',url:'vald',ctl:[['test','Test',['CMJ','NordBord']],['sort','Sort by',['Best','Change']]],
+ build:function(s){var t;if(s.test==='NordBord'){var pk=function(a){return (a.nl+a.nr)/2};t=ath.slice().sort(byDesc(s.sort==='Best'?pk:asym)).slice(0,7);
+  return {title:'NordBord report',sub:'Hamstring strength',kpis:[[fmt(avg(ath,pk)),'Avg peak force (N)'],[ath.filter(function(a){return asym(a)>15}).length,'Asymmetry over 15%']],barLabel:s.sort==='Best'?'Peak force (avg L/R)':'Left–right asymmetry',bars:s.sort==='Best'?bars(t,pk,function(a){return fmt(pk(a))+' N'}):bars(t,asym,function(a){return asym(a).toFixed(1)+'%'},function(a){return asym(a)>15?WARN:HD}),cols:['Athlete','Left (N)','Right (N)','Asym'],rows:t.slice(0,5).map(function(a){return [C(a.n),C(a.nl),C(a.nr),C(asym(a).toFixed(1)+'%',asym(a)>15?WARN:'')]})}}
+  t=ath.slice().sort(s.sort==='Best'?byDesc(function(a){return a.cmj}):function(x,y){return x.dcmj-y.dcmj}).slice(0,7);
+  return {title:'CMJ report',sub:'ForceDecks',kpis:[[avg(ath,function(a){return a.cmj}).toFixed(1),'Avg jump height (cm)'],[ath.filter(function(a){return a.dcmj<-5}).length,'Down over 5%']],barLabel:s.sort==='Best'?'Jump height':'Change vs baseline (largest drops)',bars:s.sort==='Best'?bars(t,function(a){return a.cmj},function(a){return a.cmj+' cm'}):bars(t,function(a){return Math.abs(a.dcmj)},function(a){return a.dcmj+'%'},function(a){return a.dcmj<-5?WARN:HD}),cols:['Athlete','Pos','Height (cm)','Change'],rows:t.slice(0,5).map(function(a){return [C(a.n),C(a.p),C(a.cmj),C(a.dcmj+'%',a.dcmj<-5?WARN:'')]})}}},
+speed:{hub:'SPEED',name:'SmartSpeed Profile',short:'SmartSpeed',url:'smartspeed',ctl:[['split','Split',['0–10 yd','10–20 yd','Fly 20–30']],['show','Show',['Top 6','Top 10']]],
+ build:function(s){var k={'0–10 yd':'s10','10–20 yd':'s20','Fly 20–30':'fly'}[s.split],t=ath.slice().sort(function(x,y){return x[k]-y[k]}).slice(0,s.show==='Top 6'?6:10),mx=Math.max.apply(null,t.map(function(a){return a[k]}));
+  return {title:'Speed profile',sub:'Gates 0 · 10 · 20 · 30 yd',kpis:[[Math.min.apply(null,ath.map(function(a){return a[k]})).toFixed(2)+' s','Fastest '+s.split],[avg(ath,function(a){return a[k]}).toFixed(2)+' s','Team average']],barLabel:s.split+' (shorter bar = faster)',bars:t.map(function(a){return {n:a.n,w:a[k]/mx*100,v:a[k].toFixed(2)+' s',c:BLUE}}),cols:['Athlete','0–10','10–20','Fly'],rows:t.slice(0,5).map(function(a){return [C(a.n),C(a.s10),C(a.s20),C(a.fly)]})}}},
+srpe:{hub:'LOAD',name:'sRPE Load Builder',short:'sRPE Load',url:'srpe-load',ctl:[['win','Window',['Session','7-day']]],
+ build:function(s){var m=s.win==='7-day'?5:1,ld=function(a){return a.rpe*a.min*m},t=ath.slice().sort(byDesc(ld)).slice(0,7),hi=function(){return false};
+  return {title:'sRPE load',sub:s.win+' · RPE × minutes',kpis:[[fmt(avg(ath,ld)),'Avg load (AU)'],[fmt(Math.max.apply(null,ath.map(ld))),'Highest load (AU)']],barLabel:'Load by athlete',bars:bars(t,ld,function(a){return fmt(ld(a))},function(a){return hi(a)?WARN:HD}),cols:s.acwr==='On'?['Athlete','RPE','Min','Load','ACWR']:['Athlete','RPE','Min','Load'],rows:t.slice(0,5).map(function(a){var c=[C(a.n),C(a.rpe),C(a.min*m),C(fmt(ld(a)))];if(s.acwr==='On')c.push(C(a.acwr,hi(a)?WARN:''));return c})}}}
+};
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(){
+ var d=R[S.cur],o={paper:'Light'};d.ctl.forEach(function(c){o[c[0]]=c[2][0]});var sv=S.o[S.cur]||{};for(var k in sv)o[k]=sv[k];
+ var r=d.build(o),dark=o.paper==='Dark';
+ var vars=dark?'--paper:#0F1A2E;--pink:#EAF2FB;--sub:#9DB1C9;--rule:#22314D;--head:#68ACE5;--track:#1C2A44;--dc:#F2B36B':'--paper:#FFFFFF;--pink:#0B1B36;--sub:#55657E;--rule:#E1E7F0;--head:#002D72;--track:#EEF2F7;--dc:#C2410C';
+ var ctls=d.ctl.concat([['paper','Page',['Light','Dark']]]);
+ var h='<div class="page"><div class="rbh"><div><div class="mono" style="font-size:12px;color:var(--mut)"><a href="/" style="text-decoration:none">JARVIS</a> / Report Builder</div><h1>Pick a report, shape it, then open the tool</h1></div><span class="tag" title="Preview figures are generated examples">SAMPLE DATA</span></div><div class="cols">';
+ h+='<nav class="pane" aria-label="Reports" style="flex:1 1 220px"><div class="cap">REPORTS</div>'+Object.keys(R).map(function(id){return '<button type="button" class="rb" data-cur="'+id+'" aria-pressed="'+(id===S.cur)+'"><small>'+R[id].hub+'</small>'+esc(R[id].name)+'</button>'}).join('')+'<a href="/all-tools/" class="rb" style="text-decoration:none;display:block;color:var(--soft)"><small>MORE</small>All tools →</a></nav>';
+ h+='<section class="prev" aria-label="Report preview"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap"><span class="mono" style="font-size:12px;color:var(--mut)">SAMPLE PREVIEW · '+esc(d.name)+'</span><span style="font-size:12px;color:var(--warn)">Demo layout with generated numbers, not your real export</span></div>';
+ h+='<div class="sheet" style="'+vars+';background:var(--paper);color:var(--pink)"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:12px;border-bottom:3px solid var(--head);flex-wrap:wrap"><div><div class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--sub)">JOHNS HOPKINS · SPORT SCIENCE · SAMPLE REPORT</div><h2 style="margin:4px 0 0;font-size:22px;font-weight:700">'+esc(r.title)+'</h2></div><span style="display:flex;gap:8px;align-items:center"><span class="mono" style="font-size:12px;color:var(--sub)">'+esc(r.sub)+'</span><span class="demo mono">SAMPLE DATA</span></span></div>';
+ h+='<div class="kpis">'+r.kpis.map(function(k){return '<div class="kpi"><b>'+esc(k[0])+'</b><span style="font-size:12px;color:var(--sub)">'+esc(k[1])+'</span></div>'}).join('')+'</div>';
+ h+='<div style="font-weight:600;font-size:13px;margin-bottom:8px">'+esc(r.barLabel)+'</div><div style="display:flex;flex-direction:column;gap:6px">'+r.bars.map(function(b){return '<div class="brow"><span>'+esc(b.n)+'</span><span class="trk"><span class="fill" data-w="'+b.w.toFixed(1)+'" style="background:'+b.c+'"></span></span><span class="mono" style="text-align:right">'+esc(b.v)+'</span></div>'}).join('')+'</div>';
+ h+='<div style="overflow-x:auto"><table><thead><tr>'+r.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+r.rows.map(function(row){return '<tr>'+row.map(function(c){return '<td'+(c.fg?' style="color:'+c.fg+'"':'')+'>'+esc(c.v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div></section>';
+ h+='<aside class="pane fmt" aria-label="Format"><div class="cap" style="padding:0">FORMAT</div>'+ctls.map(function(c){return '<div><div style="font-size:12px;color:var(--mut);margin-bottom:6px">'+c[1]+'</div><div class="seg">'+c[2].map(function(v){return '<button type="button" data-opt="'+c[0]+'|'+v+'" aria-pressed="'+(o[c[0]]===v)+'">'+v+'</button>'}).join('')+'</div></div>'}).join('');
+ h+='<a class="cta" href="/'+d.url+'/">Open '+esc(d.short)+' →</a><div style="font-size:12px;color:var(--mut);line-height:1.5">The live tool loads your export and saves the PDF or HTML. These settings only shape this preview for now.</div></aside></div></div>';
+ var app=document.getElementById('app'),f=document.activeElement,fk=f&&(f.getAttribute('data-opt')||f.getAttribute('data-cur'));
+ app.innerHTML=h;
+ requestAnimationFrame(function(){requestAnimationFrame(function(){app.querySelectorAll('.fill[data-w]').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%'})})});
+ if(fk){var nf=app.querySelector('[data-opt="'+fk+'"],[data-cur="'+fk+'"]');if(nf)nf.focus()}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-cur],[data-opt]');if(!b)return;
+ if(b.hasAttribute('data-cur')){S.cur=b.getAttribute('data-cur')}else{var kv=b.getAttribute('data-opt').split('|'),c=S.o[S.cur]||(S.o[S.cur]={});c[kv[0]]=kv[1]}render()});
+render();
+})();
+</script>
+</body>
+</html>

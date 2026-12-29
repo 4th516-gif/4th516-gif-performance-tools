@@ -1,38 +1,62 @@
-# Performance Department Tools — Vercel site
+# JARVIS performance tools
 
-Static site built from claude.ai artifacts. Vercel serves `public/` with no build step, so commit `public/` after rebuilding.
+A static site of sport-science tools for strength staff. There is no build step: edit the files in `public/` and check them.
 
-- `src/tools/<slug>/` — each tool's page (`index.html`) and any files it uses
-- `src/docs/<slug>.frag.html` — body of each staff sheet; `build.py` wraps it in the shared page style
-- `public/` — the built site (one folder per tool, landing page at `/`, libraries in `/vendor/`)
-- `vercel.json` — clean URLs with trailing slashes, no install step, `noindex` on every response
-- `middleware.js` — staff password (below)
-- `tests/smoke.mjs` — page check (below)
-- `build.py` — rebuilds `public/` from `src/`
+## Layout
 
-## Change a tool
+- `public/` is the site, one folder per page. Most tools are a small `index.html` that loads `app.html` from the same folder; edit `app.html`.
+- `public/vendor/` holds the chart, PDF and Word libraries, so no page depends on an outside script host.
+- `public/glass/glass.js` adds the shared header, menu and look. `public/bg/hub.css` styles the hub pages.
+- `tests/` holds the formula checks and the page check.
+- `tools/pull_stats.py` refreshes match stats. `tools/restore_private.py` puts the private files back after a fresh clone.
 
-1. Edit `src/tools/<slug>/index.html`, or replace it with a fresh HTML export of the tool's claude.ai artifact.
-2. Run `python3 -I build.py`. It points claude.ai links at the site's own pages, swaps CDN scripts for `/vendor/` copies, adds a plain download to Performance Radar, and gives every page a language, a description and the analytics script.
-3. Commit `src/` and `public/` together.
+## Reports
 
-To add a tool, put its folder in `src/tools/` and add a row to `PAGES` in `build.py` (a staff sheet such as Research Notes goes in `src/docs/` and `DOCS`). Pages listed in `UNLISTED` are built but left off the landing page.
+| Report | Staff version | Coach version |
+|---|---|---|
+| GPS | `/gps/` (Quick read and Detail views) | `/gps-condensed/` |
+| ForceDecks + NordBord | `/vald/`, Staff format | `/vald/`, Plain format |
+| Performance Radar | `/radar/` | same PDF |
+| Block comparison | `/stats-lab/compare/` | none |
 
-Deploy: the site lives in the Vercel project **performance-tools** (`performance-tools-delta.vercel.app`). Run `vercel deploy --prod` from this folder (Output Directory: `public`, Framework: Other), or connect this repository to that project under Settings → Git so merges to `main` deploy on their own.
+`/gps-option3/` and `/gps-option4/` now open `/gps/`. `/radar-prepost/` opens `/radar/`.
 
-## Staff password
+## Flag rules
 
-The whole site sits behind a shared staff password (`middleware.js`, Vercel Routing Middleware, free on every plan).
+Every athlete is read against their own baseline and their own test noise (CV).
 
-- Set `STAFF_PASSWORD` in Vercel → Project → Settings → Environment Variables (Production and Preview), then redeploy. Until it is set, the site answers 503 and stays closed.
-- Staff open the site, type any username and the password. The browser remembers it until it is closed.
-- To rotate it, change the variable and redeploy.
-- `package.json` sets `"type": "module"`, which Vercel needs to run `middleware.js` without a framework. Its only dependency is Playwright for the page check; `vercel.json` skips the install, so deploys don't download it. Keep `middleware.js` and `package.json` at the project root, next to `vercel.json`.
+- **Green**: within 1.5 × CV.
+- **Amber**: past 1.5 × CV in the wrong direction. Recheck.
+- **Red, ForceDecks and NordBord**: the same marker past 2 × CV on two tests in a row, or two markers past 2 × CV on one day.
+- **Red, GPS**: two key metrics together past 2 × CV twice in a row, or past 3 × CV once.
+- A flagged last result stays out of the baseline, so a real change cannot hide itself. Lines are slightly wider while the baseline is short.
+- ACWR is shown as context only and never flags.
 
-## Page check
+Group changes use paired statistics with a 95% CI. Holm correction applies when several tests are run. The Field Guide explains each statistic.
 
-`npm install && npm test` loads every page in a headless browser and fails on script errors, failed requests, or a missing title, language or description. GitHub runs it on every pull request and on pushes to `main`. Run it after `build.py` and before committing.
+## Private files
 
-## Analytics
+This repository is public. The match-stats data (named athletes) and the intern manual are **not** in it. `private-files.json` lists them and `.gitignore` keeps them out. After a fresh clone:
 
-Every page loads Vercel Web Analytics (no cookies). Switch it on once in the **performance-tools** project's Analytics tab; page views then appear there.
+    python3 tools/restore_private.py path/to/jarvis-private-files.zip
+
+Do not deploy without them: the Match Stats pages and the manual download would break.
+
+To refresh match stats:
+
+    python3 tools/pull_stats.py --config public/match-stats/sports.config.json --out public/match-stats/data
+
+## Checks
+
+`npm install && npm test` runs:
+
+- `tests/stats.mjs`: the formulas against reference values, plus simulations of how often an unchanged athlete reads Red.
+- `tests/smoke.mjs`: every page in a headless browser. It fails on script errors, missing files, unexpected outside requests, or a page without a title or language.
+
+GitHub runs both on every pull request.
+
+## Hosting
+
+Two Vercel projects are connected to this repository: `performance-tools` (this site) and `sc-programming-tools` (a different site). A push to `main` would replace both, without the private files, so `vercel.json` turns Git deployments off. Leave that in place until `sc-programming-tools` is disconnected and the site has moved.
+
+The site is on Vercel now (`vercel.json`) and will move to Cloudflare behind a staff sign-in. `middleware.js` is a shared-password gate for Vercel. If it is deployed without `STAFF_PASSWORD` set, the site stays closed.

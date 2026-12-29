@@ -1,0 +1,251 @@
+@@ANCHOR
+tbox{position:relative;height:
+@@OLD
+280
+@@NEW
+320px}
+.plan-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.plan-row .f{min-width:150px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.chk input{accent-color:var(--accent);width:15px;height:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px}
+.legend i.ln{height:0;width:18px;border-top:2px dashed var(--fg)}
+.legend i.wk{height:0;width:18px;border-top:2px solid var(--warn)}
+.tab[data-c]{border-left-width:4
+@@END
+@@ANCHOR
+e-tag" id="sampleTag">Showing 
+@@OLD
+example athletes
+@@NEW
+demo plan
+@@END
+@@ANCHOR
+ghost" id="resetAll">Reset to 
+@@OLD
+example
+@@NEW
+demo plan
+@@END
+@@ANCHOR
+lass="panel" aria-labelledby="
+@@OLD
+chH">
+    <div class="ph"><h2 id="chH">Load across events</h2>
+      <label class="f" for="athSel" style="min-width:220px">View<select id="athSel"></select></label>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="Session load by event"></canvas
+@@NEW
+plH">
+    <div class="ph"><h2 id="plH">Demo plan</h2><span class="status" id="plStatus"></span></div>
+    <div class="plan-row">
+      <label class="f" for="planModel">Week model
+        <select id="planModel">
+          <option value="one" selected>1-game week</option>
+          <option value="two">2-game week</option>
+          <option value="pre">Preseason</option>
+          <option value="off">Off-season development</option>
+        </select>
+      </label>
+      <label class="f" for="planWeeks">Weeks
+        <input id="planWeeks" type="number" min="1" max="8" step="1" value="4">
+      </label>
+      <label class="f" for="planWave">Load wave
+        <select id="planWave">
+          <option value="flat">Flat</option>
+          <option value="linear">Linear build</option>
+          <option value="step" selected>3:1 step (deload week 4)</option>
+          <option value="und">Undulating</option>
+        </select>
+      </label>
+      <label class="f" for="planPct">Change per week (%)
+        <input id="planPct" type="number" min="0" max="30" step="1" value="8">
+      </label>
+      <button id="planGo">Load demo plan</button>
+    </div>
+    <p class="note" id="planNote"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="chH">
+    <div class="ph"><h2 id="chH">Load across events</h2>
+      <div class="plan-row">
+        <label class="f" for="colorBy" style="min-width:170px">Colors
+          <select id="colorBy">
+            <option value="plan" selected>Plan day</option>
+            <option value="type">Event type</option>
+            <option value="one">Single color</option>
+          </select>
+        </label>
+        <label class="f" for="athSel" style="min-width:220px">View<select id="athSel"></select></label>
+      </div>
+    </div>
+    <div class="plan-row" style="margin-bottom:10px">
+      <label class="chk"><input type="checkbox" id="showTarget" checked>Planned load</label>
+      <label class="chk"><input type="checkbox" id="showWeek" checked>Weekly total (right axis)</label>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="Session load by event"></canvas></div>
+    <div class="legend" id="legend"
+@@END
+@@ANCHOR
+],dur:i===5?80:null}))}
+  ];
+}
+@@OLD
+
+@@NEW
+
+
+/* ---------- demo plan (synthetic, not real athletes) ---------- */
+const PLAN_DAY={High:{s:7,d:100,label:'High practice'},Medium:{s:5.5,d:85,label:'Medium practice'},Low:{s:3.5,d:60,label:'Low practice'},
+  Game:{s:8,d:110,label:'Game'},Lift:{s:5,d:55,label:'Lift'}};
+const WEEK_MODELS={
+  one:{name:'1-game week',days:[[],['High','Lift'],['Medium'],['High','Lift'],['Low'],['Game'],[]]},
+  two:{name:'2-game week',days:[['Low'],['Game'],['Low','Lift'],['Medium'],['Low'],['Game'],[]]},
+  pre:{name:'Preseason',days:[['High','Lift'],['Medium'],['High','Lift'],['Low'],['High','Lift'],['Medium'],[]]},
+  off:{name:'Off-season development',days:[['Lift','Medium'],['Low'],['Lift'],['Medium'],['Lift'],[],[]]}
+};
+const PLAN_COLORS={High:'#ef5d5d',Medium:'#f2c14e',Low:'#3ecf8e',Game:'#b48cf2',Lift:'#68ace5'};
+const TYPE_COLORS={Practice:'#68ace5',Lift:'#3ecf8e',Game:'#b48cf2',Wellness:'#f2c14e','Fit for 90':'#ef8f5d',Other:'#86a2c0'};
+const DAY_NAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const isoLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function waveFactor(w){
+  const p=Math.max(0,+$('planPct').value||0)/100, m=$('planWave').value;
+  if(m==='linear') return 1+p*w;
+  if(m==='step'){const c=w%4;return c<3?1+p*c:1-2.5*p;}
+  if(m==='und') return [1,1+1.5*p,1-p,1+p][w%4];
+  return 1;
+}
+function genPlan(){
+  const names=['Athlete 01','Athlete 02','Athlete 03','Athlete 04','Athlete 05','Athlete 06','Athlete 07','Athlete 08'];
+  posMap=emptyPos(); Object.keys(SAMPLE_POS).forEach(k=>names.forEach((n,i)=>posMap[k][n]=SAMPLE_POS[k][i]));
+  const model=WEEK_MODELS[$('planModel').value]||WEEK_MODELS.one;
+  const weeks=Math.max(1,Math.min(8,Math.round(+$('planWeeks').value||4)));
+  const now=new Date(); now.setHours(12,0,0,0);
+  const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)-(weeks-1)*7);
+  const bias=names.map((n,i)=>(rng(101+i)()-.5)*1.2);
+  const out=[]; let k=0;
+  for(let w=0;w<weeks;w++){
+    const f=Math.max(.3,waveFactor(w)), sF=Math.pow(f,.4), dF=Math.pow(f,.6);
+    model.days.forEach((types,di)=>{
+      const day=new Date(mon); day.setDate(mon.getDate()+w*7+di);
+      types.forEach(t=>{
+        const P=PLAN_DAY[t], dur=Math.round(P.d*dF/5)*5, tS=Math.min(10,P.s*sF);
+        const rows=names.map((n,i)=>{const r=rng(1000+k*37+i);const v=tS+bias[i]+(r()-.5)*1.6-(posMap.lacrosse[n]==='Goalkeeper'&&t!=='Lift'?1:0);
+          return {name:n,srpeRaw:Math.round(Math.max(1,Math.min(10,v))*2)/2,dur:null};});
+        out.push({label:P.label,date:isoLocal(day),duration:dur,source:'sRPE upload',plan:t,target:Math.round(tS*dur),week:w+1,rows});
+        k++;
+      });
+    });
+  }
+  $('planNote').textContent=`${model.name} × ${weeks} week${weeks>1?'s':''}: ${model.days.map((d,i)=>DAY_NAMES[i]+' '+(d.length?d.join(' + '):'Off')).join(' · ')}. `+
+    `Week factors ${Array.from({length:weeks},(_,w)=>Math.max(.3,waveFactor(w)).toFixed(2)).join(', ')} (sRPE × f^0.4, minutes × f^0.6). Base targets: High 7 × 100 min, Medium 5.5 × 85, Low 3.5 × 60, Game 8 × 110, Lift 5 × 55. Changing these settings rebuilds the demo; edits to the table are kept until then.`;
+  return out;
+}
+const isDemo=()=>!$('sampleTag').hidden;
+function loadDemo(){events=genPlan();active=Math.max(0,events.length-1);$('sampleTag').hidden=false;status('');render();}
+// plan day for colors: from the generated plan, or read from the event name
+function planOf(e){
+  if(e.plan) return e.plan;
+  const l=(e.label||'').toLowerCase();
+  if(/game|match|scrim/.test(l)) return 'Game';
+  if(/lift|weights|strength|gym/.test(l)) return 'Lift';
+  if(/high|hard/.test(l)) return 'High';
+  if(/med|moderate/.test(l)) return 'Medium';
+  if(/low|recovery|walk|light/.test(l)) return 'Low';
+  return null;
+}
+function typeOf(e){
+  if(e.source===F90) return 'Fit for 90';
+  if(e.source==='Questionnaire') return 'Wellness';
+  const p=planOf(e); if(p==='Game'||p==='Lift') return p;
+  if(p||/practice|training|session/i.test(e.label||'')) return 'Practice';
+  return 'Other';
+}
+function colorOf(e){
+  const m=$('colorBy').value;
+  if(m==='type') return TYPE_COLORS[typeOf(e)];
+  if(m==='plan'){const p=planOf(e);return p?PLAN_COLORS[p]:'#5f7a99';}
+  return null;
+}
+const weekOf=iso=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return isoLocal(d);};
+@@END
+@@ANCHOR
+="${i===active}" data-i="${i}"
+@@OLD
+
+@@NEW
+${colorOf(e)?` data-c style="border-left-color:${colorOf(e)}"`:''}
+@@END
+@@ANCHOR
+getPropertyValue(v).trim();
+  
+@@OLD
+if(!window.Chart) return;
+  if(!chart){
+    chart=new Chart($('chart'),{type:'bar',data:{labels,datasets:[{label:'Load (AU)',data,backgroundColor:c('--accent-deep'),borderColor:c('--accent'),borderWidth:1.5,hoverBackgroundColor:c('--accent')}]},
+      options:{maintainAspectRatio:false,animation:{duration:600,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+fmt(x.raw)+' AU'}}},
+        scales:{x:{ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}},
+                y:{beginAtZero:true,title:{display:true,text:'Load (AU)',color:c('--muted')},ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}}}}});
+  }else{chart.data.labels=labels;chart.data.datasets[0].data=data
+@@NEW
+const cols=events.map(colorOf), one=$('colorBy').value==='one';
+  const fill=cols.map(x=>x?x+'b3':c('--accent-deep')), edge=cols.map(x=>x||c('--accent'));
+  // weekly total: sum of the event values in each Mon–Sun week, plotted on the week's last event
+  const wk={}; events.forEach((e,i)=>{const k=weekOf(e.date);(wk[k]=wk[k]||{sum:0,last:i,n:0});if(data[i]!=null){wk[k].sum+=data[i];wk[k].n++;}wk[k].last=i;});
+  const weekly=events.map(()=>null); Object.values(wk).forEach(w=>{if(w.n)weekly[w.last]=w.sum;});
+  const showT=$('showTarget').checked&&events.some(e=>e.target!=null), showW=$('showWeek').checked&&Object.keys(wk).length>0;
+  const sets=[{type:'bar',label:'Load (AU)',data,backgroundColor:fill,borderColor:edge,borderWidth:1.5,hoverBackgroundColor:edge,order:3,yAxisID:'y'}];
+  if(showT) sets.push({type:'line',label:'Planned load (AU)',data:events.map(e=>e.target??null),borderColor:c('--fg'),borderDash:[5,4],borderWidth:1.5,
+    pointRadius:3,pointBackgroundColor:c('--fg'),showLine:false,order:1,yAxisID:'y'});
+  if(showW) sets.push({type:'line',label:'Weekly total (AU)',data:weekly,borderColor:c('--warn'),backgroundColor:c('--warn'),borderWidth:2,pointRadius:4,spanGaps:true,tension:.25,order:2,yAxisID:'y2'});
+  $('legend').innerHTML=(one?'':($('colorBy').value==='plan'
+      ?Object.entries(PLAN_COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join('')+(events.some(e=>!planOf(e))?'<span><i style="background:#5f7a99"></i>No plan day</span>':'')
+      :Object.entries(TYPE_COLORS).filter(([k])=>events.some(e=>typeOf(e)===k)).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join('')))
+    +(showT?'<span><i class="ln"></i>Planned load (target sRPE × minutes)</span>':'')+(showW?'<span><i class="wk"></i>Weekly total</span>':'');
+  if(!window.Chart) return;
+  const tick={color:c('--muted'),font:{family:'IBM Plex Mono',size:11}};
+  const scales={x:{ticks:{...tick,maxRotation:60,autoSkip:true},grid:{color:c('--line-soft')}},
+    y:{beginAtZero:true,title:{display:true,text:'Load per event (AU)',color:c('--muted')},ticks:tick,grid:{color:c('--line-soft')}},
+    y2:{display:showW,position:'right',beginAtZero:true,title:{display:true,text:'Weekly total (AU)',color:c('--warn')},ticks:{...tick,color:c('--warn')},grid:{drawOnChartArea:false}}};
+  if(!chart){
+    chart=new Chart($('chart'),{type:'bar',data:{labels,datasets:sets},
+      options:{maintainAspectRatio:false,animation:{duration:350,easing:'easeOutQuart'},interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{
+          title:x=>{const e=events[x[0].dataIndex];return e?`${e.label} · ${e.date}`+(planOf(e)?` · ${planOf(e)}`:''):'';},
+          label:x=>x.raw==null?null:' '+x.dataset.label.replace(' (AU)','')+': '+fmt(x.raw)+' AU'}}},
+        scales}});
+  }else{chart.data.labels=labels;chart.data.datasets=sets;chart.options.scales=scales
+@@END
+@@ANCHOR
+hSel').onchange=drawChart;
+$('
+@@OLD
+posFilter').onchange=render;
+$('sport').onchange=e=>{sport=e.target.value;$('posFilter').value='';status(`Positions now follow ${SP().name}.`);render();};
+$('delEv').onclick=()=>{if(!events.length)return;events.splice(active,1);active=Math.max(0,active-1);render();};
+$('resetAll').onclick=()=>{events=sample();active=0;$('sampleTag').hidden=false;status('');render
+@@NEW
+colorBy').onchange=render;
+['showTarget','showWeek'].forEach(id=>$(id).onchange=drawChart);
+['planModel','planWeeks','planWave','planPct'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(isDemo()){const a=active;events=genPlan();active=Math.min(a,events.length-1);render();}
+  else{genPlan();$('plStatus').textContent='Your uploads are showing. Press Load demo plan to swap them for the demo.';}}));
+$('planGo').onclick=()=>{
+  if(!isDemo()&&events.length&&!confirm('Replace your uploaded events with the demo plan? Uploaded events are not saved.')) return;
+  $('plStatus').textContent='';loadDemo();};
+$('posFilter').onchange=render;
+$('sport').onchange=e=>{sport=e.target.value;$('posFilter').value='';status(`Positions now follow ${SP().name}.`);render();};
+$('delEv').onclick=()=>{if(!events.length)return;events.splice(active,1);active=Math.max(0,active-1);render();};
+$('resetAll').onclick=()=>{$('plStatus').textContent='';loadDemo
+@@END
+@@ANCHOR
+OString().slice(0,10);
+events=
+@@OLD
+sample(
+@@NEW
+genPlan(); active=Math.max(0,events.length-1
+@@END

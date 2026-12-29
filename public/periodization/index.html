@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Periodization &amp; Planning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: HUD console — week model strip, match-reference band matrix, upload, recognition chart, session log */
+:root{
+  --bg:#050b16; --panel:#0a1730; --panel2:#0d1e3d; --line:#1d4378; --line-soft:#13305a;
+  --fg:#d8e7f6; --muted:#86a2c0; --accent:#68ace5; --accent-deep:#002d72; --glow:rgba(104,172,229,.35);
+  --hit:#3ecf8e; --warn:#f2c14e; --bad:#ef5d5d;
+  --tH:#ef7d5d; --tM:#f2c14e; --tL:#68ace5;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:48px 48px;background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,4vw,34px);letter-spacing:.04em;margin:2px 0 0;text-transform:uppercase;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:0}
+.sub{color:var(--muted);max-width:72ch;margin:4px 0 0}
+.panel{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px;min-width:0}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--accent);pointer-events:none}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0;max-width:110ch}
+label.f{display:grid;gap:4px;font-size:11px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input,select{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:7px 9px;min-width:0;width:100%;letter-spacing:0;text-transform:none}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font-family:var(--f-display);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;cursor:pointer;color:var(--fg);background:var(--accent-deep);border:1px solid var(--accent);padding:8px 14px}
+button:hover{background:#0a3f8f;box-shadow:0 0 14px var(--glow)}
+button.ghost{background:transparent;border-color:var(--line)}
+button.ghost:hover{border-color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:transparent;border:0;padding:8px 14px}
+.seg button[aria-pressed="true"]{background:var(--accent-deep);box-shadow:inset 0 -2px 0 var(--accent)}
+.ctrl{display:grid;grid-template-columns:auto minmax(200px,280px) 1fr;gap:16px;align-items:end}
+@media (max-width:820px){.ctrl{grid-template-columns:minmax(0,1fr)}}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.day{border:1px solid var(--line-soft);background:var(--bg);padding:12px;display:grid;gap:8px;text-align:left;font-family:var(--f-body);letter-spacing:0;text-transform:none;font-weight:400;font-size:13px}
+.day:hover{border-color:var(--accent)}
+.day .dl{font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.tier{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+.tier.H{color:var(--tH)} .tier.M{color:var(--tM)} .tier.L{color:var(--tL)}
+.scale{position:relative;height:8px;background:var(--line-soft)} .scale i{position:absolute;top:0;bottom:0} .scale b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.mini{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.mini span:nth-child(odd){color:var(--muted)} .mini span:nth-child(even){text-align:right}
+.matrix{overflow-x:auto;border:1px solid var(--line-soft)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--panel2);font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.matrix td input{width:84px;padding:4px 6px;text-align:right}
+.rng{display:inline-flex;gap:4px;align-items:center;color:var(--muted)} .rng input{width:62px!important}
+.grp{font-family:var(--f-mono);font-size:10.5px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi{border:1px solid var(--line-soft);padding:10px;background:var(--bg)}
+.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi.hit .v{color:var(--hit)} .kpi.neu .v{color:var(--warn)} .kpi.mis .v{color:var(--bad)}
+.chartbox{position:relative;height:340px}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border:1px solid currentColor}
+.pill.hit{color:var(--hit)} .pill.neutral{color:var(--warn)} .pill.missed{color:var(--bad)} .pill.info{color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line-soft);max-height:520px}
+.tbl th{position:sticky;top:0}
+.tbl select{width:auto;padding:3px 6px}
+.drop{border:1px dashed var(--accent);padding:14px;text-align:center;color:var(--muted);cursor:pointer;background:rgba(104,172,229,.04)}
+.drop.over{background:rgba(104,172,229,.12)}
+.drop strong{color:var(--fg);font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.map{display:grid;gap:10px;border:1px solid var(--warn);padding:12px;margin-top:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.status{font-family:var(--f-mono);font-size:12px;color:var(--muted)} .status.err{color:var(--bad)}
+.sample-tag{font-family:var(--f-mono);font-size:11px;color:var(--warn);border:1px solid var(--warn);padding:2px 8px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--fg)} .chk input{width:auto}
+.dev{font-family:var(--f-mono);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin-top:8px}
+.vel{font-family:var(--f-mono);font-size:11.5px}
+.vel b{font-weight:500} .vel .a{color:var(--hit)} .vel .b{color:var(--warn)} .vel .c{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body style="margin:0">
+
+<style>
+:root{--tX:#b9a3ff;--tO:#4d6585}
+.tier.O{color:var(--tO)} .tier.X{color:var(--tX)}
+.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:1100px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.day.O{opacity:.7;border-style:dashed} .day.X{border-color:var(--tX)}
+.day .code{font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.ctrl{grid-template-columns:auto repeat(3,minmax(150px,220px)) 1fr}
+@media (max-width:1000px){.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pill.match{color:var(--tX)}
+.wk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media (max-width:980px){.wk{grid-template-columns:minmax(0,1fr)}}
+.reflex{border:1px solid var(--line-soft);background:var(--bg);padding:12px;display:grid;gap:6px;font-size:13px}
+.reflex b{font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--accent)}
+.detect{font-size:12.5px;color:var(--fg);border-left:2px solid var(--accent);padding:2px 0 2px 10px;margin:0}
+.chk input:disabled+span{opacity:.5}
+.season{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.season label.f{min-width:140px}
+.season .wkpick{display:flex;gap:6px;align-items:end}
+.season .wkpick select{min-width:260px}
+.colors{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.colors label.f{min-width:120px}
+.cdlg{border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:18px;max-width:420px}
+.cdlg::backdrop{background:rgba(0,0,0,.55)}
+.cdlg p{margin:0 0 14px}
+.colors .sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="eyebrow" href="/" style="text-decoration:none">← JARVIS · Performance Tools</a>
+      <h1>Periodization &amp; Planning</h1>
+      <p class="sub">Plan the full week as % bands of the match reference. Upload PlayerData training and match sessions to see where the team landed and what each day really was, and let match load update the reference for the days that follow.</p>
+    </div>
+    <span class="sample-tag" id="sampleTag">Showing example sessions</span>
+  </header>
+
+  <section class="panel" aria-labelledby="wkH">
+    <div class="ph"><h2 id="wkH">Weekly model</h2><span class="note" style="margin:0">Click a day to cycle High → Medium → Low → Off → Match.</span></div>
+    <div class="season" id="seasonBar">
+      <label class="f" for="sStart">Season start<input id="sStart" type="date"></label>
+      <label class="f" for="sEnd">Season end<input id="sEnd" type="date"></label>
+      <button id="sBuild" type="button">Build season weeks</button>
+      <div class="wkpick" id="sPick" hidden>
+        <button class="ghost" id="sPrev" type="button" aria-label="Previous week">‹ Prev</button>
+        <label class="f" for="sWeek">Plan week<select id="sWeek"></select></label>
+        <button class="ghost" id="sNext" type="button" aria-label="Next week">Next ›</button>
+      </div>
+      <button class="ghost" id="sCopy" type="button" hidden>Copy this week to later weeks</button>
+      <button class="ghost" id="sClear" type="button" hidden>Clear season</button>
+      <span class="status" id="sMsg"></span>
+    </div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="Season phase">
+        <button id="phIn" aria-pressed="true">In-season</button><button id="phOff" aria-pressed="false">Offseason</button>
+      </div>
+      <label class="f" for="md1" id="md1L">Match day<select id="md1"></select></label>
+      <label class="f" for="md2" id="md2L">Second match<select id="md2"></select></label>
+      <label class="f" for="model">Days before match<select id="model"></select></label>
+      <p class="note" id="modelNote" style="margin:0"></p>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="colors" id="colorBar"></div>
+    <dialog class="cdlg" id="cdlg" aria-labelledby="cdlgMsg"><p id="cdlgMsg"></p><div class="btns"><button id="cdlgYes" type="button">Continue</button><button class="ghost" id="cdlgNo" type="button">Cancel</button></div></dialog>
+  </section>
+
+  <section class="panel" aria-labelledby="tgH">
+    <div class="ph"><h2 id="tgH">Match reference &amp; day bands · <span id="tgPhase">In-season</span></h2>
+      <div class="btns">
+        <label class="f" for="refMode" style="width:250px">Reference source<select id="refMode">
+          <option value="fixed">Fixed values below</option>
+          <option value="last">Last uploaded match</option>
+          <option value="mean">Mean of uploaded matches</option>
+        </select></label>
+        <label class="f" for="tol" style="width:200px">Neutral within (pts of band)<input id="tol" type="number" min="0" max="50" value="10"></label>
+      </div>
+    </div>
+    <div class="matrix"><table id="matrix"></table></div>
+    <p class="note" id="refNote"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="upH">
+    <div class="ph"><h2 id="upH">Sessions</h2><span class="status" id="upStatus"></span>
+      <div class="btns"><button class="ghost" id="reset">Reset to example</button></div>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload PlayerData session export">
+      <strong>Drop PlayerData export or click to upload</strong><br>
+      Training and match files, .csv or .xlsx. Takes one row per athlete, or the standard PlayerData segment export (Whole Session, Total of Segments and drill rows). Needs a date and Session Load. Uploads add to what's already loaded.
+    </div>
+    <input id="file" type="file" accept=".csv,.xlsx,.xls" multiple hidden>
+    <div class="map" id="mapBox" hidden>
+      <strong style="font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase">Confirm columns</strong>
+      <p class="detect" id="detect" hidden></p>
+      <div class="row" id="mapFields"></div>
+      <label class="chk" for="wholeOnly" id="wholeOnlyL" hidden><input id="wholeOnly" type="checkbox"><span>Use only the Whole Session row for each athlete (ignores Total of Segments and drill rows)</span></label>
+      <label class="chk" for="combine"><input id="combine" type="checkbox"><span>Rows are drills or segments: add them up per athlete into one session per date</span></label>
+      <label class="chk" for="isMatch"><input id="isMatch" type="checkbox"><span>This file is a match</span></label>
+      <div class="btns"><button id="mapGo">Load sessions</button><button class="ghost" id="mapCancel">Cancel</button></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="wlH">
+    <div class="ph"><h2 id="wlH">Week load</h2>
+      <div class="btns">
+        <label class="f" for="weekSel" style="min-width:190px">Week<select id="weekSel"></select></label>
+        <label class="f" for="grpSel" style="min-width:170px">Group<select id="grpSel"></select></label>
+        <label class="chk" for="carry" style="padding-bottom:8px"><input id="carry" type="checkbox"> Carry shortfall into the next High or Medium day</label>
+      </div>
+    </div>
+    <div class="wk">
+      <div class="tbl"><table id="wtbl"></table></div>
+      <div style="display:grid;gap:12px;min-width:0">
+        <div class="chartbox" style="height:240px"><canvas id="wchart" aria-label="Cumulative planned and actual Session Load across the week"></canvas></div>
+        <div class="reflex" id="reflex"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="rcH">
+    <div class="ph"><h2 id="rcH">Session target recognition</h2>
+      <div class="btns">
+        <label class="f" for="metric" style="min-width:230px">Metric<select id="metric"></select></label>
+        <button id="play">Play week</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="chartbox" style="margin-top:14px"><canvas id="chart" aria-label="Session values against planned band"></canvas></div>
+    <div class="legend"><span>▮ Training session, colored hit / neutral / missed</span><span style="color:var(--tX)">▮ Match</span><span>▭ Planned band</span><span>- - Match reference (100%)</span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="lgH">
+    <div class="ph"><h2 id="lgH">Session log</h2><span class="dev" style="color:var(--muted)">↑ above · ✓ within · ↓ below. This shows alignment with the plan, not a safety judgment.</span></div>
+    <div class="tbl"><table id="log"></table></div>
+    <p class="note">Recognized day = the band that contains the session's mean % of reference across the scored metrics, or the nearest band if none does. Planned comes from the weekday in the weekly model; change it here to re-score one session.</p>
+  </section>
+</div>
+
+<script src="/vendor/xlsx-0.18.5.full.min.js"></script>
+<script src="/vendor/chart-4.4.1.umd.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TYPES={H:'High',M:'Medium',L:'Low',O:'Off',X:'Match'}, TRAIN=['H','M','L'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SCORED=[{k:'load',n:'Session Load',u:'AU'},{k:'hir',n:'HIR Distance',u:'yd'},{k:'acc',n:'Accelerations',u:'count'},{k:'dec',n:'Decelerations',u:'count'}];
+const REF0={load:931.69,hir:61.00,acc:37.125,dec:57.625};
+const BANDS0={in:{H:[110,120],M:[90,110],L:[70,90]},off:{H:[110,120],M:[90,110],L:[70,90]}};
+const CORES={
+  in:[['H-L-L','MD−3 high, then low into the match'],['L-H-L','Recover, load mid-week, freshen'],['L-M-H','Build toward a heavy day before a long gap'],['M-H-L','Moderate open, peak, then freshen'],
+      ['H-M-L','Classic taper'],['M-L-H','Use when the match is far off'],['H-L-M','Load, recover, sharpen'],['L-H-M','Late return from the last match'],['M-H-L-L','Four days: MD−4 medium, MD−3 high'],['H-M-L-L','Four days: MD−4 high, taper']],
+  off:[['H-L-M-L','Two stimulus days with recovery between'],['H-M-L-H','Repeat high days, low in the middle'],['M-H-L-M-L','Five-day block'],['H-L-H-L','Alternating'],['L-M-H','Three-day build'],['H-M-L','Three-day taper'],['M-H-L','Peak mid-block']]
+};
+const GROUPS=['Whole team','High','Medium','Low'];
+let phase='in', core='H-L-L', md1=4, md2=-1, week=[], custom=false;
+let refFixed={...REF0}, bands=JSON.parse(JSON.stringify(BANDS0)), use={load:true,hir:true,acc:true,dec:true};
+let sessions=[], pending=null, chart=null, wchart=null, playN=null, playT=null;
+let season=null, followPlan=false; // {start,end,cur,weeks:[{mon,phase,core,md1,md2,custom,week,bands}]}
+const SKEY='perio-season-v1', CKEY='perio-colors-v1';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- day colors ---------- */
+const PALETTE=[['Red','#ef5d5d'],['Orange','#ef7d5d'],['Yellow','#f2c14e'],['Green','#3ecf8e'],['Teal','#2fc4c4'],['Blue','#68ace5'],['Purple','#b9a3ff'],['Pink','#f17ab8'],['Grey','#4d6585'],['White','#d8e7f6']];
+const COL0={H:'#ef7d5d',M:'#f2c14e',L:'#68ace5',O:'#4d6585',X:'#b9a3ff'};
+let dayCol={...COL0,...(lsGet(CKEY)||{})};
+function applyColors(){Object.keys(dayCol).forEach(k=>document.documentElement.style.setProperty('--t'+k,dayCol[k]));}
+function renderColors(){
+  $('colorBar').innerHTML=['H','M','L','O','X'].map(k=>`<label class="f" for="col${k}"><span><i class="sw" style="background:${dayCol[k]}"></i>${TYPES[k]} color</span><select id="col${k}" data-col="${k}">${PALETTE.map(([n,h])=>`<option value="${h}" ${h===dayCol[k]?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')+
+    '<button class="ghost" id="colReset" type="button">Default colors</button>';
+}
+
+/* ---------- dates ---------- */
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
+const iso=d=>d.toISOString().slice(0,10);
+const dowOf=s=>(parseD(s).getUTCDay()+6)%7;
+const mondayOf=s=>{const d=parseD(s);d.setUTCDate(d.getUTCDate()-dowOf(s));return iso(d);};
+const addDays=(s,n)=>{const d=parseD(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);};
+
+/* ---------- week model ---------- */
+function buildWeek(){
+  const w=Array(7).fill('O'), c=core.split('-');
+  if(phase==='off'){c.forEach((t,i)=>{if(i<7)w[i]=t;});return w;}
+  const ms=[md1,md2].filter(x=>x>=0).sort((a,b)=>a-b);
+  ms.forEach(m=>w[m]='X');
+  ms.forEach(m=>{for(let k=1;k<=c.length;k++){const d=m-k;if(d<0||w[d]!=='O')break;w[d]=c[c.length-k];}});
+  ms.forEach(m=>{if(m+1<7&&w[m+1]==='O')w[m+1]='L';});
+  return w;
+}
+function dayCode(i){
+  if(phase==='off')return '';
+  if(week[i]==='X')return 'MD';
+  for(let j=i+1;j<7;j++)if(week[j]==='X')return 'MD−'+(j-i);
+  for(let j=i-1;j>=0;j--)if(week[j]==='X')return 'MD+'+(i-j);
+  return '';
+}
+
+/* ---------- confirmation ---------- */
+function ask(msg,yes){const d=$('cdlg');$('cdlgMsg').textContent=msg;
+  $('cdlgYes').onclick=()=>{d.close();yes();};$('cdlgNo').onclick=()=>d.close();
+  if(d.showModal)d.showModal();else if(window.confirm(msg))yes();}
+/* ---------- season plan ---------- */
+const snap=()=>({phase,core,md1,md2,custom,week:[...week],bands:clone(bands)});
+function loadWeek(w){phase=w.phase;core=w.core;md1=w.md1;md2=w.md2;custom=w.custom;week=[...w.week];bands=clone(w.bands);}
+function saveCur(){if(!season)return;Object.assign(season.weeks[season.cur],snap());lsSet(SKEY,season);}
+// the plan in force for a date: its season week, or the weekly model when there is no season (or the date is outside it)
+function planFor(date){
+  if(season&&date){const w=season.weeks.find(x=>x.mon===mondayOf(date));if(w)return w;}
+  return {phase,week,bands};
+}
+const bandOf=(P,t)=>P.bands[P.phase][t];
+const fmtMD=s=>{const d=parseD(s);return d.toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});};
+function renderSeason(){
+  const on=!!season;
+  $('sPick').hidden=$('sCopy').hidden=$('sClear').hidden=!on;
+  $('sBuild').textContent=on?'Rebuild season weeks':'Build season weeks';
+  if(!on){$('sMsg').textContent='Set the season dates to plan week by week.';return;}
+  $('sStart').value=season.start;$('sEnd').value=season.end;
+  $('sWeek').innerHTML=season.weeks.map((w,i)=>`<option value="${i}" ${i===season.cur?'selected':''}>Week ${i+1} · ${fmtMD(w.mon)} – ${fmtMD(addDays(w.mon,6))} · ${w.phase==='in'?'In-season':'Offseason'}</option>`).join('');
+  $('sPrev').disabled=season.cur===0;$('sNext').disabled=season.cur===season.weeks.length-1;
+  $('sMsg').textContent=`${season.weeks.length} weeks. Changes save to this week.`;
+}
+function goWeek(i){
+  if(!season)return;saveCur();season.cur=Math.max(0,Math.min(season.weeks.length-1,i));loadWeek(season.weeks[season.cur]);lsSet(SKEY,season);
+  sessions.forEach(s=>s.manual=false);followPlan=true;renderAll();
+}
+function buildSeason(){
+  const a=$('sStart').value,b=$('sEnd').value;
+  if(!a||!b||b<a){$('sMsg').textContent='Pick a start date and an end date after it.';$('sMsg').classList.add('err');return;}
+  $('sMsg').classList.remove('err');
+  const n=Math.round((parseD(mondayOf(b))-parseD(mondayOf(a)))/864e5/7)+1;
+  if(n>60){$('sMsg').textContent='That is '+n+' weeks. Keep a season to 60 weeks or fewer.';$('sMsg').classList.add('err');return;}
+  const make=()=>{const base=snap(), weeks=[];
+    for(let i=0;i<n;i++)weeks.push({mon:addDays(mondayOf(a),7*i),...clone(base)});
+    season={start:a,end:b,cur:0,weeks};lsSet(SKEY,season);
+    sessions.forEach(s=>s.manual=false);followPlan=true;renderAll();};
+  if(season)ask('Rebuild the season? Every week is replaced by a copy of the week on screen.',make);else make();
+}
+
+/* ---------- reference ---------- */
+const mean=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;};
+const matches=()=>sessions.filter(s=>s.planned==='X').sort((a,b)=>a.date.localeCompare(b.date));
+const refGroup=s=>s.g.High||s.g['Whole team'];
+function refFor(date){ // reference in force for a given date: only matches before it
+  const mode=$('refMode').value; if(mode==='fixed')return refFixed;
+  const prior=matches().filter(m=>!date||m.date<date); if(!prior.length)return refFixed;
+  const pick=mode==='last'?[prior[prior.length-1]]:prior, r={};
+  SCORED.forEach(x=>{const v=mean(pick.map(m=>refGroup(m)[x.k]));r[x.k]=v??refFixed[x.k];});return r;
+}
+const refNow=()=>refFor(null);
+
+/* ---------- example sessions (synthetic team means) ---------- */
+function sample(){
+  const today=iso(new Date()), w1=addDays(mondayOf(today),-7);
+  const spec=[[1,'H',[113,108,115,112],105],[2,'L',[80,74,88,82],70],[3,'L',[72,70,78,75],62],[4,'X',[104,98,101,97],95],[5,'L',[74,66,76,73],55],
+              [8,'H',[86,95,66,58],108],[9,'L',[79,82,75,80],72]];
+  return spec.map(([off,t,pct,el],i)=>{
+    const f={High:t==='X'?1:.96,Medium:t==='X'?.82:1.05,Low:t==='X'?.48:.99};
+    const mk=k=>{const m={};SCORED.forEach((x,j)=>m[x.k]=+(REF0[x.k]*pct[j]/100*k).toFixed(2));m.dens=+(m.load/el).toFixed(2);return m;};
+    return {date:addDays(w1,off),label:t==='X'?'Match':'Practice',elapsed:el,n:22,planned:t,isMatch:t==='X',
+      g:{'Whole team':mk(t==='X'?.77:1),High:mk(f.High),Medium:mk(f.Medium),Low:mk(f.Low)},
+      vel:{a:[6,2,3,11,1,7,2][i],b:[8,5,6,6,4,7,5][i],c:[8,15,13,5,17,8,15][i],mean:[88.1,82.4,83.5,90.9,80.2,87.4,82.0][i]}};});
+}
+
+/* ---------- scoring ---------- */
+function pos(p,b){if(p==null)return null;return p>b[1]?'above':p<b[0]?'below':'within';}
+function grade(p,b){if(p==null)return null;const tol=+$('tol').value||0;const off=p<b[0]?b[0]-p:p>b[1]?p-b[1]:0;return off===0?'hit':off<=tol?'neutral':'missed';}
+function score(s,grp){
+  const P=planFor(s.date), m=s.g[grp]||s.g['Whole team'], R=refFor(s.date), per={}, isX=s.planned==='X', b=isX?[100,100]:bandOf(P,s.planned);
+  let sum=0,c=0,ps=[];
+  SCORED.forEach(x=>{const p=m[x.k]==null?null:m[x.k]/R[x.k]*100;per[x.k]={p,pos:isX?null:pos(p,b),g:isX?'match':grade(p,b)};
+    if(p!=null&&use[x.k]){ps.push(p);if(!isX){sum+=per[x.k].g==='hit'?1:per[x.k].g==='neutral'?.5:0;c++;}}});
+  const v=c?sum/c:null, overall=isX?'match':v==null?null:v>=.75?'hit':v>=.45?'neutral':'missed', mp=mean(ps);
+  let rec=null,best=1e9;
+  if(!isX&&mp!=null) TRAIN.forEach(k=>{const [lo,hi]=bandOf(P,k);const d=mp<lo?lo-mp:mp>hi?mp-hi:0;if(d<best){best=d;rec=k;}});
+  return {per,overall,mean:mp,rec,m,R};
+}
+function plannedFor(s){
+  if(s.manual)return s.planned;
+  if(s.isMatch)return 'X';
+  const t=planFor(s.date).week[dowOf(s.date)]; s.offPlan=(t==='O'||t==='X'); return s.offPlan?'L':t;
+}
+function assignPlan(){sessions.forEach(s=>{s.planned=plannedFor(s);});}
+
+/* ---------- render: model ---------- */
+const fmt=(v,d=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+function renderModels(){
+  const list=CORES[phase];
+  $('phIn').setAttribute('aria-pressed',phase==='in');$('phOff').setAttribute('aria-pressed',phase==='off');
+  $('md1L').hidden=$('md2L').hidden=phase==='off';
+  $('md1').innerHTML=DOW.map((d,i)=>`<option value="${i}" ${i===md1?'selected':''}>${d}</option>`).join('');
+  $('md2').innerHTML='<option value="-1">None</option>'+DOW.map((d,i)=>i===md1?'':`<option value="${i}" ${i===md2?'selected':''}>${d}</option>`).join('');
+  $('model').parentElement.firstChild.textContent=phase==='off'?'Block from Monday':'Days before match';
+  $('model').innerHTML=list.map(([k])=>`<option value="${k}" ${k===core&&!custom?'selected':''}>${k.split('-').map(x=>TYPES[x]).join(', ')}</option>`).join('')+(custom?'<option selected value="__c">Custom week</option>':'');
+  const hit=list.find(([k])=>k===core); $('modelNote').textContent=custom?'Custom week. Change any dropdown to rebuild it.':hit?hit[1]:'';
+}
+function renderDays(){
+  const R=refNow(), sc=x=>Math.min(100,x/140*100);
+  $('days').innerHTML=week.map((t,i)=>{
+    const head=`<span class="dl">${DOW[i]}${season?' · '+fmtMD(addDays(season.weeks[season.cur].mon,i)):''}</span>${dayCode(i)?`<span class="code">${dayCode(i)}</span>`:''}<span class="tier ${t}">${TYPES[t]}</span>`;
+    if(t==='O')return `<button class="day O" data-i="${i}" aria-label="${DOW[i]}: Off. Click to change.">${head}<span class="note" style="margin:0">No session planned.</span></button>`;
+    if(t==='X')return `<button class="day X" data-i="${i}" aria-label="${DOW[i]}: Match. Click to change.">${head}<span class="scale"><b style="left:${sc(100)}%"></b></span><span class="mini"><span>Ref</span><span>100%</span><span>Load</span><span>${fmt(R.load)}</span><span>HIR</span><span>${fmt(R.hir,1)} yd</span></span></button>`;
+    const [lo,hi]=bands[phase][t];
+    return `<button class="day" data-i="${i}" aria-label="${DOW[i]}: ${TYPES[t]}. Click to change.">${head}
+      <span class="scale" title="0–140% of match reference"><i style="left:${sc(lo)}%;width:${sc(hi)-sc(lo)}%;background:var(--t${t})"></i><b style="left:${sc(100)}%"></b></span>
+      <span class="mini"><span>Band</span><span>${lo}–${hi}%</span><span>Load</span><span>${fmt(R.load*lo/100)}–${fmt(R.load*hi/100)}</span><span>HIR</span><span>${fmt(R.hir*lo/100,0)}–${fmt(R.hir*hi/100,0)}</span></span></button>`;}).join('');
+}
+function renderMatrix(){
+  $('tgPhase').textContent=phase==='in'?'In-season':'Offseason';
+  const B=bands[phase], R=refNow(), fixed=$('refMode').value==='fixed';
+  $('matrix').innerHTML=`<thead><tr><th>Metric</th><th>Scored</th><th>Match ref.</th>${TRAIN.map(k=>`<th style="color:var(--t${k})">${TYPES[k]} target</th>`).join('')}</tr></thead><tbody>
+    <tr><td><span class="grp">Band</span>% of match reference</td><td></td><td>100%</td>${TRAIN.map(k=>`<td><span class="rng"><input type="number" step="1" data-b="${k}" data-i="0" value="${B[k][0]}" aria-label="${TYPES[k]} band low %">–<input type="number" step="1" data-b="${k}" data-i="1" value="${B[k][1]}" aria-label="${TYPES[k]} band high %">%</span></td>`).join('')}</tr>`+
+   SCORED.map(x=>`<tr><td>${x.n} <span class="dev">(${x.u})</span></td>
+     <td><label class="chk"><input type="checkbox" data-use="${x.k}" ${use[x.k]?'checked':''} aria-label="Score ${x.n}"></label></td>
+     <td><input type="number" step="0.01" data-r="${x.k}" value="${fixed?refFixed[x.k]:+R[x.k].toFixed(2)}" ${fixed?'':'disabled'} aria-label="${x.n} match reference"></td>
+     ${TRAIN.map(k=>`<td class="dev">${fmt(R[x.k]*B[k][0]/100,2)}–${fmt(R[x.k]*B[k][1]/100,2)}</td>`).join('')}</tr>`).join('')+
+   `<tr><td>Density <span class="dev">(load/min)</span></td><td class="dev" style="color:var(--muted)">info</td><td colspan="4" class="dev" style="text-align:left;color:var(--muted)">Session Load ÷ elapsed minutes, including instruction, rest and transitions</td></tr></tbody>`;
+  const ms=matches();
+  $('refNote').textContent=(fixed?'Fixed high-minute match reference (SL 931.69 · HIR 61.00 · Acc 37.125 · Dec 57.625). ':
+    ms.length?`Reference built from ${$('refMode').value==='last'?'the last uploaded match ('+ms[ms.length-1].date+')':ms.length+' uploaded match'+(ms.length>1?'es':'')}, using the high-minute group where the file has one. Each session is scored against the reference in force before its date, so a match changes the targets for the days after it. `:
+    'No match uploaded yet, so the fixed values are in use. ')+'The High and Low bands come from your reports. Medium is a placeholder until you set it. Bands are planning targets, not safety thresholds.';
+}
+
+/* ---------- render: sessions ---------- */
+function renderAll(){week=custom?week:buildWeek();saveCur();assignPlan();renderSeason();renderModels();renderDays();renderMatrix();renderSessions();}
+function renderSelectors(){
+  const have=GROUPS.filter(g=>sessions.some(s=>s.g[g]));const cur=$('grpSel').value||'Whole team';
+  $('grpSel').innerHTML=have.map(g=>`<option value="${g}">${g==='Whole team'?g:g+'-minute'}</option>`).join('');$('grpSel').value=have.includes(cur)?cur:'Whole team';
+  const hasS=new Set(sessions.map(s=>mondayOf(s.date))), plan=season?season.weeks.map(w=>w.mon):[];
+  const wks=[...new Set([...hasS,...plan])].sort(), want=followPlan&&season?season.weeks[season.cur].mon:null, wc=want||$('weekSel').value;
+  followPlan=false;
+  $('weekSel').innerHTML=wks.map(w=>{const i=plan.indexOf(w);return `<option value="${w}">${i>=0?'Week '+(i+1)+' · ':''}${fmtMD(w)}${hasS.has(w)?'':' · plan only'}</option>`;}).join('')+'<option value="all">All weeks</option>';
+  $('weekSel').value=wks.includes(wc)||wc==='all'?wc:(wks[wks.length-1]||'all');
+}
+const inWeek=s=>{const w=$('weekSel').value;return w==='all'||mondayOf(s.date)===w;};
+const arrow={above:'↑',within:'✓',below:'↓'};
+function renderSessions(){
+  renderSelectors();
+  const grp=$('grpSel').value||'Whole team', list=sessions.filter(inWeek), sc=list.map(s=>score(s,grp));
+  const tr=sc.filter((x,i)=>list[i].planned!=='X'), cnt=k=>tr.filter(x=>x.overall===k).length, agree=tr.filter(x=>x.rec===list[sc.indexOf(x)].planned).length;
+  const mx=sc.filter((x,i)=>list[i].planned==='X');
+  $('kpis').innerHTML=[['Training sessions',tr.length,''],['Hit',cnt('hit'),'hit'],['Neutral',cnt('neutral'),'neu'],['Missed',cnt('missed'),'mis'],
+    ['Recognized as planned',tr.length?Math.round(agree/tr.length*100)+'%':'—',''],['Match load',mx.length?fmt(mean(mx.map(x=>x.per.load.p)),0)+'% ref':'—','']]
+    .map(([l,v,c])=>`<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const cols=SCORED.filter(x=>use[x.k]);
+  $('log').innerHTML=`<thead><tr><th>Session</th><th>Planned</th><th>Recognized</th>${cols.map(x=>`<th>${x.n}</th>`).join('')}<th>Density</th><th>Max velocity</th><th>Status</th></tr></thead><tbody>`+
+    (list.length?list.map((s,i)=>{const r=sc[i],idx=sessions.indexOf(s);
+      return `<tr><td>${DOW[dowOf(s.date)]} ${esc(s.date)}<br><span class="dev" style="color:var(--muted)">${esc(s.label)} · ${s.elapsed??'—'} min${s.n?` · ${s.n} athletes`:''}</span></td>
+       <td><select data-plan="${idx}" aria-label="Planned day for ${esc(s.date)}">${['H','M','L','X'].map(k=>`<option value="${k}" ${k===s.planned?'selected':''}>${TYPES[k]}${k!=='X'?' '+bandOf(planFor(s.date),k)[0]+'–'+bandOf(planFor(s.date),k)[1]+'%':''}</option>`).join('')}</select>${s.offPlan&&!s.manual&&s.planned!=='X'?'<br><span class="pill neutral">not in plan</span>':''}</td>
+       <td>${s.planned==='X'?`<span class="tier X" style="font-size:14px">Match</span><br><span class="dev" style="color:var(--muted)">mean ${fmt(r.mean,1)}% ref</span>`:r.rec?`<span class="tier ${r.rec}" style="font-size:14px">${TYPES[r.rec]}</span><br><span class="dev" style="color:var(--muted)">mean ${fmt(r.mean,1)}% ref</span>${r.rec!==s.planned?' <span class="pill missed">≠ plan</span>':''}`:'—'}</td>
+       ${cols.map(x=>{const p=r.per[x.k];return `<td>${fmt(r.m[x.k],x.k==='load'?0:1)}<br>${p.p!=null?`<span class="pill ${p.g}">${p.pos?arrow[p.pos]+' ':''}${fmt(p.p,1)}%</span>`:''}</td>`;}).join('')}
+       <td>${fmt(r.m.dens,2)}</td>
+       <td class="vel">${s.vel?`<b class="a">${s.vel.a}</b> ≥90 · <b class="b">${s.vel.b}</b> 85–89.9 · <b class="c">${s.vel.c}</b> &lt;85<br><span style="color:var(--muted)">team mean ${fmt(s.vel.mean,1)}%</span>`:'—'}</td>
+       <td>${r.overall?`<span class="pill ${r.overall}">${r.overall}</span>`:'—'}</td></tr>`;}).join(''):`<tr><td colspan="9" style="text-align:left;color:var(--muted)">No sessions in this week.</td></tr>`)+'</tbody>';
+  drawChart(list,sc); renderWeekLoad(grp);
+}
+
+/* ---------- week load + reflex ---------- */
+function renderWeekLoad(grp){
+  let wk=$('weekSel').value; if(wk==='all'){const w=[...new Set(sessions.map(s=>mondayOf(s.date)))].sort();wk=w[w.length-1];}
+  const css=getComputedStyle(document.documentElement), c=v=>css.getPropertyValue(v).trim();
+  if(!wk){$('wtbl').innerHTML='';$('reflex').innerHTML='<span class="note" style="margin:0">Upload sessions to see the week.</span>';return;}
+  const days=DOW.map((d,i)=>{const date=addDays(wk,i), P=planFor(date), s=sessions.find(x=>x.date===date), R=refFor(date), t=s?s.planned:P.week[i];
+    const b=t==='X'?[100,100]:t==='O'?[0,0]:bandOf(P,t), plan=t==='O'?0:R.load*(b[0]+b[1])/200;
+    const act=s?(s.g[grp]||s.g['Whole team']).load:null, r=s?score(s,grp):null;
+    return {i,date,t,s,b,R,plan,act,st:r?r.overall:null,p:r?r.per.load.p:null};});
+  let cp=0,ca=0,last=-1; days.forEach(d=>{cp+=d.plan;d.cp=cp;if(d.act!=null){last=d.i;}});
+  days.forEach(d=>{if(d.i<=last){ca+=d.act||0;d.ca=ca;}});
+  $('wtbl').innerHTML=`<thead><tr><th>Day</th><th>Plan</th><th>Planned load</th><th>Actual</th><th>Cum. plan</th><th>Cum. actual</th></tr></thead><tbody>`+
+    days.map(d=>`<tr><td>${DOW[d.i]} <span class="dev" style="color:var(--muted)">${d.date.slice(5)}</span></td>
+      <td><span class="tier ${d.t}" style="font-size:13px">${TYPES[d.t]}</span></td>
+      <td class="dev">${d.t==='O'?'—':d.t==='X'?fmt(d.R.load):fmt(d.R.load*d.b[0]/100)+'–'+fmt(d.R.load*d.b[1]/100)}</td>
+      <td>${d.act==null?'—':fmt(d.act)}${d.st?` <span class="pill ${d.st}">${fmt(d.p,0)}%</span>`:''}</td>
+      <td>${d.t==='O'&&!d.cp?'—':fmt(d.cp)}</td><td>${d.ca==null?'—':fmt(d.ca)}</td></tr>`).join('')+
+    `<tr><td><strong>Week</strong></td><td></td><td></td><td></td><td><strong>${fmt(cp)}</strong></td><td><strong>${fmt(ca)}</strong></td></tr></tbody>`;
+  // reflex notes
+  const notes=[], done=days.filter(d=>d.i<=last), gap=last>=0?days[last].cp-days[last].ca:0;
+  const mtch=days.filter(d=>d.t==='X'&&d.s);
+  mtch.forEach(d=>{const s=d.s, wt=s.g['Whole team'].load/d.R.load*100, h=s.g.High?s.g.High.load/d.R.load*100:null;
+    notes.push(`<span><b>Match ${DOW[d.i]}</b> Team ${fmt(wt,0)}% of the reference${h!=null?`, high-minute group ${fmt(h,0)}%`:''}. ${$('refMode').value==='fixed'?'Set Reference source to use this match for the days after it.':'Targets from '+DOW[Math.min(6,d.i+1)]+' on use the updated reference.'}</span>`);});
+  if(last>=0) notes.push(`<span><b>Through ${DOW[last]}</b> ${fmt(days[last].ca)} of ${fmt(days[last].cp)} planned (${fmt(days[last].ca/days[last].cp*100,0)}%), ${gap>0?fmt(gap)+' short':fmt(-gap)+' over'}.</span>`);
+  const next=days.find(d=>d.i>last&&d.t!=='O');
+  if(next&&last>=0){
+    if(next.t==='X') notes.push(`<span><b>Next: ${DOW[next.i]} match</b> No training adjustment before the match.</span>`);
+    else if(next.t==='L'||!$('carry').checked) notes.push(`<span><b>Next: ${DOW[next.i]} ${TYPES[next.t]}</b> Hold ${next.b[0]}–${next.b[1]}% (${fmt(next.R.load*next.b[0]/100)}–${fmt(next.R.load*next.b[1]/100)}). ${gap>0?'Don\'t chase the shortfall'+(next.t==='L'?' on a Low day.':'.'):''}</span>`);
+    else{const hi=next.R.load*next.b[1]/100, mid=next.plan, sug=Math.min(hi,mid+Math.max(0,gap));
+      notes.push(`<span><b>Next: ${DOW[next.i]} ${TYPES[next.t]}</b> Aim for ${fmt(sug)} (band top ${fmt(hi)}).${mid+gap>hi?' The rest of the shortfall stays uncovered rather than pushing past the band.':''}</span>`);}
+  }
+  $('reflex').innerHTML=notes.join('')||'<span class="note" style="margin:0">No sessions logged for this week yet.</span>';
+  // cumulative chart
+  const labels=days.map(d=>DOW[d.i]), ds=[
+    {type:'line',label:'Cumulative plan',data:days.map(d=>Math.round(d.cp)),borderColor:c('--muted'),borderDash:[6,4],pointRadius:2,tension:0,fill:false},
+    {type:'line',label:'Cumulative actual',data:days.map(d=>d.ca==null?null:Math.round(d.ca)),borderColor:c('--accent'),backgroundColor:'rgba(104,172,229,.15)',pointRadius:3,fill:true,tension:0},
+    {type:'bar',label:'Daily actual',data:days.map(d=>d.act==null?null:Math.round(d.act)),backgroundColor:days.map(d=>d.t==='X'?c('--tX')+'66':'rgba(104,172,229,.35)'),borderWidth:0,maxBarThickness:28}];
+  const sc={x:{ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}},y:{beginAtZero:true,title:{display:true,text:'Session Load (AU)',color:c('--muted')},ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}}};
+  if(!window.Chart)return;
+  if(!wchart) wchart=new Chart($('wchart'),{data:{labels,datasets:ds},options:{maintainAspectRatio:false,animation:{duration:600},interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:c('--muted'),boxWidth:12,font:{family:'IBM Plex Mono',size:11}}}},scales:sc}});
+  else{wchart.data.labels=labels;wchart.data.datasets=ds;wchart.update();}
+}
+
+/* ---------- recognition chart ---------- */
+function renderMetricSel(){
+  $('metric').innerHTML=SCORED.map(x=>`<option value="${x.k}">${x.n} (${x.u})</option>`).join('')+
+    '<option value="dens">Density (load/min) · descriptive</option><option value="comp">Composite · mean % of match ref</option>';
+}
+function drawChart(list,sc){
+  if(!window.Chart) return;
+  const k=$('metric').value, css=getComputedStyle(document.documentElement), c=v=>css.getPropertyValue(v).trim();
+  const col={hit:c('--hit'),neutral:c('--warn'),missed:c('--bad'),match:c('--tX')};
+  const labels=list.map(s=>[DOW[dowOf(s.date)]+' '+s.date.slice(5),TYPES[s.planned]]);
+  const bd=s=>s.planned==='X'?[100,100]:bandOf(planFor(s.date),s.planned);
+  let act,lo,hi,refLine,stat,unit,dec=0;
+  if(k==='comp'){act=sc.map(r=>r.mean==null?null:+r.mean.toFixed(1));lo=list.map(s=>bd(s)[0]);hi=list.map(s=>bd(s)[1]);refLine=list.map(()=>100);stat=sc.map(r=>r.overall);unit='% of match reference';dec=1;}
+  else if(k==='dens'){act=sc.map(r=>r.m.dens??null);lo=null;stat=list.map(s=>s.planned==='X'?'match':null);unit='load / min';dec=2;}
+  else{act=sc.map(r=>r.m[k]??null);lo=list.map((s,i)=>s.planned==='X'?null:sc[i].R[k]*bd(s)[0]/100);hi=list.map((s,i)=>s.planned==='X'?null:sc[i].R[k]*bd(s)[1]/100);refLine=sc.map(r=>r.R[k]);stat=sc.map(r=>r.per[k].g);unit=SCORED.find(x=>x.k===k).u;dec=k==='load'?0:1;}
+  const show=v=>v.map((x,i)=>playN!=null&&i>=playN?null:x);
+  const ds=[];
+  if(lo){ds.push({type:'bar',label:'Planned band',data:lo.map((l,i)=>l==null||l===hi[i]?null:[l,hi[i]]),backgroundColor:'rgba(104,172,229,.16)',borderColor:c('--accent'),borderWidth:{top:1.5,bottom:1.5,left:0,right:0},borderSkipped:false,grouped:false,barPercentage:1,categoryPercentage:.92,order:3},
+                 list.length<2?{type:'line',label:'Match reference',data:refLine,pointStyle:'line',pointRadius:60,pointBorderWidth:1.5,pointBorderColor:c('--muted'),showLine:false,order:1}
+                 :{type:'line',label:'Match reference',data:refLine,borderColor:c('--muted'),borderDash:[6,4],borderWidth:1.2,pointRadius:0,stepped:'middle',fill:false,order:1});}
+  ds.push({type:'bar',label:'Actual',data:show(act),backgroundColor:stat.map(s=>(col[s]||c('--accent'))+'55'),borderColor:stat.map(s=>col[s]||c('--accent')),borderWidth:2,grouped:false,barPercentage:.5,order:2,maxBarThickness:56});
+  const tip={filter:x=>x.dataset.label!=='Planned band',
+    callbacks:{label:x=>` ${x.dataset.label}: ${x.raw==null?'—':fmt(x.raw,dec)} ${unit}`,
+      afterBody:it=>{const i=it[0].dataIndex;const out=[];if(lo&&lo[i]!=null)out.push(`Planned band: ${fmt(lo[i],dec)}–${fmt(hi[i],dec)}`);if(stat[i])out.push('Status: '+stat[i]);return out;}}};
+  const scales={x:{ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}},
+    y:{beginAtZero:true,title:{display:true,text:unit,color:c('--muted')},ticks:{color:c('--muted'),font:{family:'IBM Plex Mono',size:11}},grid:{color:c('--line-soft')}}};
+  if(!chart) chart=new Chart($('chart'),{data:{labels,datasets:ds},options:{maintainAspectRatio:false,animation:{duration:700,easing:'easeOutCubic'},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:tip},scales}});
+  else{chart.data.labels=labels;chart.data.datasets=ds;chart.options.plugins.tooltip=tip;chart.options.scales=scales;chart.update();}
+}
+function play(){const n=sessions.filter(inWeek).length;clearInterval(playT);playN=0;renderSessions();
+  playT=setInterval(()=>{playN++;renderSessions();if(playN>=n){clearInterval(playT);playN=null;}},550);}
+
+/* ---------- upload ---------- */
+const FIELDS=[['date','Date',/date/i,1],['label','Session or drill name',/session|activity|drill|period|tag|segment/i,0],['ath','Athlete',/athlete|player|name/i,0],
+  ['grp','Minute group',/group/i,0],['el','Elapsed minutes',/elapsed|dur|minutes|mins?\b/i,0],['load','Session Load',/load/i,1],['hir','HIR distance',/hir|high.?int|hsr|high.?speed/i,0],
+  ['acc','Accelerations',/acc/i,0],['dec','Decelerations',/dec/i,0],['pmax','% of max speed',/%.*max|max.*%|pct.*max|percent/i,0]];
+// minute-group labels only: High / Medium / Low (or H, Med, Mid…). Position groups such as "Middies" or "Attack" don't count.
+const gnorm=g=>{if(g==null)return null;const s=String(g).trim().toLowerCase();
+  return /^(high|hi|h)\b/.test(s)?'High':/^(medium|med|mid|m)\b/.test(s)?'Medium':/^(low|lo|l)\b/.test(s)?'Low':null;};
+const isWhole=v=>/^whole session$/i.test(String(v??'').trim());
+let queue=[];
+function readFile(f){
+  const rd=new FileReader();
+  rd.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});
+      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true});
+      let h=aoa.findIndex(r=>r.some(c=>/load/i.test(String(c??''))));if(h<0)h=0;
+      const head=aoa[h].map(x=>String(x??'').trim()),body=aoa.slice(h+1).filter(r=>r.some(v=>v!=null&&v!==''));
+      const cols={},taken=new Set();
+      FIELDS.forEach(([k,,re])=>{const i=head.findIndex((c,j)=>!taken.has(j)&&re.test(c)
+        &&!(k==='load'&&/\/\s*min|per.?min|density/i.test(c))
+        &&!(k==='ath'&&/session|drill|team/i.test(c))
+        &&!(k==='label'&&/load|dist|min|acc|dec|hir/i.test(c))
+        &&!(k==='el'&&/per\s*min|\/\s*min|start|end|clock/i.test(c)));cols[k]=i;if(i>=0)taken.add(i);});
+      // PlayerData segment export: one Whole Session row, a Total of Segments row and drill rows per athlete
+      const segCol=head.findIndex(c=>/segment/i.test(c));
+      const isSeg=segCol>=0&&body.some(r=>isWhole(r[segCol]));
+      if(isSeg&&cols.label===segCol){const t=head.findIndex((c,j)=>j!==segCol&&/session.?type|session.?name|activity/i.test(c));cols.label=t;}
+      // only keep a group column if its values are minute groups
+      let grpNote='';
+      if(cols.grp>=0){const vals=body.map(r=>r[cols.grp]).filter(v=>v!=null&&String(v).trim()!=='');
+        if(!vals.length||!vals.every(v=>gnorm(v))){grpNote=`"${head[cols.grp]}" holds ${[...new Set(vals.map(v=>String(v).trim()))].slice(0,4).join(', ')}, not High/Medium/Low minute groups, so it isn't used.`;cols.grp=-1;}}
+      pending={head,body,fname:f.name,segCol};
+      $('mapFields').innerHTML=FIELDS.map(([k,l,,req])=>`<label class="f" for="m_${k}">${l}${req?' *':''}<select id="m_${k}"><option value="-1">—</option>${head.map((c,i)=>`<option value="${i}" ${cols[k]===i?'selected':''}>${esc(c||'Column '+(i+1))}</option>`).join('')}</select></label>`).join('');
+      $('wholeOnlyL').hidden=!isSeg; $('wholeOnly').checked=isSeg; $('combine').checked=false; syncCombine();
+      const det=[];
+      if(isSeg)det.push('PlayerData segment export detected. Only each athlete\'s Whole Session row is used, so drills and Total of Segments aren\'t counted twice.');
+      if(grpNote)det.push(grpNote);
+      det.push('Athletes with no Session Load or a load of 0 (unit not worn, or didn\'t train) are left out of the means.');
+      $('detect').innerHTML=det.map(esc).join('<br>'); $('detect').hidden=false;
+      $('isMatch').checked=/match|game|\bvs\b|\bmd\b(?![-−+])/i.test(f.name);
+      $('mapBox').hidden=false; stat(`Read ${body.length} rows from ${f.name}. Check the matches, then load.`);
+    }catch(err){stat('Could not read '+f.name+'. Save it as .csv or .xlsx and try again.',true);next();}};
+  rd.readAsArrayBuffer(f);
+}
+function syncCombine(){const w=$('wholeOnly').checked&&!$('wholeOnlyL').hidden;$('combine').disabled=w;if(w)$('combine').checked=false;}
+function next(){if(queue.length)readFile(queue.shift());}
+function toISO(v){if(v instanceof Date)return v.toISOString().slice(0,10);if(typeof v==='number')return XLSX.SSF.format('yyyy-mm-dd',v);
+  const d=new Date(v);return isNaN(d)?String(v??'').slice(0,10):d.toISOString().slice(0,10);}
+function commit(){
+  const c={};FIELDS.forEach(([k])=>c[k]=+$('m_'+k).value);
+  if(c.date<0||c.load<0){stat('Pick a Date column and a Session Load column.',true);return;}
+  const wholeOnly=!$('wholeOnlyL').hidden&&$('wholeOnly').checked&&pending.segCol>=0;
+  const combine=!wholeOnly&&$('combine').checked, fileMatch=$('isMatch').checked;
+  const num=(r,k)=>{if(c[k]<0)return null;let v=r[c[k]];if(typeof v==='string')v=v.replace('%','');v=parseFloat(v);return isNaN(v)?null:v;};
+  const ath=new Map();
+  pending.body.forEach((r,ri)=>{if(wholeOnly&&!isWhole(r[pending.segCol]))return;
+    const date=toISO(r[c.date]);if(!/^\d{4}-\d\d-\d\d$/.test(date))return;
+    const label=combine||c.label<0?(fileMatch?'Match':'Practice'):String(r[c.label]??'Practice');
+    const who=c.ath>=0?String(r[c.ath]??'').trim():'row'+ri, key=date+'|'+label+'|'+who;
+    if(!ath.has(key))ath.set(key,{date,label,grp:c.grp>=0?String(r[c.grp]??'').trim():null,load:0,hir:0,acc:0,dec:0,el:0,pmax:null,has:{}});
+    const a=ath.get(key);['load','hir','acc','dec','el'].forEach(k=>{const v=num(r,k);if(v!=null){a[k]+=v;a.has[k]=1;}});
+    const p=num(r,'pmax');if(p!=null)a.pmax=Math.max(a.pmax??0,p<=1.5?p*100:p);
+  });
+  let skipped=0;
+  const ses=new Map();
+  ath.forEach(a=>{if(!a.has.load||!(a.load>0)){skipped++;return;}
+    const k=a.date+'|'+a.label;if(!ses.has(k))ses.set(k,{date:a.date,label:a.label,list:[]});ses.get(k).list.push(a);});
+  const out=[...ses.values()].map(s=>{
+    const el=mean(s.list.map(a=>a.has.el?a.el:null));
+    const agg=l=>{const m={};['load','hir','acc','dec'].forEach(k=>m[k]=mean(l.map(a=>a.has[k]?a[k]:null)));m.dens=el&&m.load!=null?m.load/el:null;return m;};
+    const g={'Whole team':agg(s.list)};
+    ['High','Medium','Low'].forEach(G=>{const l=s.list.filter(a=>gnorm(a.grp)===G);if(l.length)g[G]=agg(l);});
+    const pm=s.list.map(a=>a.pmax).filter(v=>v!=null&&v>0);
+    return {date:s.date,label:s.label,elapsed:el?Math.round(el):null,n:c.ath>=0?s.list.length:null,g,isMatch:fileMatch||/game|match/i.test(s.label),
+      vel:pm.length?{a:pm.filter(v=>v>=90).length,b:pm.filter(v=>v>=85&&v<90).length,c:pm.filter(v=>v<85).length,mean:mean(pm)}:null};
+  }).filter(s=>s.g['Whole team'].load!=null);
+  if(!out.length){stat('No sessions with a date and Session Load were found.',true);return;}
+  if(!$('sampleTag').hidden){sessions=[];$('sampleTag').hidden=true;}
+  out.forEach(o=>{const i=sessions.findIndex(s=>s.date===o.date&&s.label===o.label);if(i>=0)sessions[i]=o;else sessions.push(o);});
+  sessions.sort((a,b)=>a.date.localeCompare(b.date));
+  $('mapBox').hidden=true; stat(`Added ${out.length} ${fileMatch?'match':'training'} session${out.length>1?'s':''} from ${pending.fname}${skipped?` · left out ${skipped} athlete-session${skipped>1?'s':''} with no load`:''}.`);
+  const latest=out.map(o=>o.date).sort().pop();
+  pending=null; renderSelectors(); $('weekSel').value=mondayOf(latest); renderAll(); next();
+}
+function stat(t,e){$('upStatus').textContent=t;$('upStatus').classList.toggle('err',!!e);}
+
+/* ---------- wiring ---------- */
+function rebuild(){custom=false;sessions.forEach(s=>s.manual=false);renderAll();}
+function setPhase(p){phase=p;$('phIn').setAttribute('aria-pressed',p==='in');$('phOff').setAttribute('aria-pressed',p==='off');core=CORES[p][0][0];rebuild();}
+$('phIn').onclick=()=>setPhase('in');$('phOff').onclick=()=>setPhase('off');
+$('md1').onchange=e=>{md1=+e.target.value;if(md2===md1)md2=-1;rebuild();};
+$('md2').onchange=e=>{md2=+e.target.value;rebuild();};
+$('model').onchange=e=>{if(e.target.value!=='__c'){core=e.target.value;rebuild();}};
+$('days').onclick=e=>{const d=e.target.closest('button.day');if(!d)return;const i=+d.dataset.i;week[i]={H:'M',M:'L',L:'O',O:'X',X:'H'}[week[i]];
+  custom=true;sessions.forEach(s=>s.manual=false);followPlan=true;renderAll();};
+$('matrix').addEventListener('change',e=>{const t=e.target,v=parseFloat(t.value);
+  if(t.dataset.use)use[t.dataset.use]=t.checked;
+  else if(t.dataset.r&&!isNaN(v))refFixed[t.dataset.r]=v;
+  else if(t.dataset.b&&!isNaN(v))bands[phase][t.dataset.b][+t.dataset.i]=v;
+  saveCur();assignPlan();renderDays();renderMatrix();renderSessions();});
+$('refMode').onchange=()=>{renderDays();renderMatrix();renderSessions();};
+$('tol').addEventListener('input',renderSessions);
+['grpSel','carry'].forEach(id=>$(id).addEventListener('change',renderSessions));
+$('weekSel').addEventListener('change',e=>{const i=season?season.weeks.findIndex(w=>w.mon===e.target.value):-1;
+  if(i>=0&&i!==season.cur)goWeek(i);else renderSessions();});
+$('log').addEventListener('change',e=>{const i=e.target.dataset.plan;if(i==null)return;sessions[+i].planned=e.target.value;sessions[+i].manual=true;renderDays();renderMatrix();renderSessions();});
+$('metric').onchange=()=>renderSessions();
+$('play').onclick=play;
+$('wholeOnly').onchange=syncCombine;
+const drop=$('drop');drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};
+['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+const take=files=>{queue=[...files];next();};
+drop.addEventListener('drop',e=>take(e.dataTransfer.files));
+$('file').onchange=e=>{take(e.target.files);e.target.value='';};
+$('mapGo').onclick=commit;$('mapCancel').onclick=()=>{pending=null;$('mapBox').hidden=true;stat('');next();};
+$('reset').onclick=()=>{refFixed={...REF0};bands=JSON.parse(JSON.stringify(BANDS0));phase='in';core='H-L-L';md1=4;md2=-1;use={load:true,hir:true,acc:true,dec:true};
+  $('refMode').value='fixed';sessions=sample();$('sampleTag').hidden=false;stat('');$('weekSel').value='';
+  $('phIn').setAttribute('aria-pressed','true');$('phOff').setAttribute('aria-pressed','false');rebuild();};
+
+$('sBuild').onclick=buildSeason;
+$('sWeek').onchange=e=>goWeek(+e.target.value);
+$('sPrev').onclick=()=>goWeek(season.cur-1);$('sNext').onclick=()=>goWeek(season.cur+1);
+$('sCopy').onclick=()=>{if(!season)return;const rest=season.weeks.length-1-season.cur;if(!rest){$('sMsg').textContent='This is the last week.';return;}
+  ask('Copy this week to the '+rest+' week'+(rest>1?'s':'')+' after it? Their plans are replaced.',()=>{
+  saveCur();const b=snap();for(let i=season.cur+1;i<season.weeks.length;i++)Object.assign(season.weeks[i],clone(b));lsSet(SKEY,season);renderAll();$('sMsg').textContent='Copied to '+rest+' later week'+(rest>1?'s':'')+'.';});};
+$('sClear').onclick=()=>ask('Clear the season plan? The weekly model on screen stays.',()=>{season=null;lsSet(SKEY,null);sessions.forEach(s=>s.manual=false);renderAll();});
+$('colorBar').addEventListener('change',e=>{const k=e.target.dataset.col;if(!k)return;dayCol[k]=e.target.value;lsSet(CKEY,dayCol);applyColors();renderColors();renderAll();});
+$('colorBar').addEventListener('click',e=>{if(e.target.id!=='colReset')return;dayCol={...COL0};lsSet(CKEY,null);applyColors();renderColors();renderAll();});
+applyColors();renderColors();
+{const sv=lsGet(SKEY);if(sv&&Array.isArray(sv.weeks)&&sv.weeks.length){season=sv;season.cur=Math.min(season.cur||0,season.weeks.length-1);loadWeek(season.weeks[season.cur]);}}
+renderMetricSel();sessions=sample();renderAll();
+})();
+</script>
+</body>
+</html>

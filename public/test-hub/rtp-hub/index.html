@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Return to Play Hub (Demo) · JARVIS</title><style>html,body{background:#f5f7fb;margin:0}</style></head><body><script>/* 1 Dec 2026: loads app.html (the RTP hub) and adds a Clinic Dashboard tab to its nav. */
+fetch('/test-hub/rtp-hub/app.html',{cache:'no-cache'}).then(function(r){return r.text()}).then(function(h){
+var tab='<a href="/test-hub/rtp-hub/clinic/" style="padding:12px 14px;font-weight:600;color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap">Clinic Dashboard</a>';
+var i=h.indexOf('</nav>');if(i>-1)h=h.slice(0,i)+'  '+tab+'\n'+h.slice(i);
+document.open();document.write(h);document.close();
+}).catch(function(){location.replace('/test-hub/rtp-hub/app.html')});</script></body></html>
