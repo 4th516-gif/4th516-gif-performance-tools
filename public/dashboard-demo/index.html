@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Demo · JARVIS (sample data)</title>
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+button,select{font:inherit;color:inherit;cursor:pointer}
+.intro{margin-bottom:12px}
+.chip{font:500 11px var(--mono);padding:2px 9px;border-radius:999px;background:var(--in);color:var(--soft);white-space:nowrap}
+.demo{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.note{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px dashed rgba(242,179,107,.55);border-radius:12px;color:#E9D3B4;font-size:13px;background:rgba(242,179,107,.06)}
+.lbl{font:500 11px var(--mono);color:var(--muted);padding:0 2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--side)}
+.grow{flex:1}
+select{min-height:36px;padding:0 30px 0 12px;border:1px solid var(--line2);border-radius:999px;background:#1A1E24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C9D3E0' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;appearance:none;-webkit-appearance:none;color:var(--ink);font-size:13px}
+select option,select optgroup{background:#15181D;color:#EEF1F5}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:#1A1E24}
+.seg button{min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.btn{min-height:34px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:#1A1E24;font-size:13px}.btn:hover{background:#232830}
+.wrap2{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.src{flex:1 1 250px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--side);display:flex;flex-direction:column;gap:12px}
+.srch,.bh{display:flex;justify-content:space-between;align-items:center;gap:8px}.srch h2,.bh h2{margin:0;font-size:15px;font-weight:600}
+.sb{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.st b{font-size:13.5px}
+.api{display:inline-flex;align-items:center;gap:6px;font:500 10.5px var(--mono);color:var(--good);white-space:nowrap}.api i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.fl{display:flex;flex-wrap:wrap;gap:6px}
+.fd{display:inline-flex;align-items:center;text-decoration:none;min-height:32px;padding:0 11px;border:1px solid rgba(104,172,229,.45);border-radius:999px;background:rgba(104,172,229,.08);color:#EEF1F5;font-size:12.5px;cursor:grab}
+.fd:hover{background:rgba(104,172,229,.2)}
+.hint{margin:0;font-size:12px;color:var(--muted)}
+.board{flex:999 1 600px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
+.tile2{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--side);min-width:0}
+.tile2.dragging{opacity:.4}.tile2.over,.drop.over{border-color:var(--accent);box-shadow:0 0 0 2px rgba(104,172,229,.35)}
+.th{display:flex;align-items:center;gap:6px}
+.grip{color:var(--dim);cursor:grab;font-size:12px;letter-spacing:-2px}
+.tt{flex:1;min-width:0;display:flex;flex-direction:column}.tt b{font-size:13.5px}.tt span{font-size:11.5px;color:var(--muted)}
+.dm{font:500 9.5px var(--mono);color:var(--warn);border:1px solid rgba(242,179,107,.6);border-radius:999px;padding:0 6px}
+.ic{width:28px;height:28px;border:1px solid var(--line2);border-radius:8px;background:#1A1E24;color:var(--soft);font-size:14px;line-height:1}
+.ic:disabled{opacity:.35;cursor:default}
+.ty{display:flex;gap:2px;padding:2px;border-radius:10px;background:#1A1E24;width:max-content;max-width:100%;flex-wrap:wrap}
+.ty button{min-height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:12px}
+.ty button[aria-pressed=true]{background:var(--in);color:#fff;box-shadow:inset 0 0 0 1px rgba(104,172,229,.6)}
+.vb svg{display:block;width:100%;height:52px}.vb .tsv{height:130px}
+.kpi{display:flex;align-items:baseline;gap:8px}.kpi b{font:600 30px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{color:var(--muted);font-size:12px}
+.dl{font:500 12px var(--mono);margin:4px 0 6px}
+.hb{display:flex;flex-direction:column;gap:8px}
+.hr{display:grid;grid-template-columns:84px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:12.5px}
+.tr{height:12px;border-radius:6px;background:#1A1E24;overflow:hidden}.tr i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.mono2{font:500 12px var(--mono);color:var(--soft);text-align:right}
+.cap2{font-size:11.5px;color:var(--muted);margin-top:6px}
+.ld{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:n}
+.ld li{display:grid;grid-template-columns:22px minmax(0,1fr) auto 64px;gap:6px;align-items:center;font-size:13px;padding:5px 8px;border-radius:8px;background:#1A1E24;counter-increment:n}
+.ld li::before{content:counter(n);font:500 11px var(--mono);color:var(--dim)}
+.ld li b{text-align:right;font-variant-numeric:tabular-nums}
+.drop{display:grid;place-items:center;min-height:150px;border:1.5px dashed var(--line2);border-radius:14px;color:var(--muted);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Dashboard Demo · vision, sample data</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/" aria-current="page">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/">All Tools</a></nav>
+<main>
+  <div class="intro"><h1>Dashboard Demo <i class="tg s" style="vertical-align:6px">Sample</i></h1>
+    <p class="lede">Where this project is heading: every data source connected by API, so anyone on staff can build the view they need by dragging metrics onto a dashboard, for any of the 22 teams. Nothing here is connected yet.</p></div>
+  <div class="note" role="note"><span class="chip demo">SAMPLE</span><span>Vision demo. The "connected" sources are simulated and every number is generated. Drag a metric onto the board, or click it to add.</span></div>
+
+  <div class="bar" role="group" aria-label="Dashboard controls">
+    <label class="lbl" for="team">TEAM</label><select id="team"></select>
+    <span class="lbl">WINDOW</span><div class="seg" id="win"><button type="button" data-w="7" aria-pressed="true">7 days</button><button type="button" data-w="28" aria-pressed="false">28 days</button></div>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="reset">Reset layout</button><button type="button" class="btn" id="clear">Clear board</button>
+  </div>
+
+  <div class="wrap2">
+    <aside class="src" aria-label="Data sources">
+      <div class="srch"><h2>Data sources</h2><span class="tg s">Simulated</span></div>
+      <div id="sources"></div>
+      <p class="hint">Drag a metric onto the board, or press it to add a tile. Change a tile's chart with the buttons on it.</p>
+    </aside>
+    <section class="board" aria-label="Dashboard board">
+      <div class="bh"><h2 id="bt">Board</h2><span class="tg s">Sample data</span></div>
+      <div id="tiles" class="tiles2"></div>
+      <div id="live" class="sr" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<footer class="mono">Vision demo · sample data · no live API connections yet</footer>
+<script>
+(function(){
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%2147483647;return h}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var TEAMS=[['M','mbase','Baseball',['PIT','INF','OF']],['M','mbb','Basketball',['Guard','Wing','Post']],['M','mxc','Cross Country',['Top 7','Reserve','First-year']],['M','mfen','Fencing',['Foil','Épée','Sabre']],['M','fb','Football',['OL·DL','Skill','LB·TE']],['M','mlax','Lacrosse',['ATT','MID','DEF']],['M','msoc','Soccer',['FWD','MID','DEF']],['M','mswim','Swimming',['Sprint','Distance','IM·Stroke']],['M','mten','Tennis',['1–3 singles','4–6 singles','Reserve']],['M','mtf','Track & Field',['Sprints','Distance','Jumps·Throws']],['M','mwp','Water Polo',['Perimeter','Center','GK']],['M','mwr','Wrestling',['Light','Middle','Heavy']],
+ ['W','wbb','Basketball',['Guard','Wing','Post']],['W','wxc','Cross Country',['Top 7','Reserve','First-year']],['W','wfen','Fencing',['Foil','Épée','Sabre']],['W','fh','Field Hockey',['FWD','MID','DEF']],['W','wlax','Lacrosse',['ATT','MID','DEF']],['W','wsoc','Soccer',['FWD','MID','DEF']],['W','wswim','Swimming',['Sprint','Distance','IM·Stroke']],['W','wten','Tennis',['1–3 singles','4–6 singles','Reserve']],['W','wtf','Track & Field',['Sprints','Distance','Jumps·Throws']],['W','wvb','Volleyball',['Pins','Middles','Back row']]];
+var SRC=[['PlayerData GPS','gps',[['dist','Distance','yd',4000,7500,0],['hsr','High-speed running','yd',300,1000,0],['spr','Sprint efforts','',2,20,0],['top','Top speed','mph',15,21,1],['pl','Player load','AU',300,700,0]]],
+ ['VALD ForceDecks','fd',[['cmj','CMJ height','cm',28,45,1],['rsi','RSImod','',.3,.65,2]]],
+ ['VALD NordBord','nb',[['nord','Nordic peak force','N',280,470,0],['asy','L–R asymmetry','%',0,20,1,1]]],
+ ['SmartSpeed','ss',[['s10','10 yd split','s',1.55,1.9,2,1],['fly','Fly 10 yd','s',1.0,1.25,2,1]]],
+ ['sRPE + wellness','rpe',[['srpe','sRPE load','AU',200,900,0],['well','Wellness score','/25',12,24,0]]],
+ ['Box scores','box',[['min','Minutes played','min',0,60,0],['pts','Points','',0,5,1]]]];
+var F={};SRC.forEach(function(s){s[2].forEach(function(f){F[f[0]]={k:f[0],n:f[1],u:f[2],lo:f[3],hi:f[4],d:f[5],low:!!f[6],src:s[0]}})});
+var DEF=[['dist','kpi'],['hsr','bars'],['cmj','trend'],['nord','lead'],['srpe','kpi'],['s10','bars']];
+var S={team:'wlax',win:7,tiles:[],id:0};
+function reset(){S.tiles=DEF.map(function(d){return {id:++S.id,k:d[0],v:d[1]}})}
+function team(){return TEAMS.filter(function(t){return t[1]===S.team})[0]}
+function data(k){var f=F[k],T=team(),r=rng(hash(S.team+k+S.win)),n=({fb:30,mbase:24,mtf:26,wtf:26,mxc:16,wxc:16,mten:10,wten:10,mfen:14,wfen:14})[S.team]||20,ath=[];
+ for(var i=0;i<n;i++){var g=T[3][i%3],gb=[.92,1.06,.98][i%3];ath.push({n:'Athlete '+String(i+1).padStart(2,'0'),g:g,v:Math.max(f.lo,Math.min(f.hi,(f.lo+(f.hi-f.lo)*(.25+.5*r()))*gb))})}
+ var days=[],base=ath.reduce(function(s,a){return s+a.v},0)/n;for(var d=0;d<S.win;d++)days.push(base*(.9+.2*r()));
+ return {ath:ath,days:days,avg:base,prev:base*(.94+.12*r())}}
+function fmt(v,d){return d===0?Math.round(v).toLocaleString('en-US'):v.toFixed(d)}
+function vis(t){var f=F[t.k],D=data(t.k),W=300,H=130;
+ if(t.v==='kpi'){var ch=(D.avg-D.prev)/D.prev*100,good=f.low?ch<0:ch>0,mn=Math.min.apply(null,D.days),mx=Math.max.apply(null,D.days),pts=D.days.map(function(v,i){return (i/(D.days.length-1)*W).toFixed(1)+','+(48-(v-mn)/(mx-mn||1)*40).toFixed(1)}).join(' ');
+  return '<div class="kpi"><b>'+fmt(D.avg,f.d)+'</b><span>'+esc(f.u)+' team avg</span></div><div class="dl" style="color:'+(good?'var(--good)':'var(--warn)')+'">'+(ch>=0?'+':'')+ch.toFixed(1)+'% vs prior '+S.win+' days</div><svg viewBox="0 0 '+W+' 52" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="#68ACE5" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+ if(t.v==='bars'){var G=team()[3],av=G.map(function(g){var a=D.ath.filter(function(x){return x.g===g});return a.reduce(function(s,x){return s+x.v},0)/a.length}),mx2=Math.max.apply(null,av);
+  return '<div class="hb">'+G.map(function(g,i){return '<div class="hr"><span>'+esc(g)+'</span><span class="tr"><i style="width:'+(av[i]/mx2*100).toFixed(1)+'%"></i></span><span class="mono2">'+fmt(av[i],f.d)+'</span></div>'}).join('')+'</div><div class="cap2">Average by group'+(f.u?' ('+esc(f.u)+')':'')+'</div>'}
+ if(t.v==='trend'){var mn3=Math.min.apply(null,D.days)*.97,mx3=Math.max.apply(null,D.days)*1.03,P=D.days.map(function(v,i){return [i/(D.days.length-1)*W,H-10-(v-mn3)/(mx3-mn3)*(H-24)]});
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="tsv" role="img" aria-label="'+esc(f.n)+' team average by day"><path d="M0 '+(H-10)+' L'+P.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L')+' L'+W+' '+(H-10)+' Z" fill="rgba(104,172,229,.18)"/><polyline points="'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#68ACE5" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="cap2">Team average by day · last '+S.win+' days</div>'}
+ var top=D.ath.slice().sort(function(a,b){return f.low?a.v-b.v:b.v-a.v}).slice(0,5);
+ return '<ol class="ld">'+top.map(function(a){return '<li><span>'+a.n+'</span><span class="mono2">'+esc(a.g)+'</span><b>'+fmt(a.v,f.d)+'</b></li>'}).join('')+'</ol><div class="cap2">Top 5'+(f.low?' (lower is better)':'')+'</div>'}
+var TYPES=[['kpi','KPI'],['bars','Bars'],['trend','Trend'],['lead','Leaders']];
+function renderSources(){document.getElementById('sources').innerHTML=SRC.map(function(s){return '<div class="sb"><div class="st"><b>'+esc(s[0])+'</b><span class="api"><i></i>API · simulated</span></div><div class="fl">'+s[2].map(function(f){return '<a class="fd" href="#add-'+f[0]+'" role="button" draggable="true" data-k="'+f[0]+'" aria-label="Add '+esc(f[1])+' tile">'+esc(f[1])+'</a>'}).join('')+'</div></div>'}).join('')}
+function renderTiles(){var T=team();document.getElementById('bt').textContent=(T[0]==='M'?"Men's ":"Women's ")+T[2]+' board';
+ var h=S.tiles.map(function(t,i){var f=F[t.k];return '<article class="tile2" draggable="true" data-id="'+t.id+'" aria-label="'+esc(f.n)+' tile"><div class="th"><span class="grip" aria-hidden="true">⋮⋮</span><div class="tt"><b>'+esc(f.n)+'</b><span>'+esc(f.src)+'</span></div><span class="dm">SAMPLE</span><button type="button" class="ic" data-mv="-1" data-id="'+t.id+'" aria-label="Move '+esc(f.n)+' earlier"'+(i?'':' disabled')+'>‹</button><button type="button" class="ic" data-mv="1" data-id="'+t.id+'" aria-label="Move '+esc(f.n)+' later"'+(i<S.tiles.length-1?'':' disabled')+'>›</button><button type="button" class="ic" data-rm="'+t.id+'" aria-label="Remove '+esc(f.n)+'">×</button></div><div class="ty" role="group" aria-label="Chart type">'+TYPES.map(function(y){return '<button type="button" data-ty="'+y[0]+'" data-id="'+t.id+'" aria-pressed="'+(t.v===y[0])+'">'+y[1]+'</button>'}).join('')+'</div><div class="vb">'+vis(t)+'</div></article>'}).join('');
+ h+='<div class="drop" id="drop">Drop a metric here</div>';document.getElementById('tiles').innerHTML=h}
+function say(m){document.getElementById('live').textContent=m}
+function add(k,before){var t={id:++S.id,k:k,v:F[k].low?'lead':'kpi'};var i=before?S.tiles.findIndex(function(x){return x.id===before}):-1;if(i<0)S.tiles.push(t);else S.tiles.splice(i,0,t);renderTiles();say(F[k].n+' added')}
+var sel=document.getElementById('team');sel.innerHTML='<optgroup label="Men">'+TEAMS.filter(function(t){return t[0]==='M'}).map(function(t){return '<option value="'+t[1]+'">Men\'s '+t[2]+'</option>'}).join('')+'</optgroup><optgroup label="Women">'+TEAMS.filter(function(t){return t[0]==='W'}).map(function(t){return '<option value="'+t[1]+'">Women\'s '+t[2]+'</option>'}).join('')+'</optgroup>';sel.value=S.team;
+sel.addEventListener('change',function(){S.team=sel.value;renderTiles()});
+document.getElementById('win').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.win=+b.getAttribute('data-w');[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});renderTiles()});
+document.getElementById('reset').addEventListener('click',function(){reset();renderTiles();say('Layout reset')});
+document.getElementById('clear').addEventListener('click',function(){S.tiles=[];renderTiles();say('Board cleared')});
+document.addEventListener('click',function(e){var a=e.target.closest('a.fd');if(a){e.preventDefault();add(a.getAttribute('data-k'));return}var b=e.target.closest('button');if(!b)return;
+ var id=+b.getAttribute('data-id');
+ if(b.hasAttribute('data-rm')){id=+b.getAttribute('data-rm');S.tiles=S.tiles.filter(function(t){return t.id!==id});renderTiles();say('Tile removed');return}
+ if(b.hasAttribute('data-ty')){S.tiles.forEach(function(t){if(t.id===id)t.v=b.getAttribute('data-ty')});renderTiles();var nb=document.querySelector('[data-ty="'+b.getAttribute('data-ty')+'"][data-id="'+id+'"]');if(nb)nb.focus();return}
+ if(b.hasAttribute('data-mv')){var i=S.tiles.findIndex(function(t){return t.id===id}),j=i+ +b.getAttribute('data-mv');if(j<0||j>=S.tiles.length)return;var x=S.tiles.splice(i,1)[0];S.tiles.splice(j,0,x);renderTiles();var nb2=document.querySelector('[data-mv="'+b.getAttribute('data-mv')+'"][data-id="'+id+'"]');if(nb2&&!nb2.disabled)nb2.focus();return}});
+var drag=null;
+document.addEventListener('dragstart',function(e){var f=e.target.closest&&e.target.closest('.fd'),t=e.target.closest&&e.target.closest('.tile2');if(f){drag={k:f.getAttribute('data-k')}}else if(t){drag={id:+t.getAttribute('data-id')};t.classList.add('dragging')}else return;e.dataTransfer.effectAllowed='copyMove';try{e.dataTransfer.setData('text/plain','jarvis')}catch(x){}});
+document.addEventListener('dragend',function(){drag=null;document.querySelectorAll('.dragging,.over').forEach(function(x){x.classList.remove('dragging','over')})});
+document.addEventListener('dragover',function(e){if(!drag)return;var z=e.target.closest&&e.target.closest('.tile2,.drop,#tiles');if(!z)return;e.preventDefault();document.querySelectorAll('.over').forEach(function(x){x.classList.remove('over')});var t=e.target.closest('.tile2,.drop');if(t)t.classList.add('over')});
+document.addEventListener('drop',function(e){if(!drag)return;var z=e.target.closest&&e.target.closest('#tiles');if(!z)return;e.preventDefault();var t=e.target.closest('.tile2'),before=t?+t.getAttribute('data-id'):0;
+ if(drag.k){add(drag.k,before)}else if(drag.id&&drag.id!==before){var i=S.tiles.findIndex(function(x){return x.id===drag.id}),x=S.tiles.splice(i,1)[0],j=before?S.tiles.findIndex(function(y){return y.id===before}):S.tiles.length;S.tiles.splice(j<0?S.tiles.length:j,0,x);renderTiles();say(F[x.k].n+' moved')}drag=null});
+document.addEventListener('keydown',function(e){var a=e.target.closest&&e.target.closest('a.fd');if(a&&e.key===' '){e.preventDefault();add(a.getAttribute('data-k'))}});
+reset();renderSources();renderTiles();
+})();
+</script>
+</body>
+</html>

@@ -1,2 +1,9 @@
 __pycache__/
 node_modules/
+
+# Private: named athletes and an internal manual. This repository is public, so these
+# files are never committed. private-files.json lists them with checksums.
+/public/match-stats/data/
+/public/intern-ed/*.docx
+/private/
+/dist/

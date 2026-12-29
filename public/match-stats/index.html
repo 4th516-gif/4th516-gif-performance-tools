@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Match Stats · JARVIS</title>
+<style>
+:root{--ink:#EAF2FB;--muted:#9DB1C9;--line:rgba(255,255,255,.12);--accent:#8CC4F0;--us:#3F97E0;--opp:#CF7B2A;--good:#6FD3A2;--bad:#F59A92;--warn:#F2B36B;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#0B1A33;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vw 40vw at 12% 8%,rgba(0,45,114,.55),transparent 70%),radial-gradient(45vw 45vw at 92% 70%,rgba(104,172,229,.12),transparent 70%);filter:blur(30px)}
+.mono{font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--muted)}
+header.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+header.bar a{color:#9FD0F7;text-decoration:none}
+header.bar b{font-family:var(--mono);letter-spacing:.3em;font-size:16px}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
+h1{margin:0 0 4px;font-size:clamp(26px,4vw,36px);font-weight:600;color:#fff}
+h2{margin:0 0 4px;font-size:18px;font-weight:600;color:#fff}
+h3{margin:0 0 8px;font-size:15px;font-weight:600;color:#fff}
+.lede{color:var(--muted);margin:0 0 20px;max-width:780px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.panel{border-radius:24px;padding:18px 20px;background:rgba(255,255,255,.055);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 28px rgba(0,0,0,.28);margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+select,input[type=number]{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;min-height:38px;max-width:100%}
+input[type=number]{width:92px}
+select option{background:#13264A;color:#EAF2FB}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill,button.btn{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 15px;min-height:38px;cursor:pointer;transition:background .2s,border-color .2s}
+.pill:hover,button.btn:hover{background:rgba(255,255,255,.13)}
+.pill[aria-pressed=true],.pill[aria-selected=true]{background:linear-gradient(145deg,rgba(0,45,114,.9),rgba(32,92,160,.7) 60%,rgba(104,172,229,.45));border-color:rgba(140,196,240,.6);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 16px}
+.status{margin:12px 2px 0;line-height:1.9}
+.status b{color:#fff;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{border-radius:20px;padding:14px 16px;background:rgba(255,255,255,.045);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-size:28px;font-weight:600;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.two>.panel{margin-bottom:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;position:sticky;top:0}
+th.l,td.l{text-align:left}
+td.name{color:#fff;font-weight:600}
+th button{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;color:inherit}
+th button:hover,th[aria-sort] button{color:#fff}
+tr.click{cursor:pointer}
+tr.click:hover td{background:rgba(255,255,255,.05)}
+td.sel,th.sel{background:rgba(63,151,224,.14)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;padding:1px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#CFE4F7}
+.tag.W{border-color:rgba(111,211,162,.6);color:var(--good)}
+.tag.L{border-color:rgba(245,154,146,.6);color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:0;border-top:2px dashed var(--ink);border-radius:0;vertical-align:4px}
+svg.ch{display:block;width:100%;height:auto;min-width:520px}
+svg text{font:11px system-ui,sans-serif;fill:var(--muted)}
+svg .g{stroke:rgba(255,255,255,.10);stroke-width:1}
+svg .hit{fill:transparent}
+svg .hit:hover,svg .hit:focus{fill:rgba(255,255,255,.07);outline:none}
+.share{display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);min-width:120px;gap:2px}
+.share i{display:block;background:var(--us)}.share i+i{background:var(--opp)}
+img.lg{object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px}
+.callout{border-left:3px solid var(--accent);padding:8px 14px;background:rgba(140,196,240,.08);border-radius:0 14px 14px 0;font-size:14px;margin:0 0 12px}
+.callout b{color:#fff}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#13264A;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 11px;font-size:12.5px;box-shadow:0 10px 24px rgba(0,0,0,.45);max-width:260px;display:none;white-space:pre-line}
+a{color:#9FD0F7}
+ul.plain{margin:6px 0;padding-left:18px;font-size:14px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 36px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body>
+<header class="bar"><a href="/" class="mono">‹ JARVIS hub</a><b>MATCH STATS</b><span class="mono">Pilot · v0.2</span></header>
+<main>
+  <h1>Match Stats</h1>
+  <p class="lede">Game-by-game stats from the box scores posted on the team website: team trends, player leaders, individual game logs with an over/under line, and single-game read-outs. Pick a sport to start.</p>
+  <section class="panel" aria-label="Filters">
+    <div class="fld" style="margin-bottom:12px"><span>Sport</span><div class="pills" id="sports"></div></div>
+    <div class="row">
+      <label class="fld"><span>Stat table</span><select id="grp"></select></label>
+      <label class="fld"><span>Stat</span><select id="stat"></select></label>
+      <label class="fld"><span>Position</span><select id="pos"></select></label>
+      <div class="fld"><span>Games counted</span><div class="pills" id="scope"></div></div>
+    </div>
+    <p class="status mono" id="status" aria-live="polite">Loading…</p>
+  </section>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Views"></nav>
+  <div id="view"></div>
+</main>
+<footer class="mono">Fixed code · no AI calls · public box-score data only · nothing you load is kept between visits</footer>
+<div id="tip" role="status"></div>
+<script>
+"use strict";
+/* ============ engine: pure functions, no page access ============ */
+const E = {
+  defsFor(grp, rows){
+    const seen = new Set(); rows.forEach(r => Object.keys(r.s).forEach(k => seen.add(k)));
+    const L = grp.labels || {}, low = new Set(grp.lower_better || []), mx = new Set(grp.max || []), sums = grp.sums || [], defs = [];
+    const add = d => { if (!defs.some(x => x.key === d.key)) defs.push(d); };
+    [...(grp.headline || []), ...seen].forEach(k => {
+      const sm = sums.find(s => s.key === k);
+      if (sm) add({key:k, label:sm.label, type:"sum", terms:sm.terms});
+      else if (seen.has(k)) add({key:k, label:L[k] || k, type: mx.has(k) ? "max" : "count", lower: low.has(k)});
+    });
+    sums.forEach(sm => add({key:sm.key, label:sm.label, type:"sum", terms:sm.terms}));
+    (grp.ratios || []).forEach(r => add({key:r.key, label:r.label, type:"ratio", num:r.num, minus:r.minus, den:r.den, scale:r.scale || 1, fmt:r.fmt || "pct", lower:!!r.lower_better}));
+    return defs;
+  },
+  numer(d, s){ return d.num.reduce((t,k) => t + (s[k] || 0), 0) - (d.minus || []).reduce((t,k) => t + (s[k] || 0), 0); },
+  gameVal(d, s){
+    if (d.type === "sum") return Object.entries(d.terms).reduce((t,[k,w]) => t + w * (s[k] || 0), 0);
+    if (d.type === "ratio"){ const den = d.den.reduce((t,k) => t + (s[k] || 0), 0); return den ? E.numer(d, s) / den * d.scale : null; }
+    return s[d.key] || 0;
+  },
+  agg(d, list){            // ratios come from summed parts, never from averaging per-game ratios
+    if (!list.length) return null;
+    if (d.type === "ratio"){ const den = list.reduce((t,s) => t + d.den.reduce((a,k) => a + (s[k] || 0), 0), 0); return den ? list.reduce((t,s) => t + E.numer(d, s), 0) / den * d.scale : null; }
+    if (d.type === "max") return Math.max(...list.map(s => s[d.key] || 0));
+    return list.reduce((t,s) => t + E.gameVal(d, s), 0);
+  },
+  perGame(d, list){ const a = E.agg(d, list); return a == null ? null : (d.type === "ratio" || d.type === "max") ? a : a / list.length; },
+  mean(a){ return a.length ? a.reduce((t,x) => t + x, 0) / a.length : null; },
+  median(a){ if (!a.length) return null; const b = [...a].sort((x,y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2; },
+  sd(a){ if (a.length < 2) return null; const m = E.mean(a); return Math.sqrt(a.reduce((t,x) => t + (x-m)*(x-m), 0) / (a.length - 1)); },
+  scopeGames(games, scope){
+    if (scope === "home") return games.filter(g => g.venue === "home");
+    if (scope === "away") return games.filter(g => g.venue !== "home");
+    if (scope === "W" || scope === "L") return games.filter(g => g.result === scope);
+    if (scope === "last5") return games.slice(-5);
+    return games;
+  },
+  defaultLine(d, vals){
+    const v = vals.filter(x => x != null); if (!v.length) return 0;
+    const m = E.mean(v);
+    if (d.type === "ratio"){ const q = d.fmt === "pct" || d.fmt === "dec3" ? 1000 : d.fmt === "dec2" ? 100 : 10; return Math.round(m * q) / q; }
+    return Math.floor(m) + 0.5;
+  },
+  hit(vals, line){
+    const v = vals.filter(x => x != null), over = v.filter(x => x > line).length, l5 = v.slice(-5);
+    let run = 0, side = null;
+    for (let i = v.length - 1; i >= 0; i--){ const s = v[i] > line ? "over" : "under"; if (side == null) side = s; if (s !== side) break; run++; }
+    return {n:v.length, over, pct: v.length ? over / v.length : null, l5n:l5.length, l5over:l5.filter(x => x > line).length, run, side};
+  },
+  wlSplit(games, series){   // series: [{label, vals:[per game aligned to games]}]
+    const W = [], L = []; games.forEach((g,i) => (g.result === "W" ? W : g.result === "L" ? L : []).push(i));
+    return {nW:W.length, nL:L.length, rows: series.map(s => {
+      const w = W.map(i => s.vals[i]).filter(x => x != null), l = L.map(i => s.vals[i]).filter(x => x != null);
+      const mw = E.mean(w), ml = E.mean(l), sw = E.sd(w), sl = E.sd(l);
+      let d = null;
+      if (sw != null && sl != null){ const sp = Math.sqrt(((w.length-1)*sw*sw + (l.length-1)*sl*sl) / (w.length + l.length - 2)); d = sp ? (mw - ml) / sp : null; }
+      return {label:s.label, mw, ml, diff: mw != null && ml != null ? mw - ml : null, d};
+    })};
+  },
+  fmt(d, v, avg){
+    if (v == null || Number.isNaN(v)) return "–";
+    if (d && d.type === "ratio") return d.fmt === "pct" ? (v * 100).toFixed(1) + "%" : v.toFixed(d.fmt === "dec3" ? 3 : d.fmt === "dec2" ? 2 : 1);
+    if (avg) return v.toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  }
+};
+
+/* ============ page ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S = {cfg:null, index:[], sport:null, data:null, sp:null, grp:null, stat:null, scope:"all", tab:"team", player:null, game:null, mode:"total", line:null, tstat:"__score", sort:null, minGP:1, pos:""};
+const TABS = [["team","Team"],["leaders","Leaders"],["player","Player log"],["game","Game"],["data","Data & updates"]];
+const SCOPES = [["all","All"],["home","Home"],["away","Away"],["W","Wins"],["L","Losses"],["last5","Last 5"]];
+const getJSON = async u => { const r = await fetch(u, {cache:"no-store"}); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
+const dshort = iso => { const [y,m,d] = iso.split("-"); return +m + "/" + +d; };
+const abbr = n => { const w = n.replace(/[^A-Za-z& ]/g, "").split(/\s+/).filter(x => !/^(and|of|the|at|&)$/i.test(x)); return (w.length > 1 ? w.map(x => x[0]).join("").slice(0,4) : n.slice(0,4)).toUpperCase(); };
+const gameTip = g => (g.venue === "home" ? "vs " : "at ") + g.opponent + " · " + dshort(g.date) + "\n" + g.result + " " + g.pf + "–" + g.pa;
+
+function posOf(r){ const x = (S.data.roster || {})[r.p]; return (x && x.pos) || r.bpos || ""; }
+function numOf(r){ const x = (S.data.roster || {})[r.p]; return r.n || (x && x.n) || ""; }
+function posTokens(p){ return String(p || "").split(/[\/,]/).map(x => x.trim()).filter(Boolean); }
+function logo(path, px, alt){ return path ? `<img class="lg" src="${esc(S.cfg.team.site + path)}?width=${px * 2}&height=${px * 2}" width="${px}" height="${px}" alt="${esc(alt || "")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; }
+function grpCfg(){ return S.sp.groups.find(g => g.id === S.grp); }
+function grpRowsAll(){ return S.data.rows.filter(r => r.grp === S.grp); }
+function grpRows(){ const a = grpRowsAll(); return S.pos ? a.filter(r => posTokens(posOf(r)).includes(S.pos)) : a; }
+function defs(){ return E.defsFor(grpCfg(), grpRowsAll()); }
+function def(){ const d = defs(); return d.find(x => x.key === S.stat) || d[0]; }
+function games(){ return E.scopeGames(S.data.games, S.scope); }
+
+async function boot(){
+  try {
+    S.cfg = await getJSON("sports.config.json");
+    S.index = (await getJSON("data/index.json")).sports;
+  } catch (e){ $("#status").textContent = "Could not load the stats files (" + e.message + "). Open this page from the tools site, not as a saved file."; return; }
+  readHash();
+  $("#tabs").innerHTML = TABS.map(([k,l]) => `<button class="pill" role="tab" data-tab="${k}">${l}</button>`).join("");
+  $("#scope").innerHTML = SCOPES.map(([k,l]) => `<button class="pill" data-scope="${k}">${l}</button>`).join("");
+  $("#sports").innerHTML = S.index.map(x => `<button class="pill" data-sport="${x.sport}">${esc(x.label)}</button>`).join("");
+  document.addEventListener("click", onClick); document.addEventListener("change", onChange);
+  await loadSport(S.sport && S.index.some(x => x.sport === S.sport) ? S.sport : S.index[0].sport, true);
+}
+async function loadSport(id, keep){
+  S.sport = id; S.sp = S.cfg.sports[id];
+  try { S.data = await getJSON("data/" + id + ".json"); } catch (e){ $("#status").textContent = "No data file for this sport yet."; return; }
+  useData(keep);
+}
+function useData(keep){
+  const gs = S.sp.groups.filter(g => !g.roster && S.data.rows.some(r => r.grp === g.id));
+  if (!keep || !gs.some(g => g.id === S.grp)){ S.grp = gs[0].id; S.stat = null; if (!keep) S.pos = ""; S.player = null; S.game = null; S.line = null; S.sort = null; S.tstat = "__score"; }
+  $("#grp").innerHTML = gs.map(g => `<option value="${g.id}">${esc(g.label)}</option>`).join(""); $("#grp").value = S.grp;
+  fillStats(); fillPos(); render();
+}
+function fillPos(){
+  const c = new Map(); new Map(grpRowsAll().map(r => [r.p, posOf(r)])).forEach(p => posTokens(p).forEach(t => c.set(t, (c.get(t) || 0) + 1)));
+  if (!c.has(S.pos)) S.pos = "";
+  $("#pos").innerHTML = `<option value="">All positions</option>` + [...c.entries()].sort((a,b) => b[1] - a[1]).map(([k,n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join(""); $("#pos").value = S.pos;
+  $("#pos").closest("label").style.display = c.size ? "" : "none";
+}
+function fillStats(){
+  const d = defs(); if (!d.some(x => x.key === S.stat)) S.stat = d[0].key;
+  $("#stat").innerHTML = d.map(x => `<option value="${esc(x.key)}">${esc(x.label)}${x.label === x.key ? "" : " (" + esc(x.key) + ")"}</option>`).join(""); $("#stat").value = S.stat;
+}
+function onClick(e){
+  const b = e.target.closest("[data-sport],[data-tab],[data-scope],[data-mode],[data-sort],[data-player],[data-csv],[data-gamerow]"); if (!b) return;
+  if (b.dataset.sport) return loadSport(b.dataset.sport);
+  if (b.dataset.tab) S.tab = b.dataset.tab;
+  if (b.dataset.scope) S.scope = b.dataset.scope;
+  if (b.dataset.mode) S.mode = b.dataset.mode;
+  if (b.dataset.sort){ const k = b.dataset.sort; S.sort = S.sort && S.sort.k === k ? {k, dir:-S.sort.dir} : {k, dir:-1}; }
+  if (b.dataset.player){ S.player = b.dataset.player; S.tab = "player"; S.line = null; }
+  if (b.dataset.gamerow){ S.game = b.dataset.gamerow; S.tab = "game"; }
+  if (b.dataset.csv) return csv(b.dataset.csv);
+  render(); if (b.dataset.player || b.dataset.gamerow) window.scrollTo({top: $("#tabs").offsetTop - 10});
+}
+function onChange(e){
+  const t = e.target;
+  if (t.id === "grp"){ S.grp = t.value; S.stat = null; S.player = null; S.line = null; S.sort = null; fillStats(); fillPos(); }
+  else if (t.id === "pos"){ S.pos = t.value; S.player = null; S.line = null; }
+  else if (t.id === "stat"){ S.stat = t.value; S.line = null; }
+  else if (t.id === "player"){ S.player = t.value; S.line = null; }
+  else if (t.id === "line"){ S.line = t.value === "" ? null : +t.value; }
+  else if (t.id === "game") S.game = t.value;
+  else if (t.id === "tstat") S.tstat = t.value;
+  else if (t.id === "mingp") S.minGP = Math.max(1, +t.value || 1);
+  else if (t.id === "file") return loadFile(t.files[0]);
+  else return;
+  render();
+}
+function readHash(){ new URLSearchParams(location.hash.slice(1)).forEach((v,k) => { if (["sport","tab","grp","stat","player","game","scope","pos"].includes(k)) S[k] = v; }); }
+function writeHash(){ const p = new URLSearchParams(); ["sport","tab","grp","stat","scope","pos"].forEach(k => S[k] && p.set(k, S[k])); if (S.tab === "player" && S.player) p.set("player", S.player); if (S.tab === "game" && S.game) p.set("game", S.game); history.replaceState(null, "", "#" + p); }
+
+function render(){
+  document.querySelectorAll("[data-sport]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sport === S.sport));
+  document.querySelectorAll("[data-scope]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scope === S.scope));
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+  const ix = S.index.find(x => x.sport === S.sport) || {}, D = S.data, c = D.check || {};
+  $("#status").innerHTML = `${logo(D.logo, 22, "")}<b>${esc(D.label)} ${D.season}</b> · ${D.games.length} games · last game <b>${D.games.length ? dshort(D.games[D.games.length-1].date) : "–"}</b> · updated <b>${esc((D.pulled_at || "").slice(0,10))}</b> · season-total check <b>${c.matched}/${c.compared}</b>${(c.mismatches || []).length ? " · " + c.mismatches.length + " to review (Data tab)" : ""}`;
+  const v = $("#view");
+  if (!games().length){ v.innerHTML = `<div class="panel">No games match this filter.</div>`; writeHash(); return; }
+  v.innerHTML = ({team:vTeam, leaders:vLeaders, player:vPlayer, game:vGame, data:vData})[S.tab]();
+  writeHash();
+}
+
+/* ---------- charts ---------- */
+function axis(min, max){
+  if (min === max) max = min + 1;
+  const span = max - min, raw = span / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), step = [1,2,2.5,5,10].map(m => m * p).find(s => s >= raw);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, t = [];
+  for (let x = lo; x <= hi + step / 2; x += step) t.push(+x.toFixed(6));
+  return {lo, hi, t};
+}
+function bars(items, o = {}){        // items: {v, top, bot, tip, fill, op}
+  const n = items.length, cw = Math.max(26, Math.min(56, 900 / n)), W = 46 + n * cw + 12, H = 230, top = 16, bot = 40;
+  const vals = items.map(i => i.v).filter(v => v != null), extra = [o.line, o.avg].filter(v => v != null);
+  const a = axis(Math.min(0, ...vals, ...extra), Math.max(...vals, ...extra, 0.0001)), y = v => top + (a.hi - v) / (a.hi - a.lo) * (H - top - bot), f = o.fmt || (v => v);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}" style="min-width:${Math.min(W, 46 + n * 26)}px">`;
+  a.t.forEach(t => s += `<line class="g" x1="42" x2="${W-6}" y1="${y(t)}" y2="${y(t)}"/><text x="38" y="${y(t)+4}" text-anchor="end">${esc(f(t))}</text>`);
+  items.forEach((it, i) => {
+    const x = 46 + i * cw, bw = Math.min(24, cw - 6), bx = x + (cw - bw) / 2;
+    if (it.v != null){
+      const y0 = y(0), y1 = y(it.v), h = Math.max(1.5, Math.abs(y1 - y0)), up = it.v >= 0, r = Math.min(4, h, bw / 2), yy = up ? y0 - h : y0;
+      s += up ? `<path d="M${bx},${yy+h}V${yy+r}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}V${yy+h}Z" fill="${it.fill || "var(--us)"}" opacity="${it.op || 1}"/>`
+              : `<path d="M${bx},${yy}V${yy+h-r}q0,${r} ${r},${r}h${bw-2*r}q${r},0 ${r},${-r}V${yy}Z" fill="${it.fill || "var(--us)"}" opacity="${it.op || 1}"/>`;
+    } else s += `<text x="${x+cw/2}" y="${y(0)-6}" text-anchor="middle">–</text>`;
+    s += `<text x="${x+cw/2}" y="${H-24}" text-anchor="middle">${esc(it.top || "")}</text><text x="${x+cw/2}" y="${H-10}" text-anchor="middle" ${it.botFill ? `style="fill:${it.botFill}"` : ""}>${esc(it.bot || "")}</text>`;
+    s += `<rect class="hit" tabindex="0" x="${x}" y="${top}" width="${cw}" height="${H-top-bot}" data-tip="${esc(it.tip || "")}"/>`;
+  });
+  if (o.avg != null) s += `<line x1="42" x2="${W-6}" y1="${y(o.avg)}" y2="${y(o.avg)}" stroke="var(--muted)" stroke-width="1"/>`;
+  if (o.line != null) s += `<line x1="42" x2="${W-6}" y1="${y(o.line)}" y2="${y(o.line)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-8}" y="${y(o.line)-5}" text-anchor="end" style="fill:var(--ink)">line ${esc(f(o.line))}</text>`;
+  return s + `</svg>`;
+}
+function lines(gs, us, opp, o = {}){
+  const n = gs.length, cw = Math.max(26, Math.min(56, 900 / n)), W = 46 + n * cw + 12, H = 230, top = 16, bot = 40;
+  const all = [...us, ...opp].filter(v => v != null); if (!all.length) return `<p class="sub">Not posted for these games.</p>`;
+  const a = axis(Math.min(0, ...all), Math.max(...all)), y = v => top + (a.hi - v) / (a.hi - a.lo) * (H - top - bot), cx = i => 46 + i * cw + cw / 2, f = o.fmt || (v => v);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}" style="min-width:${Math.min(W, 46 + n * 26)}px">`;
+  a.t.forEach(t => s += `<line class="g" x1="42" x2="${W-6}" y1="${y(t)}" y2="${y(t)}"/><text x="38" y="${y(t)+4}" text-anchor="end">${esc(f(t))}</text>`);
+  [[opp,"var(--opp)"],[us,"var(--us)"]].forEach(([ser,col]) => {
+    const pts = ser.map((v,i) => v == null ? null : [cx(i), y(v)]).filter(Boolean); if (!pts.length) return;
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => p.join(",")).join(" ")}"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col}" stroke="#13264A" stroke-width="2"/>`).join("");
+  });
+  gs.forEach((g,i) => s += `<text x="${cx(i)}" y="${H-24}" text-anchor="middle">${esc(abbr(g.opponent))}</text><text x="${cx(i)}" y="${H-10}" text-anchor="middle" style="fill:${g.result === "W" ? "var(--good)" : g.result === "L" ? "var(--bad)" : "var(--muted)"}">${g.result}</text><rect class="hit" tabindex="0" x="${46+i*cw}" y="${top}" width="${cw}" height="${H-top-bot}" data-tip="${esc(gameTip(g) + "\n" + S.cfg.team.short + ": " + (us[i] == null ? "–" : f(us[i])) + (opp.some(v => v != null) ? "\nOpponent: " + (opp[i] == null ? "–" : f(opp[i])) : ""))}"/>`);
+  return s + `</svg>`;
+}
+function spark(v){
+  const a = v.filter(x => x != null); if (a.length < 2) return "";
+  const mx = Math.max(...a, 0.0001), mn = Math.min(...a, 0), W = 84, H = 22;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="var(--us)" stroke-width="2" points="${a.map((x,i) => (2 + i * (W-4) / (a.length-1)).toFixed(1) + "," + (H - 3 - (x - mn) / (mx - mn || 1) * (H - 6)).toFixed(1)).join(" ")}"/></svg>`;
+}
+
+/* ---------- team ---------- */
+function teamSeries(gs){
+  const T = S.data.team_labels || {}, low = new Set(S.sp.team_lower_better || []);
+  const out = [{key:"__score", label:"Score", us:gs.map(g => g.pf), opp:gs.map(g => g.pa)}];
+  Object.keys(T).forEach(k => { if (gs.some(g => g.team && g.team[k])) out.push({key:k, label:T[k], us:gs.map(g => g.team && g.team[k] ? g.team[k][0] : null), opp:gs.map(g => g.team && g.team[k] ? g.team[k][1] : null), lower:low.has(k)}); });
+  if (out.length === 1) S.sp.groups.filter(x => !x.roster).forEach(x => {          // no team table posted: add up our players
+    const rows = S.data.rows.filter(r => r.grp === x.id); if (!rows.length) return;
+    E.defsFor(x, rows).filter(d => d.type !== "max").slice(0, 14).forEach(d => out.push({key:x.id + ":" + d.key, label:d.label + " (" + x.label.toLowerCase() + " total)", us:gs.map(g => { const l = rows.filter(r => r.g === g.id).map(r => r.s); return l.length ? E.agg(d, l) : null; }), opp:gs.map(() => null), mine:true}));
+  });
+  return out;
+}
+function vTeam(){
+  const gs = games(), n = gs.length, w = gs.filter(g => g.result === "W").length, l = gs.filter(g => g.result === "L").length, t = n - w - l;
+  const pf = E.mean(gs.map(g => g.pf)), pa = E.mean(gs.map(g => g.pa)), l5 = gs.slice(-5), u = S.sp.unit || "points";
+  const ser = teamSeries(gs), cur = ser.find(s => s.key === S.tstat) || ser[0], avgf = v => E.fmt(null, v, true);
+  const split = E.wlSplit(gs, ser.flatMap(s => s.key === "__score" ? [] : s.mine ? [{label:s.label, vals:s.us}] : [{label:s.label, vals:s.us}, {label:"Opponent: " + s.label, vals:s.opp}]));
+  const ranked = split.rows.filter(r => r.d != null).sort((a,b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 12);
+  const size = d => { const x = Math.abs(d); return x >= 0.8 ? "Large" : x >= 0.5 ? "Medium" : x >= 0.2 ? "Small" : "Little"; };
+  return `<div class="tiles">
+    <div class="tile"><div class="k">Record</div><div class="v">${w}–${l}${t ? "–" + t : ""}</div><div class="d">${n} games counted</div></div>
+    <div class="tile"><div class="k">${esc(u)} for / game</div><div class="v">${avgf(pf)}</div><div class="d">${gs.reduce((a,g) => a + g.pf, 0)} total</div></div>
+    <div class="tile"><div class="k">${esc(u)} against / game</div><div class="v">${avgf(pa)}</div><div class="d">${gs.reduce((a,g) => a + g.pa, 0)} total</div></div>
+    <div class="tile"><div class="k">Average margin</div><div class="v">${pf - pa > 0 ? "+" : ""}${avgf(pf - pa)}</div><div class="d">per game</div></div>
+    <div class="tile"><div class="k">Last ${l5.length}</div><div class="v">${l5.filter(g => g.result === "W").length}–${l5.filter(g => g.result === "L").length}</div><div class="d">${l5.map(g => g.result).join(" ")}</div></div>
+  </div>
+  <div class="panel"><h2>Margin by game</h2><p class="sub">Final score difference, in order played. W or L is printed under each game.</p>
+    <div class="scroll">${bars(gs.map(g => ({v:g.pf - g.pa, top:abbr(g.opponent), bot:g.result, botFill:g.result === "W" ? "var(--good)" : g.result === "L" ? "var(--bad)" : "", fill:g.pf >= g.pa ? "var(--us)" : "var(--opp)", tip:gameTip(g) + "\nMargin " + (g.pf - g.pa > 0 ? "+" : "") + (g.pf - g.pa)})), {label:"Margin by game"})}</div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><div><h2>Team stat by game</h2><p class="sub">${ser.some(x => x.mine) ? "This sport’s box scores have no team table, so these add up " + esc(S.cfg.team.name) + " players. Opponent totals are shown for the score only." : esc(S.cfg.team.name) + " against the opponent in the same game."}</p></div>
+    <label class="fld"><span>Team stat</span><select id="tstat">${ser.map(s => `<option value="${esc(s.key)}" ${s.key === cur.key ? "selected" : ""}>${esc(s.label)}</option>`).join("")}</select></label></div>
+    <div class="legend"><span><i style="background:var(--us)"></i>${esc(S.cfg.team.name)} · ${avgf(E.mean(cur.us.filter(v => v != null)))} per game</span>${cur.mine ? "" : `<span><i style="background:var(--opp)"></i>Opponent · ${avgf(E.mean(cur.opp.filter(v => v != null)))} per game</span>`}</div>
+    <div class="scroll">${lines(gs, cur.us, cur.opp, {label:cur.label + " by game"})}</div></div>
+  <div class="panel"><h2>Wins compared with losses</h2>
+    ${split.nW >= 2 && split.nL >= 2 ? `<p class="sub">Average of each team stat in the ${split.nW} wins and the ${split.nL} losses counted, largest gaps first. Gap size is the difference measured against game-to-game spread.</p>
+    <div class="scroll"><table id="t-wl"><thead><tr><th class="l">Team stat</th><th>Wins avg</th><th>Losses avg</th><th>Difference</th><th class="l">Gap size</th></tr></thead><tbody>
+    ${ranked.map(r => `<tr><td class="l name">${esc(r.label)}</td><td>${avgf(r.mw)}</td><td>${avgf(r.ml)}</td><td>${r.diff > 0 ? "+" : ""}${avgf(r.diff)}</td><td class="l">${size(r.d)} <span style="color:var(--muted)">(${r.d.toFixed(2)})</span></td></tr>`).join("")}
+    </tbody></table></div><p class="note">This describes what went with winning in these games. It does not show what caused it, and with this few games a single blowout can move a row.</p>`
+    : `<p class="sub">Needs at least 2 wins and 2 losses in the games counted (now ${split.nW} and ${split.nL}).</p>`}</div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h2>Results</h2><button class="btn" data-csv="t-res">Download CSV</button></div>
+    <div class="scroll"><table id="t-res"><thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Site</th><th class="l">Result</th><th>For</th><th>Against</th><th class="l">By period</th></tr></thead><tbody>
+    ${gs.map(g => `<tr class="click" data-gamerow="${g.id}" title="Open this game"><td class="l">${g.date}</td><td class="l name">${logo(g.logo, 20, "")}${esc(g.opponent)}</td><td class="l">${g.venue === "home" ? "Home" : "Away"}</td><td class="l"><span class="tag ${g.result}">${g.result}</span></td><td>${g.pf}</td><td>${g.pa}</td><td class="l">${g.periods ? g.periods.us.join(" ") + "  ·  " + g.periods.opp.join(" ") : ""}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- players ---------- */
+function playerTable(){
+  const ids = new Set(games().map(g => g.id)), by = new Map();
+  grpRows().forEach(r => { if (ids.has(r.g)){ if (!by.has(r.p)) by.set(r.p, []); by.get(r.p).push(r); } });
+  return by;
+}
+function vLeaders(){
+  const D = defs(), d = def(), by = playerTable(), cols = D.slice(0, 11), mode = S.mode;
+  const val = (dd, rows) => { const l = (mode === "last5" ? rows.slice(-5) : rows).map(r => r.s); return mode === "total" ? E.agg(dd, l) : E.perGame(dd, l); };
+  let list = [...by.entries()].filter(([,rows]) => rows.length >= S.minGP).map(([p, rows]) => ({p, rows, n:numOf(rows[rows.length-1]), pos:posOf(rows[0]), v:Object.fromEntries(cols.map(c => [c.key, val(c, rows)]))}));
+  const sk = S.sort ? S.sort.k : d.key, dir = S.sort ? S.sort.dir : (d.lower ? 1 : -1), sd = cols.find(c => c.key === sk) || d;
+  if (!cols.includes(sd)) cols.push(sd), list.forEach(x => x.v[sd.key] = val(sd, x.rows));
+  list.sort((a,b) => sk === "__gp" ? dir * (a.rows.length - b.rows.length) : ((a.v[sk] == null) - (b.v[sk] == null)) || dir * (a.v[sk] - b.v[sk]));
+  const th = (k, lab, title) => `<th ${k === sk ? `aria-sort="${dir < 0 ? "descending" : "ascending"}" class="sel"` : ""} title="${esc(title || lab)}"><button data-sort="${esc(k)}">${esc(lab)}${k === sk ? (dir < 0 ? " ▾" : " ▴") : ""}</button></th>`;
+  const top = list.slice(0, 12), isAvg = mode !== "total";
+  return `<div class="panel"><div class="row" style="justify-content:space-between"><div><h2>${esc(d.label)} leaders</h2><p class="sub">${esc(grpCfg().label)}${S.pos ? " · " + esc(S.pos) + " only" : ""} · ${list.length} players · ${mode === "total" ? "totals" : mode === "pg" ? "per game played" : "per game over each player’s last 5"}</p></div>
+    <div class="row"><div class="pills">${[["total","Totals"],["pg","Per game"],["last5","Last 5"]].map(([k,l]) => `<button class="pill" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join("")}</div>
+    <label class="fld"><span>Min games</span><input type="number" id="mingp" min="1" step="1" value="${S.minGP}"></label></div></div>
+    <div class="scroll">${top.length ? bars(top.map(x => ({v:x.v[sd.key], top:x.p.split(" ").slice(-1)[0].slice(0,7), bot:x.n ? "#" + x.n : "", tip:x.p + "\n" + sd.label + ": " + E.fmt(sd, x.v[sd.key], isAvg) + "\nGames: " + x.rows.length})), {label:sd.label + " leaders", fmt:v => E.fmt(sd, v, false)}) : ""}</div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h2>All players</h2><button class="btn" data-csv="t-lead">Download CSV</button></div><p class="sub">Select a column heading to sort. Select a player to open the game log.</p>
+    <div class="scroll"><table id="t-lead"><thead><tr><th class="l">Player</th><th class="l">#</th><th class="l">Pos</th>${th("__gp","GP","Games played")}${cols.map(c => th(c.key, c.key, c.label)).join("")}<th class="l" data-skip>${esc(d.key)} by game</th></tr></thead><tbody>
+    ${list.map(x => `<tr class="click" data-player="${esc(x.p)}"><td class="l name">${esc(x.p)}</td><td class="l">${esc(x.n || "")}</td><td class="l">${esc(x.pos)}</td><td>${x.rows.length}</td>${cols.map(c => `<td class="${c.key === sk ? "sel" : ""}">${E.fmt(c, x.v[c.key], isAvg && c.type !== "max")}</td>`).join("")}<td class="l" data-skip>${spark(x.rows.map(r => E.gameVal(d, r.s)))}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+function vPlayer(){
+  const D = defs(), d = def(), by = playerTable(), names = [...by.keys()].sort((a,b) => (E.agg(d, by.get(b).map(r => r.s)) || 0) - (E.agg(d, by.get(a).map(r => r.s)) || 0));
+  if (!names.length) return `<div class="panel">No players in this stat table for the games and position chosen.</div>`;
+  if (!by.has(S.player)) S.player = names[0];
+  const rows = by.get(S.player), G = Object.fromEntries(S.data.games.map(g => [g.id, g])), vals = rows.map(r => E.gameVal(d, r.s)), nn = vals.filter(v => v != null);
+  const line = S.line != null ? S.line : E.defaultLine(d, vals), h = E.hit(vals, line), f = v => E.fmt(d, v, false), fa = v => E.fmt(d, v, true);
+  const tot = E.agg(d, rows.map(r => r.s)), pg = E.perGame(d, rows.map(r => r.s)), l5 = E.perGame(d, rows.slice(-5).map(r => r.s)), sd = E.sd(nn), mean = E.mean(nn);
+  const hiI = vals.indexOf(Math.max(...nn)), last = vals[vals.length-1], z = sd && last != null ? (last - mean) / sd : null;
+  const teamTot = d.type === "count" || d.type === "sum" ? E.agg(d, grpRowsAll().filter(r => rows.some(x => x.g === r.g)).map(r => r.s)) : null;
+  const sp = (lab, rr) => `<tr><td class="l name">${lab}</td><td>${rr.length}</td><td>${rr.length ? fa(E.perGame(d, rr.map(r => r.s))) : "–"}</td><td>${rr.length && d.type !== "ratio" ? f(E.agg(d, rr.map(r => r.s))) : "–"}</td></tr>`;
+  const step = d.type === "ratio" ? (d.fmt === "pct" || d.fmt === "dec3" ? 0.005 : d.fmt === "dec2" ? 0.05 : 0.1) : 0.5;
+  return `<div class="panel"><div class="row"><label class="fld"><span>Player</span><select id="player">${names.map(n => `<option ${n === S.player ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label class="fld"><span>Over/under line${d.type === "ratio" && d.fmt === "pct" ? " (0–1)" : ""}</span><input type="number" id="line" step="${step}" value="${line}"></label>
+      <p class="sub" style="margin:0 0 8px">${S.player && posOf(by.get(S.player)[0]) ? esc(posOf(by.get(S.player)[0])) + " · " : ""}${esc(d.label)} · ${esc(grpCfg().label)} · line starts just above the per-game average; change it to test any target.</p></div></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Games</div><div class="v">${rows.length}</div><div class="d">with a line in this table</div></div>
+    <div class="tile"><div class="k">${d.type === "ratio" ? "Overall" : d.type === "max" ? "Best" : "Total"}</div><div class="v">${f(tot)}</div><div class="d">${teamTot ? Math.round(tot / teamTot * 100) + "% of team in games played" : esc(d.label)}</div></div>
+    <div class="tile"><div class="k">Per game</div><div class="v">${fa(pg)}</div><div class="d">${sd != null ? "game-to-game spread ±" + fa(sd) : ""}</div></div>
+    <div class="tile"><div class="k">Last ${Math.min(5, rows.length)}</div><div class="v">${fa(l5)}</div><div class="d">${l5 != null && pg != null && d.type !== "max" ? (l5 - pg >= 0 ? "+" : "") + fa(l5 - pg) + " vs all games" : ""}</div></div>
+    <div class="tile"><div class="k">High</div><div class="v">${nn.length ? f(Math.max(...nn)) : "–"}</div><div class="d">${hiI >= 0 ? esc((G[rows[hiI].g].venue === "home" ? "vs " : "at ") + G[rows[hiI].g].opponent) : ""}</div></div>
+  </div>
+  <div class="panel"><h2>${esc(S.player)} · ${esc(d.label)} by game</h2>
+    <p class="callout"><b>Over ${f(line)} in ${h.over} of ${h.n} games${h.pct != null ? " (" + Math.round(h.pct * 100) + "%)" : ""}.</b> Last ${h.l5n}: ${h.l5over} over. Current run: ${h.run} ${h.side || ""} in a row.${z != null ? " Last game was " + (Math.abs(z) < 1 ? "inside" : z > 0 ? "above" : "below") + " this player’s usual range." : ""}</p>
+    <div class="legend"><span><i style="background:var(--us)"></i>Over the line</span><span><i style="background:var(--us);opacity:.4"></i>At or under</span><span><i class="ln"></i>Line</span><span><i class="ln" style="border-top:1px solid var(--muted)"></i>Per-game average</span></div>
+    <div class="scroll">${bars(rows.map((r,i) => { const g = G[r.g]; return {v:vals[i], top:abbr(g.opponent), bot:g.result, botFill:g.result === "W" ? "var(--good)" : g.result === "L" ? "var(--bad)" : "", op:vals[i] != null && vals[i] > line ? 1 : .4, tip:gameTip(g) + "\n" + d.label + ": " + f(vals[i]) + (vals[i] == null ? "" : vals[i] > line ? " (over)" : " (under)")}; }), {line, avg:d.type === "ratio" ? tot : mean, label:d.label + " by game", fmt:f})}</div></div>
+  <div class="two"><div class="panel"><h3>Splits</h3><div class="scroll"><table><thead><tr><th class="l">Games</th><th>GP</th><th>Per game</th><th>Total</th></tr></thead><tbody>
+    ${sp("Home", rows.filter(r => G[r.g].venue === "home"))}${sp("Away", rows.filter(r => G[r.g].venue !== "home"))}${sp("Wins", rows.filter(r => G[r.g].result === "W"))}${sp("Losses", rows.filter(r => G[r.g].result === "L"))}${sp("Last 5", rows.slice(-5))}${rows.some(r => r.st != null) ? sp("Starts", rows.filter(r => r.st)) : ""}
+    </tbody></table></div></div>
+    <div class="panel"><h3>How to read this</h3><ul class="plain"><li>Bars are one game each, in order played.</li><li>The dashed line is the target. Solid bars finished over it.</li><li>Percentages such as shooting % use season totals, not an average of game percentages.</li><li>“Usual range” is within one game-to-game spread of this player’s own average.</li></ul></div></div>
+  <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>Game log</h2><button class="btn" data-csv="t-log">Download CSV</button></div>
+    <div class="scroll"><table id="t-log"><thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Result</th>${D.map(c => `<th class="${c.key === d.key ? "sel" : ""}" title="${esc(c.label)}">${esc(c.key)}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(r => { const g = G[r.g]; return `<tr class="click" data-gamerow="${g.id}"><td class="l">${g.date}</td><td class="l name">${logo(g.logo, 20, "")}${g.venue === "home" ? "vs " : "at "}${esc(g.opponent)}</td><td class="l"><span class="tag ${g.result}">${g.result}</span> ${g.pf}–${g.pa}</td>${D.map(c => `<td class="${c.key === d.key ? "sel" : ""}">${E.fmt(c, E.gameVal(c, r.s))}</td>`).join("")}</tr>`; }).join("")}
+    <tr><td class="l name" colspan="3">All ${rows.length} games</td>${D.map(c => `<td class="${c.key === d.key ? "sel" : ""}"><b>${E.fmt(c, E.agg(c, rows.map(r => r.s)))}</b></td>`).join("")}</tr>
+    </tbody></table></div></div>`;
+}
+
+/* ---------- single game ---------- */
+function vGame(){
+  const all = S.data.games; if (!all.some(g => g.id === S.game)) S.game = games()[games().length-1].id;
+  const g = all.find(x => x.id === S.game), T = S.data.team_labels || {}, keys = Object.keys(T).filter(k => g.team && g.team[k]);
+  const grps = S.sp.groups.filter(x => !x.roster).map(x => ({x, rows:S.data.rows.filter(r => r.g === g.id && r.grp === x.id)})).filter(o => o.rows.length);
+  return `<div class="panel"><div class="row"><label class="fld"><span>Game</span><select id="game">${[...all].reverse().map(x => `<option value="${x.id}" ${x.id === g.id ? "selected" : ""}>${x.date} · ${x.venue === "home" ? "vs " : "at "}${esc(x.opponent)} · ${x.result} ${x.pf}–${x.pa}</option>`).join("")}</select></label>
+    <p class="sub" style="margin:0 0 8px">${esc([g.stadium, g.site].filter(Boolean).join(", "))}${g.attendance ? " · attendance " + esc(g.attendance) : ""} · <a href="${esc(g.url)}" target="_blank" rel="noopener">posted box score</a></p></div></div>
+  <div class="two"><div class="panel"><h2 style="line-height:2.2">${logo(S.data.logo, 36, S.cfg.team.name + " logo")}${esc(S.cfg.team.name)} ${g.pf} &nbsp;·&nbsp; ${logo(g.logo, 36, g.opponent + " logo")}${esc(g.opponent)} ${g.pa} &nbsp;<span class="tag ${g.result}">${g.result}</span></h2>
+    ${g.periods ? `<div class="scroll"><table><thead><tr><th class="l">Team</th>${g.periods.us.map((_,i) => `<th>${i + 1}</th>`).join("")}<th>Final</th></tr></thead><tbody><tr><td class="l name">${esc(S.cfg.team.name)}</td>${g.periods.us.map(v => `<td>${v}</td>`).join("")}<td><b>${g.pf}</b></td></tr><tr><td class="l name">${esc(g.opponent)}</td>${g.periods.opp.map(v => `<td>${v}</td>`).join("")}<td><b>${g.pa}</b></td></tr></tbody></table></div>` : ""}</div>
+    ${keys.length ? "" : `<div class="panel"><h3>Team stats</h3><p class="sub">No team table is posted for this sport. Player totals are below.</p></div>`}
+    <div class="panel" ${keys.length ? "" : "hidden"}><h3>Team stats</h3><div class="legend"><span><i style="background:var(--us)"></i>${esc(S.cfg.team.name)}</span><span><i style="background:var(--opp)"></i>${esc(g.opponent)}</span></div><div class="scroll" style="max-height:340px;overflow-y:auto"><table><thead><tr><th class="l">Stat</th><th>${esc(S.cfg.team.short)}</th><th>Opp</th><th class="l">Share</th></tr></thead><tbody>
+    ${keys.map(k => { const [a,b] = g.team[k], s = a + b > 0 && a >= 0 && b >= 0 ? a / (a + b) * 100 : null; return `<tr><td class="l name">${esc(T[k])}</td><td>${E.fmt(null, a)}</td><td>${E.fmt(null, b)}</td><td class="l">${s == null ? "" : `<div class="share" title="${Math.round(s)}% ${esc(S.cfg.team.short)}"><i style="width:${s}%"></i><i style="width:${100 - s}%"></i></div>`}</td></tr>`; }).join("")}
+    </tbody></table></div></div></div>
+  ${grps.map(({x, rows}) => { const D = E.defsFor(x, S.data.rows.filter(r => r.grp === x.id)); return `<div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>${esc(x.label)}</h2><button class="btn" data-csv="t-g-${x.id}">Download CSV</button></div><div class="scroll"><table id="t-g-${x.id}"><thead><tr><th class="l">Player</th><th class="l">#</th><th class="l">Pos</th>${D.map(c => `<th title="${esc(c.label)}">${esc(c.key)}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l name">${esc(r.p)}${r.st ? " <span class='tag'>S</span>" : ""}</td><td class="l">${esc(numOf(r))}</td><td class="l">${esc(posOf(r))}</td>${D.map(c => `<td>${E.fmt(c, E.gameVal(c, r.s))}</td>`).join("")}</tr>`).join("")}
+    <tr><td class="l name" colspan="3">Players listed</td>${D.map(c => `<td><b>${E.fmt(c, E.agg(c, rows.map(r => r.s)))}</b></td>`).join("")}</tr></tbody></table></div></div>`; }).join("")}`;
+}
+
+/* ---------- data & updates ---------- */
+function vData(){
+  const D = S.data, c = D.check || {}, mm = c.mismatches || [], nm = Object.entries(D.name_merges || {});
+  return `<div class="panel"><h2>What is loaded</h2><p class="sub">One file per sport, built from the posted box scores. The season check sums every player’s games and compares them with the season totals on the team site. The box check compares the players in each game with that box score’s own Totals row.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Sport</th><th>Season</th><th>Games</th><th>Players</th><th class="l">Last game</th><th class="l">Updated</th><th title="Player game sums against posted season totals">Season check</th><th title="Players plus team line against each box score's Totals row">Box check</th><th>To review</th></tr></thead><tbody>
+    ${S.index.map(x => `<tr><td class="l name">${esc(x.label)}</td><td>${x.season}</td><td>${x.games}</td><td>${x.players}</td><td class="l">${esc(x.last_game || "")}</td><td class="l">${esc((x.pulled_at || "").replace("T"," ").replace("Z"," UTC"))}</td><td>${x.check.matched}/${x.check.compared}</td><td>${x.totals_check ? x.totals_check.matched + "/" + x.totals_check.compared : "–"}</td><td>${x.mismatches + (x.failed || []).length}</td></tr>`).join("")}
+    </tbody></table></div></div>
+  <div class="two"><div class="panel"><h3>${esc(D.label)}: items to review</h3>
+    ${mm.length ? `<p class="sub">Our game-by-game sum differs from the posted season total. This usually means the two pages on the team site disagree.</p><div class="scroll"><table><thead><tr><th class="l">Player</th><th class="l">Table</th><th class="l">Stat</th><th>Posted</th><th>Summed</th></tr></thead><tbody>${mm.map(m => `<tr><td class="l name">${esc(m.p)}</td><td class="l">${esc(m.grp)}</td><td class="l">${esc(m.k)}</td><td>${m.posted == null ? "–" : m.posted}</td><td>${m.summed == null ? "–" : m.summed}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sub">Every compared total matches the team site (${c.matched} of ${c.compared}).</p>`}
+    ${nm.length ? `<p class="note">Names joined because an away box score shortened them: ${nm.map(([a,b]) => esc(a) + " → " + esc(b)).join("; ")}.</p>` : ""}
+    ${(D.failed || []).length ? `<p class="note">Box scores that could not be read: ${esc(D.failed.join(", "))}.</p>` : ""}
+    <p class="note">Team-credited scores (own goals, “TEAM” lines) are in the final score but not in any player’s log.</p></div>
+  <div class="panel"><h3>How this updates</h3><ul class="plain"><li>Source: <a href="${esc(D.source)}" target="_blank" rel="noopener">season stats page</a> and each linked box score.</li><li>An update reads only box scores not already in the file, rebuilds the check, and republishes the site.</li><li>Sports, stat tables, labels and calculated stats are set in <a href="sports.config.json">sports.config.json</a>. The reader is <a href="tools/pull_stats.py">pull_stats.py</a>.</li><li>Positions and class years come from the posted roster. Logos load from the team site and are not stored here.</li><li>Nothing is entered by hand and no AI is used when the page runs.</li></ul>
+    <label class="fld" style="margin-top:10px"><span>Preview a newer data file (this visit only)</span><input type="file" id="file" accept=".json,application/json"></label></div></div>`;
+}
+function loadFile(f){
+  if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!d.games || !d.rows || !S.cfg.sports[d.sport]) throw 0; S.sport = d.sport; S.sp = S.cfg.sports[d.sport]; S.data = d; S.tab = "team"; useData(false); } catch (e){ $("#status").textContent = "That file is not a Match Stats data file."; } };
+  r.readAsText(f);
+}
+function csv(id){
+  const t = document.getElementById(id); if (!t) return;
+  const out = [...t.rows].map(r => [...r.cells].filter(c => !c.hasAttribute("data-skip")).map(c => '"' + c.textContent.replace(/[▾▴]/g, "").trim().replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + out], {type:"text/csv"})); a.download = [S.sport, S.tab, id.replace(/^t-/, "")].join("-") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+/* tooltip */
+const tip = $("#tip");
+function showTip(el, x, y){ tip.textContent = el.dataset.tip; tip.style.display = "block"; const r = tip.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + "px"; tip.style.top = Math.max(8, y - r.height - 12) + "px"; }
+document.addEventListener("pointermove", e => { const el = e.target.closest && e.target.closest("[data-tip]"); el ? showTip(el, e.clientX, e.clientY) : tip.style.display = "none"; });
+document.addEventListener("focusin", e => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el){ const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top + 20); } });
+document.addEventListener("focusout", () => tip.style.display = "none");
+window.MS = {E, S};
+boot();
+</script>
+</body>
+</html>

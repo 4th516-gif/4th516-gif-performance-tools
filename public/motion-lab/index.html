@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>motion-lab Uploader</title>
+<script src="/vendor/jszip-3.10.1.min.js"></script>
+<style>
+  :root{--ink:#16181d;--muted:#5d6470;--line:#e4e6ea;--bg:#f6f7f9;--card:#fff;--accent:#1f4fd1;
+        --ok:#1e7a3a;--watch:#a86200;--flag:#c22a2a;--radius:10px}
+  @media (prefers-color-scheme:dark){:root{--ink:#e9ebef;--muted:#9aa1ad;--line:#2b2f36;--bg:#111317;--card:#181b20;--accent:#6f95ff;
+        --ok:#4cc073;--watch:#e0a040;--flag:#ff6b6b}}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+  header h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+  nav{display:flex;gap:4px;margin:18px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+  section[hidden]{display:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+  .drop{border:2px dashed var(--line);border-radius:var(--radius);padding:26px 14px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .drop strong{color:var(--ink)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .note{font-size:12px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+  .pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  .pill.watch{color:var(--watch);background:color-mix(in srgb,var(--watch) 14%,transparent)}
+  .pill.flag{color:var(--flag);background:color-mix(in srgb,var(--flag) 14%,transparent)}
+  .asymbar{position:relative;height:6px;background:var(--line);border-radius:3px;width:120px;display:inline-block;vertical-align:middle}
+  .asymbar i{position:absolute;top:0;height:6px;border-radius:3px}
+  .asymbar b{position:absolute;left:50%;top:-3px;width:1px;height:12px;background:var(--muted)}
+  .msg{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:13px}
+  .msg.err{background:color-mix(in srgb,var(--flag) 12%,transparent);color:var(--flag)}
+  .msg.info{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  ol,ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:12.5px;margin:8px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .compare td:first-child{font-weight:600;width:28%}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps li{counter-increment:s;position:relative;padding-left:34px;margin:12px 0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body>
+<div class="wrap">
+<header>
+  <h1>motion-lab Uploader</h1>
+  <p>OpenCap session → joint metrics → asymmetry flags. Two ways to run it.</p>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-tab="browser" aria-selected="true">1 · Browser uploader</button>
+  <button role="tab" data-tab="local" aria-selected="false">2 · Local uploader</button>
+  <button role="tab" data-tab="guide" aria-selected="false">Instructions</button>
+</nav>
+
+<!-- ============ BROWSER UPLOADER ============ -->
+<section id="tab-browser">
+  <div class="card">
+    <h2>Session details</h2>
+    <div class="grid">
+      <div><label for="ath">Athlete ID</label><input id="ath" placeholder="A001"></div>
+      <div><label for="sport">Sport</label><input id="sport" value="lacrosse"></div>
+      <div><label for="sex">Sex</label><select id="sex"><option>F</option><option>M</option></select></div>
+      <div><label for="date">Test date</label><input id="date" type="date"></div>
+      <div><label for="ctx">Context</label><select id="ctx"><option>baseline</option><option>preseason</option><option>in-season</option><option>postseason</option><option>RTP</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Upload</h2>
+    <div class="drop" id="drop" tabindex="0">
+      <strong>Drop an OpenCap session .zip</strong> or individual <strong>.mot</strong> files here<br>
+      <span class="note">or tap to choose · files are read on this device, nothing is uploaded</span>
+      <input type="file" id="file" accept=".zip,.mot" multiple hidden>
+    </div>
+    <div class="row">
+      <button class="btn" id="sample">Try with sample data</button>
+      <span class="note" id="filelabel"></span>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div id="results" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="card"><h2>Asymmetry</h2><div class="scroll"><table id="asym"></table></div>
+      <p class="note">Index = (R − L) ÷ max(R, L) × 100. Positive = right larger. Watch ≥ 10%, flag ≥ 15%.</p></div>
+    <div class="card"><h2>Joint metrics</h2><div class="scroll"><table id="metrics"></table></div>
+      <p class="note">Mean of detected reps; SD = rep-to-rep variability. Peak angles in degrees (OpenSim IK, LaiUhlrich2022 model).</p></div>
+    <div class="card">
+      <h2>Add to the norm database</h2>
+      <p class="note">Export this session as a CSV, then import it on the computer that holds the motion-lab database:
+        <code>motionlab import-csv &lt;file&gt;.csv</code></p>
+      <div class="row">
+        <button class="btn primary" id="dl" hidden>Download CSV</button>
+        <button class="btn" id="copy">Copy CSV</button>
+        <span class="note" id="copymsg"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCAL UPLOADER ============ -->
+<section id="tab-local" hidden>
+  <div class="card">
+    <h2>Local uploader (Streamlit app in the repo)</h2>
+    <p>Same analysis as the browser uploader, plus the <strong>norm database, percentiles, baseline trends and the athlete PDF/HTML report</strong>. It runs on one staff laptop at <code>localhost:8501</code>. No server and no IT ticket.</p>
+    <ol class="steps">
+      <li><strong>Install Python 3.10+</strong> (python.org). On Windows, tick “Add Python to PATH”.</li>
+      <li><strong>Unzip <code>motion-lab.zip</code></strong> somewhere permanent, e.g. <code>Documents/motion-lab</code>. The database lives in its <code>data/</code> folder.</li>
+      <li><strong>Install (one time)</strong>, from inside that folder:
+<pre><code>python -m venv .venv
+# Mac:      source .venv/bin/activate
+# Windows:  .venv\Scripts\activate
+pip install -e ".[app]"</code></pre></li>
+      <li><strong>Start the uploader</strong> each testing day:
+<pre><code>streamlit run app/streamlit_app.py</code></pre>
+        A browser tab opens at <code>http://localhost:8501</code>.</li>
+      <li><strong>Fill in the sidebar</strong> (athlete ID, sport, sex, date, context), drag in the OpenCap zip and press <em>Process session</em>.</li>
+      <li><strong>Review and download</strong> the report. The session is saved to the norm database automatically.</li>
+    </ol>
+    <p class="note">Importing CSVs exported from the browser uploader: <code>motionlab import-csv session.csv</code>. Back up <code>data/motionlab.sqlite</code> to OneDrive or SharePoint weekly.</p>
+  </div>
+  <div class="card">
+    <h2>Which one to use</h2>
+    <div class="scroll"><table class="compare">
+      <tr><th></th><th>Browser uploader</th><th>Local uploader</th></tr>
+      <tr><td>Setup</td><td>None, just open this page</td><td>Python install, once</td></tr>
+      <tr><td>Who</td><td>Any staff member, any device</td><td>The laptop that holds the database</td></tr>
+      <tr><td>Output</td><td>Metrics, asymmetry, CSV export</td><td>All of that + norms, trends, report</td></tr>
+      <tr><td>Saves to norm DB</td><td>Via CSV import</td><td>Automatically</td></tr>
+      <tr><td>Best for</td><td>Quick checks on testing day, RTP screens</td><td>The official record and reports</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ INSTRUCTIONS ============ -->
+<section id="tab-guide" hidden>
+  <div class="card">
+    <h2>Testing day: end to end</h2>
+    <ol class="steps">
+      <li><strong>Set up:</strong> two iPhones on tripods on the taped spots, about 30–45° either side of the athlete, 3–4 m away, about 1.1 m high. Calibrate with the checkerboard in the OpenCap app.</li>
+      <li><strong>For each athlete:</strong> enter height and mass in OpenCap, then record the neutral pose (stand still about 3 s).</li>
+      <li><strong>Record the battery</strong> with these exact trial names (add <code>_2</code> for repeats):
+        <pre><code>bodyweight_squat     single_leg_squat_l   single_leg_squat_r
+countermovement_jump reverse_lunge        shoulder_flexion</code></pre></li>
+      <li><strong>Download:</strong> on <code>app.opencap.ai</code>, open the session and download the data zip. Rename it <code>&lt;athleteID&gt;_&lt;YYYY-MM-DD&gt;.zip</code>.</li>
+      <li><strong>Process:</strong> drop the zip into the Browser uploader (tab 1) for a quick look, or into the Local uploader (tab 2) to save it and generate the report.</li>
+      <li><strong>Act on flags:</strong> asymmetry ≥ 15% or rep SD unusually high means re-test that movement before drawing conclusions.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li><strong>“No protocol trials found”</strong>: the trial names don't match the list above. Rename the .mot files or the OpenCap trials.</li>
+      <li><strong>Fewer reps than expected</strong>: the athlete was partly out of frame, or the reps were too shallow (less than 15° knee flexion change). Check the OpenCap video.</li>
+      <li><strong>Strange frontal-plane values</strong>: frontal and transverse angles are the least reliable. Treat them as exploratory until the reliability study is done.</li>
+      <li><strong>Percentiles missing</strong> (local report): the norm group has fewer than 30 athletes. This is expected early on.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Before you roll this out</h2>
+    <ul>
+      <li>Get athlete consent covering video processed on OpenCap's servers (Stanford), and confirm OpenCap's terms allow your use.</li>
+      <li>Run the test–retest study (docs/validation_plan.md) before any metric reaches an athlete or coach.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<script>
+/* ---------- config (mirrors config/*.yaml in the repo) ---------- */
+const PROTOCOL = {
+  bodyweight_squat:{reps:5,driver:"knee_angle_r",metrics:["hip_flex_peak","knee_flex_peak","ankle_df_peak","trunk_flex_peak","knee_valgus_proxy"]},
+  single_leg_squat_l:{reps:5,side:"l",driver:"knee_angle_l",metrics:["knee_flex_peak","hip_add_peak","pelvis_drop_peak"]},
+  single_leg_squat_r:{reps:5,side:"r",driver:"knee_angle_r",metrics:["knee_flex_peak","hip_add_peak","pelvis_drop_peak"]},
+  countermovement_jump:{reps:3,driver:"knee_angle_r",metrics:["hip_flex_peak","knee_flex_peak","ankle_df_peak"]},
+  reverse_lunge:{reps:4,driver:"knee_angle_r",metrics:["hip_flex_peak","knee_flex_peak"]},
+  shoulder_flexion:{reps:3,driver:"arm_flex_r",metrics:["shoulder_flex_peak"]},
+};
+const METRICS = {
+  hip_flex_peak:{coord:"hip_flexion_{s}",stat:"max",bi:true},
+  knee_flex_peak:{coord:"knee_angle_{s}",stat:"max",bi:true},
+  ankle_df_peak:{coord:"ankle_angle_{s}",stat:"max",bi:true},
+  hip_add_peak:{coord:"hip_adduction_{s}",stat:"max",bi:true},
+  knee_valgus_proxy:{coord:"hip_adduction_{s}",stat:"max",bi:true},
+  pelvis_drop_peak:{coord:"pelvis_list",stat:"absmax",bi:false},
+  trunk_flex_peak:{coord:"lumbar_extension",stat:"max",sign:-1,bi:false},
+  shoulder_flex_peak:{coord:"arm_flex_{s}",stat:"max",bi:true},
+};
+const WATCH=10, FLAG=15;
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll("nav button")];
+function show(name){tabs.forEach(b=>{const on=b.dataset.tab===name;b.setAttribute("aria-selected",on);document.getElementById("tab-"+b.dataset.tab).hidden=!on});
+  try{if(location.hash.slice(1)!==name)history.replaceState(null,"","#"+name)}catch(e){}}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+const h=location.hash.slice(1); if(["browser","local","guide"].includes(h)) show(h);
+window.addEventListener("hashchange",()=>{const n=location.hash.slice(1); if(["browser","local","guide"].includes(n)) show(n)});
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+
+/* ---------- parsing ---------- */
+function parseMot(text){
+  const lines=text.split(/\r?\n/);
+  const end=lines.findIndex(l=>l.trim().toLowerCase()==="endheader");
+  if(end<0) throw new Error("not an OpenSim .mot file (no endheader)");
+  const cols=lines[end+1].trim().split(/\s+/);
+  const data={}; cols.forEach(c=>data[c]=[]);
+  for(let i=end+2;i<lines.length;i++){const p=lines[i].trim(); if(!p) continue;
+    const v=p.split(/\s+/); cols.forEach((c,j)=>data[c].push(+v[j]));}
+  if(!data.time) throw new Error("missing time column");
+  return data;
+}
+
+/* ---------- signal processing ---------- */
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+function smooth(x,w){const h=Math.max(1,Math.floor(w/2));return x.map((_,i)=>{let s=0,n=0;for(let j=i-h;j<=i+h;j++)if(j>=0&&j<x.length){s+=x[j];n++}return s/n})}
+function segmentReps(t,x,expected,minProm=15){
+  const fs=1/((t[t.length-1]-t[0])/(t.length-1));
+  const y=smooth(x,Math.round(fs*0.15));
+  let peaks=[];
+  for(let i=1;i<y.length-1;i++){ if(y[i]>y[i-1]&&y[i]>=y[i+1]){
+      let l=y[i],r=y[i];for(let j=i-1;j>=0&&y[j]<=y[i];j--)l=Math.min(l,y[j]);
+      for(let j=i+1;j<y.length&&y[j]<=y[i];j++)r=Math.min(r,y[j]);
+      const prom=y[i]-Math.max(l,r); if(prom>=minProm) peaks.push({i,prom});}}
+  // enforce min distance 0.6 s, keep higher
+  const minD=0.6*fs; peaks.sort((a,b)=>b.prom-a.prom); const kept=[];
+  for(const p of peaks) if(kept.every(k=>Math.abs(k.i-p.i)>=minD)) kept.push(p);
+  let sel=expected?kept.slice(0,expected):kept; sel=sel.map(p=>p.i).sort((a,b)=>a-b);
+  if(!sel.length) return [];
+  const troughs=[];for(let k=0;k<sel.length-1;k++){let m=sel[k];for(let j=sel[k];j<=sel[k+1];j++)if(y[j]<y[m])m=j;troughs.push(m)}
+  const starts=[0,...troughs],ends=[...troughs,y.length-1];
+  return starts.map((s,k)=>[s,ends[k]]);
+}
+const STAT={max:a=>Math.max(...a),min:a=>Math.min(...a),absmax:a=>Math.max(...a.map(Math.abs))};
+
+function computeMovement(data,mv){
+  const cfg=PROTOCOL[mv]; if(!data[cfg.driver]) return {rows:[],reps:0,missing:cfg.driver};
+  const reps=segmentReps(data.time,data[cfg.driver],cfg.reps); const rows=[];
+  for(const m of cfg.metrics){const d=METRICS[m];
+    const sides=d.bi?(cfg.side?[cfg.side]:["l","r"]):["-"];
+    for(const s of sides){const col=d.coord.replace("{s}",s); if(!data[col]||!reps.length) continue;
+      const x=data[col].map(v=>v*(d.sign||1));
+      const vals=reps.map(([a,b])=>STAT[d.stat](x.slice(a,b+1)));
+      rows.push({movement:mv,metric:m,side:s,value:mean(vals),rep_sd:sd(vals),n_reps:vals.length});}}
+  return {rows,reps:reps.length};
+}
+function matchTrial(name){
+  const n=name.toLowerCase().replace(/\.mot$/,"").split("/").pop();
+  return Object.keys(PROTOCOL).sort((a,b)=>b.length-a.length).find(m=>n.startsWith(m));
+}
+function aggregate(rows){
+  const g={};rows.forEach(r=>{const k=[r.movement,r.metric,r.side].join("|");(g[k]??=[]).push(r)});
+  return Object.values(g).map(rs=>({...rs[0],value:mean(rs.map(r=>r.value)),rep_sd:mean(rs.map(r=>r.rep_sd)),n_reps:rs.reduce((s,r)=>s+r.n_reps,0)}));
+}
+function asymmetry(rows){
+  const g={};rows.filter(r=>r.side==="l"||r.side==="r").forEach(r=>{const k=r.movement.replace(/_(l|r)$/,"")+"|"+r.metric;(g[k]??={})[r.side]=r.value});
+  return Object.entries(g).filter(([,v])=>"l" in v&&"r" in v).map(([k,v])=>{const [movement,metric]=k.split("|");
+    const den=Math.max(Math.abs(v.l),Math.abs(v.r)); const ai=den?(v.r-v.l)/den*100:0;
+    const st=Math.abs(ai)>=FLAG?"flag":Math.abs(ai)>=WATCH?"watch":"ok";
+    return {movement,metric,side:"asym",value:ai,l:v.l,r:v.r,status:st}});
+}
+
+/* ---------- file handling ---------- */
+const $=id=>document.getElementById(id);
+const drop=$("drop"),fileIn=$("file");
+drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")fileIn.click()};
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>handleFiles([...e.dataTransfer.files]));
+fileIn.onchange=()=>handleFiles([...fileIn.files]);
+$("sample").onclick=()=>{ $("filelabel").textContent="Sample: synthetic squat + single-leg squats (left knee ~12% shallower)"; run(sampleTrials(),"sample"); };
+
+function message(text,kind="err"){$("msg").innerHTML=text?`<div class="msg ${kind}">${text}</div>`:""}
+
+async function handleFiles(files){
+  message("");
+  if(!files.length) return;
+  const trials=[];
+  try{
+    for(const f of files){
+      if(/\.zip$/i.test(f.name)){
+        if(typeof JSZip==="undefined") throw new Error("Zip reader failed to load. Unzip the file and drop the .mot files instead.");
+        const z=await JSZip.loadAsync(f);
+        for(const [path,entry] of Object.entries(z.files)){
+          if(entry.dir||!/\.mot$/i.test(path)) continue;
+          if(/marker|forces|grf/i.test(path)) continue;
+          trials.push({name:path,text:await entry.async("string")});
+        }
+      } else if(/\.mot$/i.test(f.name)) trials.push({name:f.name,text:await f.text()});
+    }
+  }catch(e){message("Could not read file: "+e.message);return}
+  $("filelabel").textContent=files.map(f=>f.name).join(", ");
+  run(trials,files[0].name.replace(/\.zip$/i,""));
+}
+
+let lastCsv="";
+function run(trials,sessionName){
+  const rows=[],found=[],skipped=[];let repsTotal=0;
+  for(const t of trials){const mv=matchTrial(t.name);
+    if(!mv){skipped.push(t.name.split("/").pop());continue}
+    let data;try{data=parseMot(t.text)}catch(e){skipped.push(t.name.split("/").pop()+" ("+e.message+")");continue}
+    const r=computeMovement(data,mv); rows.push(...r.rows); repsTotal+=r.reps; found.push(mv+" · "+r.reps+" reps");}
+  if(!rows.length){$("results").hidden=true;
+    message(`No protocol trials found. Trial names must start with one of: <code>${Object.keys(PROTOCOL).join(", ")}</code>`+(skipped.length?`<br>Skipped: ${skipped.join(", ")}`:""));return}
+  const agg=aggregate(rows), asym=asymmetry(agg);
+  if(skipped.length) message("Processed "+found.length+" trial(s). Skipped (not in protocol): "+skipped.join(", "),"info");
+  render(agg,asym,found,repsTotal,sessionName);
+}
+
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):"—";
+const label=s=>s.replace(/_/g," ");
+function render(agg,asym,found,reps,sessionName){
+  const flags=asym.filter(a=>a.status==="flag").length,watch=asym.filter(a=>a.status==="watch").length;
+  $("stats").innerHTML=[["Trials",found.length],["Reps detected",reps],["Flags",flags],["Watch",watch]]
+    .map(([k,v])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("asym").innerHTML="<tr><th>Movement</th><th>Metric</th><th class='n'>L</th><th class='n'>R</th><th class='n'>Index %</th><th></th><th>Status</th></tr>"+
+    (asym.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).map(a=>{const w=Math.min(Math.abs(a.value),30)/30*50;
+      const bar=`<span class="asymbar"><b></b><i style="background:var(--${a.status});${a.value>=0?`left:50%`:`right:50%`};width:${w}%"></i></span>`;
+      return `<tr><td>${label(a.movement)}</td><td>${label(a.metric)}</td><td class="n">${fmt(a.l)}°</td><td class="n">${fmt(a.r)}°</td><td class="n">${fmt(a.value)}</td><td>${bar}</td><td><span class="pill ${a.status}">${a.status}</span></td></tr>`}).join("")
+     ||"<tr><td colspan='7'>No bilateral metrics in this session.</td></tr>");
+  $("metrics").innerHTML="<tr><th>Movement</th><th>Metric</th><th>Side</th><th class='n'>Value</th><th class='n'>Rep SD</th><th class='n'>Reps</th></tr>"+
+    agg.sort((a,b)=>(a.movement+a.metric+a.side).localeCompare(b.movement+b.metric+b.side)).map(r=>
+      `<tr><td>${label(r.movement)}</td><td>${label(r.metric)}</td><td>${r.side}</td><td class="n">${fmt(r.value)}°</td><td class="n">${fmt(r.rep_sd)}</td><td class="n">${r.n_reps}</td></tr>`).join("");
+  $("results").hidden=false;
+
+  const ath=$("ath").value.trim()||"UNASSIGNED",date=$("date").value,sid=`${ath}_${date}`;
+  const head="session_id,athlete_id,date,sport,sex,position,context,opencap_session,movement,metric,side,value,rep_sd,n_reps";
+  const esc=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v;
+  const base=[sid,ath,date,$("sport").value,$("sex").value,"",$("ctx").value,sessionName].map(esc).join(",");
+  const lines=[...agg,...asym].map(r=>`${base},${r.movement},${r.metric},${r.side},${r.value.toFixed(4)},${Number.isFinite(r.rep_sd)?r.rep_sd.toFixed(4):""},${r.n_reps??""}`);
+  lastCsv=[head,...lines].join("\n"); window._csvName=`${sid}.csv`;
+  if(!$("ath").value.trim()) message("Add an Athlete ID before exporting, so the CSV imports to the right athlete.","info");
+}
+
+/* ---------- export ---------- */
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(lastCsv);$("copymsg").textContent="Copied. Paste into a .csv file."}
+  catch(e){$("copymsg").textContent="Copy was blocked. Select the table and copy it manually."}};
+let downloads=null;
+(async()=>{try{if(window.claude?.use){downloads=await window.claude.use("downloads")}}catch(e){}$("dl").hidden=false})();
+$("dl").onclick=async()=>{try{const fn=window._csvName||"session.csv";if(downloads){await downloads.save({filename:fn,data:lastCsv})}else{const u=URL.createObjectURL(new Blob([lastCsv],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}$("copymsg").textContent="Saved."}
+  catch(e){$("copymsg").textContent="Download not completed. Use Copy CSV instead."}};
+
+/* ---------- sample data ---------- */
+function synth(reps,depth,{side=null,seed=1}={}){
+  let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return (s/2147483647-.5)};
+  const fs=60,T=reps*2+1,cols={time:[]};
+  const names=["pelvis_list","lumbar_extension","hip_flexion_r","hip_flexion_l","knee_angle_r","knee_angle_l","ankle_angle_r","ankle_angle_l","hip_adduction_r","hip_adduction_l"];
+  names.forEach(n=>cols[n]=[]);
+  for(let i=0;i<T*fs;i++){const t=i/fs;let p=Math.sin(Math.PI*(t-.5)/2)**2;if(t<.5||t>.5+reps*2)p=0;
+    const d={r:depth.r,l:depth.l};
+    cols.time.push(t);
+    cols.pelvis_list.push((side?6:2)*p+rnd());cols.lumbar_extension.push(-25*p+rnd());
+    for(const sd of ["r","l"]){const k=side&&side!==sd?0.15:1;
+      cols["hip_flexion_"+sd].push(0.9*d[sd]*p*k+rnd());cols["knee_angle_"+sd].push(d[sd]*p*k+rnd());
+      cols["ankle_angle_"+sd].push(0.3*d[sd]*p*k+rnd());cols["hip_adduction_"+sd].push((sd==="l"?9:6)*p*k+rnd());}}
+  const head=["Coordinates","version=1",`nRows=${cols.time.length}`,`nColumns=${names.length+1}`,"inDegrees=yes","endheader"];
+  const keys=["time",...names];
+  return head.join("\n")+"\n"+keys.join("\t")+"\n"+cols.time.map((_,i)=>keys.map(k=>cols[k][i].toFixed(4)).join("\t")).join("\n");
+}
+function sampleTrials(){return[
+  {name:"OpenSimData/Kinematics/bodyweight_squat.mot",text:synth(5,{r:112,l:104},{seed:3})},
+  {name:"OpenSimData/Kinematics/single_leg_squat_l.mot",text:synth(5,{r:80,l:70},{side:"l",seed:5})},
+  {name:"OpenSimData/Kinematics/single_leg_squat_r.mot",text:synth(5,{r:80,l:70},{side:"r",seed:7})},
+]}
+</script>
+</body>
+</html>

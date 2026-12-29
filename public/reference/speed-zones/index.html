@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Individual Speed Zones · JARVIS</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+.doc{max-width:860px;margin:0 auto;line-height:1.6}
+.doc .meta{color:#9DB1C9;font-size:13px;margin:-6px 0 18px}
+.doc h2{margin:30px 0 10px;font-size:20px;color:#fff}
+.doc p,.doc li{color:#D6E2F0;font-size:15px}
+.doc code{background:rgba(255,255,255,.08);border-radius:5px;padding:1px 5px;font-size:13px;color:#CFE4F7}
+.doc pre{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;overflow:auto}
+.doc pre code{background:none;padding:0}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid rgba(255,255,255,.14);padding:7px 10px;text-align:left;vertical-align:top;color:#D6E2F0}
+.doc th{background:rgba(104,172,229,.14);color:#fff;font-weight:600}
+.doc a{color:#9FD0F7}
+.doc .back{display:inline-block;margin:0 0 14px;color:#9FD0F7;text-decoration:none;font-size:13px}
+@media print{header,nav.hubs,footer,.back,.noprint{display:none!important}.doc *{color:#000!important;background:none!important}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Reference</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/" aria-current="page">All Tools</a></nav>
+<main>
+<article class="doc">
+<a class="back" href="/all-tools/">← All Tools · Reference</a>
+<h1>Individual Speed Zones: Formula and Method How-To</h1>
+<p class="meta">Reference · staff instructions · last updated 30 Oct 2026</p>
+<h2>The standard</h2>
+<p>Every athlete's speed zones are set from the athlete's own maximal sprinting speed (MSS), the peak split velocity from a timing-gate sprint. Method A (percent of MSS) is the department default for every team. Method B adds the speed-reserve zones for teams that also run an aerobic test, and sits beside Method A as a second view, not a replacement.</p>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Method A rule (all teams)</th>
+<th>Method B rule (teams that test MAS)</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-speed running</td>
+<td>50% of MSS</td>
+<td>60% of MAS</td>
+<td>B (one women's soccer cohort)</td>
+</tr>
+<tr>
+<td>Very high-speed running</td>
+<td>65% of MSS</td>
+<td>80% of MAS</td>
+<td>B (same cohort)</td>
+</tr>
+<tr>
+<td>Sprint</td>
+<td>80% of MSS</td>
+<td>MAS + 30% of ASR</td>
+<td>A for 80% (review range 80-85%); B for the ASR rule</td>
+</tr>
+<tr>
+<td>Near-max</td>
+<td>90% of MSS</td>
+<td>90% of MSS</td>
+<td>Method (department convention)</td>
+</tr>
+</tbody>
+</table>
+<p>MAS is maximal aerobic speed. ASR is anaerobic speed reserve, MSS minus MAS. Pick one method per athlete per report and write it on the athlete's record.</p>
+<h2>Step 1: Measure MSS with timing gates</h2>
+<p>MSS must come from timing gates, not GPS. A 58-study review found gates valid and reliable for MSS over 20-70 m, and GPS-derived MSS mostly not acceptable.</p>
+<ol>
+<li>Run the same standardized warm-up every time, ending with 2 build-up sprints at about 80-90%.</li>
+<li>Set gates every 5 yd from 0 to at least 30 yd. Use 40 yd if the athlete is still accelerating at 30 (see step 5).</li>
+<li>Athlete runs 2-3 all-out sprints from a standing start with full recovery between (about 3 min).</li>
+<li>Load the runs into the SmartSpeed Speed Profile. The tool merges trials and finds the fastest split.</li>
+<li>MSS is the peak split velocity and its location is the athlete's top-speed position. If the peak sits in the last split, the athlete may still have been accelerating, so MSS is a floor: add gates out to 40 yd and retest.</li>
+<li>Treat a peak split shorter than 10 yd as approximate, since short splits carry more timing noise.</li>
+</ol>
+<p>Labels: steps 1-4 are Procedure; the 30-40 m all-out sprint and gate-based MSS follow the reviews cited under Evidence.</p>
+<h2>Step 2: Formulas</h2>
+<p>Work in one unit. The tool converts yd/s to m/s with 1 yd = 0.9144 m.</p>
+<p><strong>Method A, percent of MSS (all teams)</strong></p>
+<pre><code>Threshold(band) = p × MSS,  p = 0.50, 0.65, 0.80, 0.90
+</code></pre>
+<p><strong>Method B, speed reserve (teams with a MAS result)</strong></p>
+<pre><code>ASR = MSS − MAS
+HSR = 0.60 × MAS    VHSR = 0.80 × MAS    Sprint = MAS + 0.30 × ASR    Near-max = 0.90 × MSS
+</code></pre>
+<p>If MAS is at or above MSS the ASR is not meaningful. Check the MAS unit and the test before using Method B.</p>
+<p>The two methods can disagree. With MSS 7.5 m/s and MAS 4.2 m/s, ASR is 3.3 and the Method B sprint threshold is 5.19 m/s, about 69% of MSS, against 7.5 x 0.80 = 6.0 m/s by Method A. Do not mix them inside one report.</p>
+<h2>Step 3: Measure MAS (teams that condition test)</h2>
+<p>We do not condition test as a team, so this step is optional and only applies to teams that already run an aerobic test. Pick one test per team and keep it. Field-test validity for MAS is mixed across studies, so do not compare numbers from different tests.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Procedure</th>
+<th>MAS result</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30-15 Intermittent Fitness Test</td>
+<td>30 s shuttle running, 15 s rest, speed rising each stage; record the final stage speed the athlete completes (check the test manual for start speed and step size)</td>
+<td>Final speed in km/h (the tool accepts km/h, m/s or mph)</td>
+<td>Procedure; used as the MAS proxy in the women's soccer study</td>
+</tr>
+<tr>
+<td>5-minute time trial</td>
+<td>Standardized warm-up, then run as far as possible in 5 min on a measured track or marked course</td>
+<td>MAS = distance in m / 300 s</td>
+<td>Procedure; a time trial scaled to sport, fitness and sex may estimate MAS per the review</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Test after at least 48 h without hard running, on the same surface, with the same warm-up.</li>
+<li>Record the test name and date next to the number. Retest once per training block at most.</li>
+<li>Enter the result in the Individual speed zones panel of the SmartSpeed Speed Profile to get the Method B table.</li>
+</ol>
+<h2>Worked example</h2>
+<p>Example team athlete: peak split 21.3 mph at 20-25 yd, so MSS = 9.53 m/s (34.3 km/h). The athlete's 30-15 final speed is 15.5 km/h, so MAS = 4.31 m/s and ASR = 9.53 - 4.31 = 5.22 m/s.</p>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Method A threshold (m/s)</th>
+<th>Method B threshold (m/s)</th>
+<th>First split at or above (A)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-speed running</td>
+<td>4.77</td>
+<td>2.58</td>
+<td>5-10 yd</td>
+</tr>
+<tr>
+<td>Very high-speed running</td>
+<td>6.19</td>
+<td>3.44</td>
+<td>5-10 yd</td>
+</tr>
+<tr>
+<td>Sprint</td>
+<td>7.62</td>
+<td>5.87</td>
+<td>10-15 yd</td>
+</tr>
+<tr>
+<td>Near-max</td>
+<td>8.58</td>
+<td>8.58</td>
+<td>15-20 yd</td>
+</tr>
+</tbody>
+</table>
+<p>Read the result by location: the athlete is at sprint speed by 10-15 yd, reaches near-max by 15-20 yd, and peaks at 20-25 yd. Method B puts the sprint threshold at 62% of MSS, well below Method A, which is why one method must be named on the report.</p>
+<h2>Athlete record and retest rules</h2>
+<p>Keep one row per athlete per test date. The SmartSpeed Speed Profile exports these fields in its report data.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Athlete</td>
+<td>Athlete 01</td>
+</tr>
+<tr>
+<td>Test date</td>
+<td>2026-10-30</td>
+</tr>
+<tr>
+<td>Gate positions (yd)</td>
+<td>0, 5, 10, 15, 20, 25, 30</td>
+</tr>
+<tr>
+<td>Trials merged</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Peak split and location</td>
+<td>21.3 mph at 20-25 yd</td>
+</tr>
+<tr>
+<td>MSS (m/s)</td>
+<td>9.53</td>
+</tr>
+<tr>
+<td>Peak is last split?</td>
+<td>No</td>
+</tr>
+<tr>
+<td>MAS test and result (optional)</td>
+<td>30-15 IFT, 15.5 km/h</td>
+</tr>
+<tr>
+<td>ASR (m/s, optional)</td>
+<td>5.22</td>
+</tr>
+<tr>
+<td>Zone method used</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Update MSS whenever a new test produces a faster peak split, and at least once per training block.</li>
+<li>Zones for a block use the MSS from the start of that block, so exposure numbers stay comparable inside it.</li>
+<li>A change of gate setup or test day conditions is noted on the record (Procedure).</li>
+</ul>
+<h2>Evidence grades and limits</h2>
+<ul>
+<li><strong>Grade A:</strong> Relative thresholds are suggested for sessions aimed at near-maximal velocity, with no consensus on absolute thresholds, and sprint entry in the literature sits at 80-85% of peak velocity (30-study systematic review in professional adult soccer, Gualtieri 2023, so apply it to women's lacrosse with that caveat). Timing gates are valid and reliable for MSS over 20-70 m, while GPS-derived MSS was mostly not acceptable (58-study systematic review, Thron 2024).</li>
+<li><strong>Grade B:</strong> The 50%, 65% and 80% of MSS bands for women come from one women's soccer cohort that set thresholds from 30-15 final speed and ASR (Scott 2020, as reported in the Gualtieri review). The Method B rules are that study's rules.</li>
+<li><strong>Method:</strong> 90% of MSS as near-max is a department convention drawn from studies that used 80%, 85% or 90% of top velocity, not a validated cutoff.</li>
+<li><strong>Limit:</strong> Individualized thresholds gave limited or no improvement in the link to wellness ratings in women, so zones describe exposure consistently, they do not prove better prescription.</li>
+<li><strong>Limit:</strong> Exposure to high-speed and sprint running in sided games has poor reliability from session to session (pooled CV 22.8%), so judge trends over weeks, not single sessions (Dello Iacono 2022).</li>
+<li><strong>Coach judgement:</strong> Defaulting to Method A for every team follows the stronger evidence above and keeps one standard across the department.</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li>Gualtieri et al. 2023. Frontiers in Sports and Active Living, systematic review of high-speed running and sprint thresholds. <a target="_blank" rel="noopener" href="https://doi.org/10.3389/fspor.2023.1116293">doi:10.3389/fspor.2023.1116293</a> (<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9968809/">PMC9968809</a>)</li>
+<li>Thron et al. 2024. PLOS ONE, systematic review of maximal sprinting speed and maximal aerobic speed assessment. <a target="_blank" rel="noopener" href="https://doi.org/10.1371/journal.pone.0296866">doi:10.1371/journal.pone.0296866</a> (<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10802961/">PMC10802961</a>)</li>
+<li>Scott et al. 2020. NWSL individualized running thresholds, as described in Gualtieri 2023 (not opened separately).</li>
+<li>Dello Iacono et al. 2022. Systematic review and meta-analysis of sided-game external load reliability, in the Speed Evidence Brief.</li>
+</ul>
+</article>
+</main>
+<footer class="mono">Reference document · fixed code · no AI calls</footer>
+<script src="/bg/tornado.js" defer></script>
+</body>
+</html>

@@ -1,43 +1,166 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Performance Department Tools</title>
-<meta name="description" content="Sport science tools, reports and staff sheets.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><style>
-:root{--bg:#F2F4F6;--surface:#FFFFFF;--ink:#16202A;--muted:#566573;--line:#D4DBE2;--accent:#0A5FC4;--accent-soft:#E2EDFA;
-  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0E1317;--surface:#161E25;--ink:#E4EAF0;--muted:#98A6B3;--line:#2A3540;--accent:#62A6F2;--accent-soft:#152739;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
-main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
-a{color:var(--accent)}
-.back{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
-h1,h2{font-family:var(--display);line-height:1.1;text-wrap:balance}
-h1{font-size:clamp(2.2rem,6vw,3.2rem);text-transform:uppercase;margin:12px 0 4px}
-h2{font-size:1.6rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:2px solid var(--ink)}
-time{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-code{font-family:var(--mono);font-size:.86em}
-table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:560px}
-.tbl{overflow-x:auto;margin:.6rem 0 1.2rem;border:1px solid var(--line);background:var(--surface)}
-th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
-th{font-family:var(--display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--accent-soft)}
-li{margin-bottom:.35rem}
-li[data-checked]{list-style:none}
-.fig{border:1px solid var(--line);background:var(--surface);padding:12px 14px;margin:1rem 0}
-.figsvg{display:block;width:100%;height:auto;min-width:560px}
-.figwrap{overflow-x:auto}
-.fig b{display:block;color:var(--ink);font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS · Sport Science Hub</title>
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+.home .intro{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+.home .intro .lede{margin:4px 0 0}
+.key{list-style:none;margin:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--side);font-size:12px;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:6px}
+.hg{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.secs{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.sh h2{margin:0;font-size:16px;font-weight:600}
+.sh a{font-size:13px;color:var(--accent);text-decoration:none}.sh a:hover{text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:10px}
+.mini,.hubcard{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#A9B3C1;font-size:13px;text-decoration:none;transition:border-color .2s,background .2s}
+a.mini:hover,a.hubcard:hover,a.mini:focus-visible,a.hubcard:focus-visible{border-color:rgba(104,172,229,.6);background:#1A1E24;color:#C9D3E0;outline:none}
+.mt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mt b{color:var(--ink);font-weight:600;font-size:14px}
+.rail{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--side)}
+.rh{display:flex;justify-content:space-between;align-items:center}.rh h2{margin:0;font-size:16px;font-weight:600}
+.hubcard svg{width:100%;height:auto;border-radius:10px;background:#111419;margin-bottom:4px}
+.note{margin:0;font-size:12px;color:var(--muted)}
+.path{margin-top:28px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:8px;position:relative}
+.layers::before{content:"";position:absolute;left:19px;top:18px;bottom:18px;width:2px;background:linear-gradient(#68ACE5,#6FD3A2);opacity:.4}
+.layers details{border:1px solid var(--line);border-radius:12px;background:var(--side)}
+.layers details[open]{border-color:rgba(104,172,229,.5)}
+.layers summary{list-style:none;display:grid;grid-template-columns:40px 80px minmax(0,1fr);grid-template-areas:"n t c" "n t o";gap:4px 12px;align-items:center;padding:10px 12px 10px 0;cursor:pointer}
+.layers summary::-webkit-details-marker{display:none}
+.ln{grid-area:n;position:relative;z-index:1;display:grid;place-items:center;width:40px;height:40px;margin-left:0;border-radius:10px;font:600 12px var(--mono);color:var(--bg);background:var(--accent)}
+.ln.fl{background:var(--good)}
+.layers summary b{grid-area:t;font-weight:600}
+.chips{grid-area:c;display:flex;flex-wrap:wrap;gap:5px}
+.chips>*{font-size:12px;color:var(--soft);background:var(--in);border:1px solid var(--line2);border-radius:999px;padding:1px 10px;text-decoration:none;white-space:nowrap}
+.chips>a{color:#fff;border-color:rgba(104,172,229,.45)}.chips>a:hover{background:rgba(104,172,229,.18)}
+.chips .g{color:var(--good);border-color:rgba(111,211,162,.5)}.chips .a{color:var(--warn);border-color:rgba(242,179,107,.5)}.chips .r{color:#F59A92;border-color:rgba(245,154,146,.5)}
+.layers code{grid-area:o;font:12px var(--mono);color:var(--dim)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;padding:0 14px 14px 64px}
+.more p{margin:4px 0 0;color:#A9B3C1;font-size:13px}
+@media (max-width:640px){.layers summary{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"n t" "c c" "o o";padding:10px}.more{padding:0 12px 12px}.layers::before{display:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Johns Hopkins Sport Science</span></header>
+<nav class="hubs" aria-label="Site"><a href="/" aria-current="page">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/">All Tools</a></nav>
+<main class="home">
+  <div class="intro">
+    <div><h1>Sport Science Hub</h1><p class="lede">Reports, planners and testing tools for all 22 Johns Hopkins varsity teams. Pick a report below, or follow the pathway from raw data to the weight room floor.</p></div>
+    <ul class="key" aria-label="Status labels"><li><i class="tg l">Live</i>In use with real files</li><li><i class="tg p">Pilot</i>Being tried by staff</li><li><i class="tg w">In the works</i>Not built yet</li><li><i class="tg s">Sample</i>Generated data, for show</li></ul>
+  </div>
 
-main{max-width:1040px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:24px}
-.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);padding:16px 18px;text-decoration:none;color:var(--ink);min-width:0}
-.card:hover,.card:focus-visible{border-color:var(--accent)}
-.card b{font-family:var(--display);font-size:1.4rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;color:var(--accent)}
-.card span{font-size:.94rem;color:var(--muted)}
-.lede{color:var(--muted);max-width:66ch}
-</style><script defer src="/_vercel/insights/script.js"></script></head><body><main>
-<span class="back" style="color:var(--muted)">Performance department</span>
-<h1>Tools and Staff Sheets</h1>
-<p class="lede">Every tool runs in the browser. Files you load stay on your computer and are not uploaded anywhere.</p>
-<div class="grid"><a class="card" href="/field-guide/"><b>Sport Science Field Guide</b><span>Staff manual: testing, reading the numbers, choosing training.</span></a><a class="card" href="/gps-reports/"><b>PlayerData GPS Reports</b><span>Session, weekly and athlete GPS reports from a PlayerData CSV.</span></a><a class="card" href="/forcedecks-nordbord/"><b>ForceDecks + NordBord Reports</b><span>CMJ and hamstring testing reports from VALD Hub exports.</span></a><a class="card" href="/warm-up-builder/"><b>Warm-Up Builder</b><span>Five-block team warm-ups for a day or a week, as PDF or Word.</span></a><a class="card" href="/smartspeed-profile/"><b>SmartSpeed Speed Profile</b><span>Velocity by sprint phase from SmartSpeed split gates.</span></a><a class="card" href="/performance-radar/"><b>Performance Radar</b><span>Six-axis team and athlete radar PDFs for coaches. Staff only.</span></a><a class="card" href="/ratio-calculator/"><b>Ratio Calculator</b><span>EUR, DSI, RSImod, ASR, COD deficit and asymmetry with squad z-scores.</span></a><a class="card" href="/training-zones/"><b>Training Zones Planner — Staff Instruction Sheet</b><span>How to plan each day&#x27;s zone and check it in the Training Zones Planner.</span></a><a class="card" href="/md-proximity/"><b>MD-Proximity Monitoring Digest</b><span>Column lists, export routes and report layouts behind Monitoring the Week.</span></a><a class="card" href="/smartspeed-config/"><b>SmartSpeed Report: Adding Metrics in CONFIG</b><span>How to add a metric in the SmartSpeed Report workbook&#x27;s CONFIG tab.</span></a><a class="card" href="/return-to-play/"><b>Return to Play Guidelines and Procedure</b><span>The department&#x27;s return-to-play steps and criteria.</span></a><a class="card" href="/research-notes/"><b>Research Notes</b><span>What recent studies say about the metrics these tools report, with citations.</span></a></div>
-</main></body></html>
+  <div class="hg">
+    <div class="secs">
+      <section class="sx" aria-labelledby="s-gps">
+        <div class="sh"><h2 id="s-gps">GPS Reports</h2><a href="/gps-reports/">GPS hub →</a></div>
+        <div class="cards">
+          <a class="mini" href="/gps/"><span class="mt"><b>Staff Report</b><i class="tg l">Live</i></span><span>Quick read and detail on screen, plus session, weekly and athlete PDFs.</span></a>
+          <a class="mini" href="/gps-condensed/"><span class="mt"><b>Condensed</b><i class="tg l">Live</i></span><span>The coach handout: one or two pages with position and flag slicers.</span></a>
+        </div>
+      </section>
+
+      <section class="sx" aria-labelledby="s-force">
+        <div class="sh"><h2 id="s-force">Force &amp; Readiness</h2><a href="/force/">Open hub →</a></div>
+        <div class="cards">
+          <a class="mini" href="/vald/"><span class="mt"><b>ForceDecks + NordBord</b><i class="tg l">Live</i></span><span>Load VALD exports and produce CMJ and NordBord reports.</span></a>
+          <a class="mini" href="/neuro-load/"><span class="mt"><b>Neuro Load Takeaway</b><i class="tg p">Pilot</i></span><span>GPS neuromuscular load read against CMJ and NordBord.</span></a>
+          <a class="mini" href="/radar/"><span class="mt"><b>Performance Radar</b><i class="tg l">Live</i></span><span>Team and individual radars with tested change, preseason vs end of season.</span></a>
+          <a class="mini" href="/motion-lab/"><span class="mt"><b>motion-lab Uploader</b><i class="tg p">Pilot</i></span><span>OpenCap markerless sessions processed in the browser, with CSV export.</span></a>
+        </div>
+      </section>
+
+      <section class="sx" aria-labelledby="s-speed">
+        <div class="sh"><h2 id="s-speed">Speed</h2><a href="/speed/">Open hub →</a></div>
+        <div class="cards">
+          <a class="mini" href="/smartspeed/"><span class="mt"><b>SmartSpeed Speed Profile</b><i class="tg l">Live</i></span><span>Acceleration, fly-split and speed-zone reports as PDF or HTML.</span></a>
+          <div class="mini soon"><span class="mt"><b>Sprint Mechanics · 2D Video</b><i class="tg w">In the works</i></span><span>Acceleration and max-velocity video breakdowns to pair with SmartSpeed.</span></div>
+          <div class="mini soon"><span class="mt"><b>Player Tracking · Game Film</b><i class="tg w">In the works</i></span><span>Lacrosse player and ball tracking from Spiideo game film.</span></div>
+        </div>
+      </section>
+
+      <section class="sx" aria-labelledby="s-plan">
+        <div class="sh"><h2 id="s-plan">Planners &amp; Calculators</h2><a href="/planners/">All 5 →</a></div>
+        <div class="cards">
+          <a class="mini" href="/periodization/"><span class="mt"><b>Periodization &amp; Planning</b><i class="tg l">Live</i></span><span>Full-week plan as % bands of the match reference.</span></a>
+          <a class="mini" href="/training-zones/"><span class="mt"><b>Training Zones Planner</b><i class="tg l">Live</i></span><span>Did each session land in its planned zone?</span></a>
+          <a class="mini" href="/warmup/"><span class="mt"><b>Warm-Up Builder</b><i class="tg l">Live</i></span><span>Five-block team warm-up sheets as PDF or Word.</span></a>
+          <a class="mini" href="/srpe-load/"><span class="mt"><b>sRPE Load Builder</b><i class="tg l">Live</i></span><span>sRPE × minutes load per event, with CSV export.</span></a>
+        </div>
+      </section>
+
+      <section class="sx" aria-labelledby="s-ref">
+        <div class="sh"><h2 id="s-ref">Games, RTP &amp; Reference</h2><a href="/test-hub/">Pilot hub →</a></div>
+        <div class="cards">
+          <a class="mini" href="/match-stats/"><span class="mt"><b>Match Stats</b><i class="tg p">Pilot</i></span><span>Box-score trends, leaders and game logs for 11 teams.</span></a>
+          <a class="mini" href="/rtp/"><span class="mt"><b>RTP Timeline Builder</b><i class="tg p">Pilot</i></span><span>Return-to-play timelines and calendars for 10 injury types.</span></a>
+          <a class="mini" href="/fieldguide/"><span class="mt"><b>Sport Science Field Guide</b><i class="tg l">Live</i></span><span>Testing standards, flag rules and the evidence behind them.</span></a>
+          <a class="mini" href="/intern-ed/"><span class="mt"><b>Intern Education</b><i class="tg w">Draft</i></span><span>S&amp;C intern manual: curriculum, competencies and staff standards.</span></a>
+          <a class="mini" href="/ratio/"><span class="mt"><b>Ratio Calculator</b><i class="tg l">Live</i></span><span>EUR, DSI, RSImod, ASR and COD deficit, with squad z-scores.</span></a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="rail" aria-label="Sample hubs">
+      <div class="rh"><h2>Sample hubs</h2><span class="tg s">Sample</span></div>
+      <a class="hubcard" href="/stats-lab/">
+        <svg viewBox="0 0 120 70" aria-hidden="true"><polygon points="60,8 92,24 88,54 60,64 32,54 28,24" fill="none" stroke="#2A2F37"/><polygon points="60,16 84,28 80,50 60,54 38,48 36,28" fill="rgba(104,172,229,.25)" stroke="#68ACE5" stroke-width="1.5"/><polyline points="4,58 18,50 30,54 44,40 58,44" fill="none" stroke="#F2B36B" stroke-width="1.5" transform="translate(64 -8) scale(.85)"/></svg>
+        <span class="mt"><b>Stats Lab</b><i class="tg s">Sample</i></span><span>How our statistics look: radar, z-scores, SWC, SD bands, ACWR, PCA, logistic regression.</span><span class="go">Open →</span></a>
+      <a class="hubcard" href="/dashboard-demo/">
+        <svg viewBox="0 0 120 70" aria-hidden="true"><rect x="4" y="6" width="30" height="58" rx="4" fill="none" stroke="#2A2F37"/><rect x="9" y="12" width="20" height="6" rx="3" fill="#68ACE5"/><rect x="9" y="22" width="20" height="6" rx="3" fill="#2A2F37"/><rect x="9" y="32" width="20" height="6" rx="3" fill="#2A2F37"/><rect x="40" y="6" width="36" height="26" rx="4" fill="none" stroke="#2A2F37"/><rect x="80" y="6" width="36" height="26" rx="4" fill="none" stroke="#68ACE5" stroke-dasharray="3 3"/><rect x="40" y="38" width="76" height="26" rx="4" fill="none" stroke="#2A2F37"/><rect x="46" y="48" width="6" height="12" fill="#68ACE5"/><rect x="56" y="44" width="6" height="16" fill="#68ACE5"/><rect x="66" y="50" width="6" height="10" fill="#68ACE5"/></svg>
+        <span class="mt"><b>Dashboard Demo</b><i class="tg s">Sample</i></span><span>The goal once every source is on an API: drag metrics onto a dashboard for any team.</span><span class="go">Open →</span></a>
+      <a class="hubcard" href="/report-builder/">
+        <span class="mt"><b>Report Builder</b><i class="tg s">Sample</i></span><span>Pick a report, shape the format, then open the live tool.</span><span class="go">Open →</span></a>
+      <a class="hubcard" href="/schedule-demo/">
+        <span class="mt"><b>Schedule Board</b><i class="tg s">Sample</i></span><span>Weekly staff schedule: sessions, shifts, meetings, tasks and deadlines, colour-coded. Shown on a made-up week.</span><span class="go">Open →</span></a>
+      <p class="note">Sample hubs use generated numbers to show where the project is heading. Nothing in them is athlete data.</p>
+
+      <section aria-labelledby="chg-h" style="border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)">
+        <h2 id="chg-h" style="margin:0 0 6px;font-size:13px;color:var(--ink)">Recent changes</h2>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px">
+          <li><b style="color:var(--ink);font-weight:600">29 Dec · Reports and statistics</b><br>GPS is now one staff report and one coach page. Red needs a larger or repeated change, so small spikes stay Amber. Group changes show a 95% CI. New: <a href="/stats-lab/compare/">Block comparison</a>. The radar marks only changes that beat test noise.</li>
+          <li><b style="color:var(--ink);font-weight:600">1 Dec · Sports Medicine Clinic (demo)</b><br>New clinic dashboard inside the Return to Play Hub pilot: treatment-room traffic by hour, needs-attention list, staff load, time-loss, availability by position and the RTP pipeline. Coded sample athletes only.</li>
+          <li><b style="color:var(--ink);font-weight:600">29 Nov · Stats Lab</b><br>"From the journals · 2026" added: five interactive demos of recent statistics research.</li>
+          <li><b style="color:var(--ink);font-weight:600">28 Nov · Match Stats Expanded</b><br>New page with a collapsible hub menu, Overview, all classic views and a Visual Studio with PNG/SVG downloads. Classic Match Stats is unchanged.</li>
+          <li><b style="color:var(--ink);font-weight:600">28 Nov · Status tiles</b><br>Ring-gauge tiles for red and yellow athletes on GPS Full Reports, Click-through, Eccentric &amp; Braking and Performance Data.</li>
+          <li><b style="color:var(--ink);font-weight:600">27 Nov · Intern Education Manual</b><br>Appendix A figures re-centered and now visible in the downloaded manual.</li>
+          <li><b style="color:var(--ink);font-weight:600">27 Nov · Schedule Board demo</b><br>Add, edit, duplicate and delete sessions; manage staff, teams, spaces and colours. Download PNG or .xlsx; reload resets the sample.</li>
+          <li><b style="color:var(--ink);font-weight:600">27 Nov · Pilots</b><br>Return to Play Hub and Athlete Status Board added as demo-only views. Three staff instruction docs added under Reference.</li>
+          <li><b style="color:var(--ink);font-weight:600">27 Nov · Eccentric &amp; Braking</b><br>Now under Force &amp; Readiness as an alternative report: eccentric methods testing only (Loaded, rebound and single-leg CMJ), with its own export upload.</li>
+          <li><b style="color:var(--ink);font-weight:600">26 Nov · Schedule Board</b><br>Colour line per item type, with team coaches, staff/intern/student-worker hours, meetings, tasks and deadlines. Download is now a PNG of the full week.</li>
+          <li><b style="color:var(--ink);font-weight:600">18 Nov · Radar: 5-0-5</b><br>A test with no team results, such as 5-0-5, is now left off the chart.</li>
+          <li><b style="color:var(--ink);font-weight:600">18 Nov · Radar</b><br>Jump height in cm or inches; test windows can be adjusted, with a date-gap warning.</li>
+          <li><b style="color:var(--ink);font-weight:600">15 Nov · Match Stats</b><br>New pilot: box-score trends and game logs.</li>
+          
+          <li><b style="color:var(--ink);font-weight:600">4 Nov · GPS Full Reports</b><br>Interactive dashboard added.</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="path" aria-labelledby="p-h">
+    <div class="sh"><h2 id="p-h">From data to the weight room floor</h2><span class="mono">L0 → L5</span></div>
+    <p class="lede">Every report sits in one layer. Data enters at the top, each layer hands the next a smaller, clearer answer, and the bottom layer is what changes in the session. Open a layer for its purpose, timing and the decisions it drives.</p>
+    <ol class="layers">
+      <li><details><summary><span class="ln">L0</span><b>Capture</b><span class="chips"><span>PlayerData GPS</span><span>ForceDecks CMJ</span><span>NordBord</span><span>SmartSpeed</span><span>sRPE + wellness</span><span>Box scores</span></span><code>raw signals · every session, test and game</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>Collect every signal the same way each time, so this week can be compared with last week.</p></div><div><b class="mono">Timing</b><p>GPS and sRPE + wellness every practice and game. CMJ on the first lift of the week, NordBord on the second, SmartSpeed on the last training day. Tests are post-practice except pre-practice speed. Box scores weekly.</p></div><div><b class="mono">Drives</b><p>Whether a result counts: right tag, condition and timing, or retest and exclude.</p></div></div></details></li>
+      <li><details><summary><span class="ln">L1</span><b>Report</b><span class="chips"><a href="/gps-reports/">GPS Reports</a><a href="/vald/">ForceDecks + NordBord</a><a href="/smartspeed/">Speed Profile</a><a href="/srpe-load/">sRPE Load</a><a href="/match-stats/">Match Stats</a></span><code>one clean report per source · external, internal, force, speed, game</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>Turn each export into one standard report, with the same filters and metrics every time, so anyone on staff can read it.</p></div><div><b class="mono">Timing</b><p>Same day as the session or test. GPS is processed by the day. SmartSpeed keeps tests from the last 10 days. Match Stats updates weekly.</p></div><div><b class="mono">Drives</b><p>What happened: each athlete's load and test results against their own baseline.</p></div></div></details></li>
+      <li><details><summary><span class="ln">L2</span><b>Analyze</b><span class="chips"><a href="/neuro-load/">Neuro Load Takeaway</a><a href="/radar/">Performance Radar</a><a href="/ratio/">Ratio Calculator</a><a href="/training-zones/">Training Zones</a><a href="/fieldguide/">Flag rules</a></span><code>SWC · z-scores · flags · did the week land where we planned?</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>Separate real change from normal noise, then check training against the plan.</p></div><div><b class="mono">Timing</b><p>Weekly, before the staff meeting. Radar reports twice a year, at preseason and end of season.</p></div><div><b class="mono">Drives</b><p>Who is outside their SWC or flagged, and whether sessions landed in the planned training zone.</p></div></div></details></li>
+      <li><details><summary><span class="ln">L3</span><b>Decide</b><span class="chips"><span class="g">Hold</span><span class="a">Modify</span><span class="r">Pull</span><span>Staff meeting</span><span>Coach brief</span></span><code>who changes this week, and why</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>The human step. Staff weigh the flags against context the data can't see: schedule, health, how the athlete looks.</p></div><div><b class="mono">Timing</b><p>Weekly staff meeting. Coach communication follows each team's set interval: weekly, more often in season, and right away if something major happens.</p></div><div><b class="mono">Drives</b><p>Hold, Modify or Pull for each flagged athlete, and what gets passed on to the coach.</p></div></div></details></li>
+      <li><details><summary><span class="ln">L4</span><b>Plan</b><span class="chips"><a href="/periodization/">Periodization</a><a href="/warmup/">Warm-Up Builder</a><a href="/test-hub/rtp-hub/">Return to Play Hub</a><span>Bucket programs</span></span><code>the adjustment, written into the week</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>Write the decision into the plan, so the change is deliberate and can be tracked.</p></div><div><b class="mono">Timing</b><p>Before the next training week. RTP stages update whenever clearance changes.</p></div><div><b class="mono">Drives</b><p>Weekly volume and intensity, warm-up content, bucket program progression and RTP stage.</p></div></div></details></li>
+      <li><details><summary><span class="ln fl">L5</span><b>Floor</b><span class="chips"><span>Load &amp; volume</span><span>Exercise selection</span><span>Sprint exposure</span><span>RTP progression</span></span><code>what the athlete actually does today</code></summary>
+        <div class="more"><div><b class="mono">Purpose</b><p>Where the data pays off: the session the athlete actually does.</p></div><div><b class="mono">Timing</b><p>Every lift: 3 days a week, 45 minutes max, post-practice.</p></div><div><b class="mono">Drives</b><p>Sets, reps and RPE loads, exercise swaps, sprint dose and RTP drill progression.</p></div></div></details></li>
+    </ol>
+    <p class="mono" style="margin:10px 0 0">Data in at L0 · decision out at L5 · results feed back into L0 next session</p>
+  </section>
+</main>
+<footer class="mono">Fixed code · no AI calls · files you load stay in your browser · Questions or access: Jared Cromwell, jcromw12@jh.edu</footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block comparison · JARVIS</title>
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;min-width:0}
+.box h2{margin:0 0 6px;font-size:16px;font-weight:600}.box p{margin:6px 0;max-width:80ch}
+textarea,.f input,.f select{width:100%;box-sizing:border-box;background:#111419;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.5 "Geist Mono",monospace}
+textarea{min-height:190px;resize:vertical}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}.f label{display:block;font-size:13px;color:var(--mut)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns button{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid #2A2F37;background:#1A1E24;color:inherit;font:500 13px var(--sans);cursor:pointer}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.say{font-size:17px;line-height:1.5}.mut{color:var(--mut);font-size:13px}.err{color:#F2B36B}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Stats Lab · Block comparison</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/" aria-current="page">Stats Lab</a><a href="/all-tools/">All Tools</a></nav>
+<main>
+  <h1>Block comparison</h1>
+  <p class="lede">Did a block work, and did one group improve more than another? Paste pre and post results from Excel. Each group gets its own change; two or more groups are compared at the same starting level (ANCOVA). Nothing leaves your browser.</p>
+  <section class="box"><h2>Data</h2>
+    <p class="mut">One athlete per line: name, group, pre, post. Tabs or commas both work. Use one group name for everyone if there is nothing to compare.</p>
+    <textarea id="d" aria-label="Pre and post results" spellcheck="false"></textarea>
+    <div class="f">
+      <label>Test name<input id="nm" value="CMJ height (cm)"></label>
+      <label>Test CV, %<input id="cv" type="number" min="0" step="0.1" value="4"></label>
+      <label>Better is<select id="dir"><option value="1">Higher</option><option value="-1">Lower (times)</option></select></label>
+    </div>
+    <div class="btns"><button type="button" id="ex">Load the example</button><button type="button" id="clr">Clear</button></div>
+  </section>
+  <div id="out" aria-live="polite"></div>
+  <section class="box"><h2>How to read it</h2>
+    <p>The 95% CI is the range the true change plausibly sits in. If it includes 0, the data cannot tell the change from no change. That is not proof that nothing happened: small groups miss real changes often.</p>
+    <p>An athlete counts as a responder when the change beats 1.5 × √2 × test CV, the same line as the ForceDecks + NordBord report. The smallest worthwhile change (SWC) is 0.2 × the between-athlete SD at pre. With more than one group, p values are Holm-adjusted for how many tests were run.</p>
+    <p>Coaches did not assign athletes at random, so a group difference can still come from who was in each group.</p>
+  </section>
+</main>
+<footer class="mono">Fixed code · no AI calls · data you paste stays in your browser</footer>
+<script src="stats.js"></script>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},B=window.BlockStats;
+var EX="Athlete\tGroup\tPre\tPost\nA01\tFlywheel\t31.2\t33.4\nA02\tFlywheel\t28.6\t29.9\nA03\tFlywheel\t35.1\t37.2\nA04\tFlywheel\t30.4\t31.0\nA05\tFlywheel\t33.0\t35.6\nA06\tFlywheel\t27.9\t30.3\nA07\tFlywheel\t36.4\t37.5\nA08\tFlywheel\t29.8\t32.1\nB01\tTraditional\t30.9\t31.4\nB02\tTraditional\t34.2\t34.0\nB03\tTraditional\t28.1\t29.3\nB04\tTraditional\t32.7\t33.5\nB05\tTraditional\t29.5\t29.1\nB06\tTraditional\t35.8\t36.9\nB07\tTraditional\t31.6\t32.0\nB08\tTraditional\t27.4\t28.2";
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function sg(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(dp)}
+function pt(p){return p<.001?'< 0.001':p.toFixed(3)}
+var dp=1;
+function parse(t){var G={},bad=[];t.split(/\r?\n/).forEach(function(l,i){if(!l.trim())return;var c=l.split(/\t/);if(c.length<4)c=l.split(/[,;]/);c=c.map(function(x){return x.trim()});
+  var a=/^-?\d*\.?\d+$/.test(c[2])?+c[2]:NaN,b=/^-?\d*\.?\d+$/.test(c[3])?+c[3]:NaN;if(isNaN(a)||isNaN(b)){if(i>0||c.length<4)bad.push(i+1);return}
+  var g=c[1]||'All';(G[g]=G[g]||{pre:[],post:[]}).pre.push(a);G[g].post.push(b);
+  [c[2],c[3]].forEach(function(x){var d=(x.split('.')[1]||'').length;dp=Math.max(dp,Math.min(3,d))})});return {G:G,bad:bad}}
+function run(){dp=1;var P=parse($('d').value),G=P.G,N=Object.keys(G),cv=Math.max(0,+$('cv').value||0),dir=+$('dir').value,o=$('out');
+ if(!N.length){o.innerHTML=P.bad.length?'<section class="box"><p class="err">No rows could be read. Each line needs name, group, pre and post.</p></section>':'';return}
+ var small=N.filter(function(g){return G[g].pre.length<3}),use=N.filter(function(g){return G[g].pre.length>=3});
+ var all=[].concat.apply([],N.map(function(g){return G[g].pre})),swc=.2*B.sd(all),h='';
+ if(P.bad.length)h+='<p class="err">Left out, not readable: line'+(P.bad.length>1?'s ':' ')+P.bad.join(', ')+'.</p>';
+ if(small.length)h+='<p class="err">Needs at least 3 athletes: '+small.map(esc).join(', ')+'.</p>';
+ var R=use.map(function(g){var q=B.paired(G[g].pre,G[g].post);q.g=g;q.resp=G[g].pre.filter(function(x,i){return dir*(G[g].post[i]-x)>1.5*Math.SQRT2*cv/100*Math.abs(x)}).length;return q}),ph=B.holm(R.map(function(q){return q.p}));
+ h+='<h2>Each group, pre to post · '+esc($('nm').value)+'</h2><div class="scroll"><table><tr><th>Group</th><th class="n">n</th><th class="n">Pre</th><th class="n">Post</th><th class="n">Change (95% CI)</th><th class="n">p</th><th class="n">dz</th><th class="n">Responders</th><th>Reading</th></tr>'+R.map(function(q,i){
+  var up=dir*q.diff>0,real=ph[i]<.05,read=!real?(q.p<.05?'Not clear once corrected for '+R.length+' groups':'No clear change'):Math.abs(q.diff)<=swc?(up?'Better':'Worse')+', but smaller than the SWC':(up?'Better':'Worse');
+  return '<tr><td>'+esc(q.g)+'</td><td class="n">'+q.n+'</td><td class="n">'+q.pre.toFixed(dp)+'</td><td class="n">'+q.post.toFixed(dp)+'</td><td class="n">'+sg(q.diff)+' ('+sg(q.lo)+' to '+sg(q.hi)+')</td><td class="n">'+pt(ph[i])+'</td><td class="n">'+(isFinite(q.dz)?q.dz.toFixed(2):'–')+'</td><td class="n">'+q.resp+' of '+q.n+'</td><td>'+read+'</td></tr>'}).join('')+'</table></div><p class="mut">SWC '+swc.toFixed(dp+1)+(R.length>1?' · p Holm-adjusted for '+R.length+' groups':'')+'</p>';
+ h='<section class="box">'+h+'</section>';
+ if(use.length>1){var C=[];for(var i=0;i<use.length;i++)for(var j=i+1;j<use.length;j++){var c=B.ancova(G[use[j]],G[use[i]]);if(c){c.a=use[i];c.b=use[j];C.push(c)}}
+  var pc=B.holm(C.map(function(c){return c.p}));
+  if(C.length){h+='<section class="box"><h2>Which group improved more?</h2>';
+  h+=C.map(function(c,i){var better=dir*c.diff>0?c.a:c.b,other=better===c.a?c.b:c.a,s=pc[i]>=.05?'No clear difference between '+esc(c.a)+' and '+esc(c.b)+'.':esc(better)+' finished ahead of '+esc(other)+' by '+Math.abs(c.diff).toFixed(dp)+' from the same starting level'+(Math.abs(c.diff)<=swc?', less than the SWC.':'.');
+   return '<p class="say">'+s+(c.pSlope<.05?' <span class="err">Read with care: the block worked differently for athletes who started low and high, so one number hides that.</span>':'')+'</p>'}).join('');
+  h+='<div class="scroll"><table><tr><th>Comparison</th><th class="n">Adjusted difference (95% CI)</th><th class="n">p</th></tr>'+C.map(function(c,i){return '<tr><td>'+esc(c.a)+' minus '+esc(c.b)+'</td><td class="n">'+sg(c.diff)+' ('+sg(c.lo)+' to '+sg(c.hi)+')</td><td class="n">'+pt(pc[i])+'</td></tr>'}).join('')+'</table></div><p class="mut">ANCOVA: post score with the pre score as covariate'+(C.length>1?' · p Holm-adjusted for '+C.length+' comparisons':'')+'</p></section>'}}
+ o.innerHTML=h}
+['d','nm','cv','dir'].forEach(function(i){$(i).addEventListener('input',run)});
+$('ex').addEventListener('click',function(){$('d').value=EX;run()});$('clr').addEventListener('click',function(){$('d').value='';run()});$('d').value=EX;run()})();
+</script>
+</body>
+</html>

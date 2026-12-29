@@ -1,0 +1,15 @@
+{
+  "public/intern-ed/Intern_Education_Manual.docx": "4a7134cf3589e3025d4c995bf3660f695cad4c54ea179534984661069ee34794",
+  "public/match-stats/data/baseball.json": "73122f1d8defe3729414feccc65b1e592b13e66aab9711657f59e684ac21f60b",
+  "public/match-stats/data/fhockey.json": "8dad2c91645315e18b7548913e1681bc1bdd95ff9cc0f6966c1bcfab2d67f058",
+  "public/match-stats/data/football.json": "eb19fc3128671475cca5819db2a2c354854e61cc9e9d8d1798a3b120892a12d5",
+  "public/match-stats/data/index.json": "7382fb4c65a520fbb37e9ca9df4b3d1b5067959a31708da8747fe21384de4c52",
+  "public/match-stats/data/mbball.json": "e686a6467828a5a429c6a6bfc8276241a12c8e99ce50c1acd0b676a904f42ac8",
+  "public/match-stats/data/mlax.json": "b40556d27b36bbdd7ab9442988831e11cf84bfa3cd927c95286b5c7a32eee3ba",
+  "public/match-stats/data/msoc.json": "ef38b20bc40ddb23058326a970637e061f06d96d3bac3788f313ee80ee3d3f86",
+  "public/match-stats/data/mwpolo.json": "730c05ef773eb4270c30610d97ba4a0fe6100d7d56d1dd6053cc69732af86823",
+  "public/match-stats/data/wbball.json": "f1834bef7430213ae7c54a68d9cccb71f6b1690bc19528a529d2b0f06b91306d",
+  "public/match-stats/data/wlax.json": "949f8faa5bab7c987835197d6c1884292772c6dbf9d3d123ecb971f2bb1e4ad7",
+  "public/match-stats/data/wsoc.json": "fbbb5f491fec1583e5b9249100adb56347b18f54c76b8485b6148471bc52802e",
+  "public/match-stats/data/wvball.json": "d8aa0e931597b317b55f7e6fbc818df79bbcb283fe75e61988d48c902c6d296b"
+}

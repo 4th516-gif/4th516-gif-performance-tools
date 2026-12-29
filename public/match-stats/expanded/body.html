@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><body>
+<div class="ms-app">
+<aside class="ms-nav" id="msnav" aria-label="Match Stats hub">
+  <div class="ms-head">
+    <div class="ms-t"><b>MATCH STATS</b><small>EXPANDED · v0.3 PILOT</small></div>
+    <button type="button" class="ms-ibtn ms-rail-btn" id="railbtn" aria-label="Collapse menu" title="Collapse menu"><svg viewBox="0 0 24 24" class="ms-rail-flip"><path d="m15 6-6 6 6 6"/></svg></button>
+  </div>
+  <div class="ms-sport">
+    <label for="sportSel">Sport</label>
+    <select id="sportSel"></select>
+    <div class="ms-meta" id="sportMeta"></div>
+  </div>
+  <nav class="ms-tree" id="tree"></nav>
+  <div class="ms-foot">Box scores from the team site · fixed code · no AI calls<br><a href="/match-stats/">‹ Classic Match Stats</a> · <a href="/">JARVIS home</a></div>
+</aside>
+<div class="ms-main">
+  <section class="ms-ctx" aria-label="Filters">
+    <div class="ms-crumb"><button type="button" class="ms-ibtn" id="hubmenu" aria-label="Open hub menu"><svg viewBox="0 0 24 24" class="ic" style="width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="crumb"></span></div>
+    <div class="row">
+      <label class="fld"><span>Stat table</span><select id="grp"></select></label>
+      <label class="fld" id="statFld"><span>Stat</span><select id="stat"></select></label>
+      <label class="fld"><span>Position</span><select id="pos"></select></label>
+      <div class="fld"><span>Games counted</span><div class="pills" id="scope"></div></div>
+    </div>
+    <p class="status mono" id="status" aria-live="polite">Loading…</p>
+  </section>
+  <main><div id="view"></div></main>
+  <footer class="mono">Fixed code · no AI calls · public box-score data only · nothing you load is kept between visits</footer>
+</div>
+</div>
+<div id="tip" role="status"></div>

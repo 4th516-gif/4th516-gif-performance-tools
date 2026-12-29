@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats Lab · JARVIS (sample data)</title>
+<link rel="stylesheet" href="/bg/hub.css">
+<style>
+h2{margin:0;font-size:14px;font-weight:600}
+.demo{background:transparent!important;border:1px solid var(--warn);color:var(--warn)!important}
+.note{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px dashed rgba(242,179,107,.55);border-radius:12px;color:#E9D3B4;font-size:13px;background:rgba(242,179,107,.06)}
+.chip{font:500 11px "Geist Mono",monospace;padding:2px 9px;border-radius:999px;background:var(--in);color:var(--soft);white-space:nowrap}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 24px rgba(0,0,0,.35);min-width:0;animation:up .55s cubic-bezier(.16,1,.3,1) both}
+.card.static{animation:none}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.what{margin:6px 0 0;color:var(--mut);font-size:13px;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cv{display:block;width:100%;margin-top:10px;border-radius:12px;background:#111419}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{min-height:34px;padding:0 14px;border:1px solid #2A2F37;border-radius:999px;background:#1A1E24;font-weight:500;font-size:13px;transition:background .2s}.btn:hover{background:#232830}
+input[type=range]{flex:1 1 140px;accent-color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.intro{margin-bottom:12px}
+.sx{margin:26px 0 12px;font-size:17px;font-weight:600}
+.wide{grid-column:1/-1}
+.lbl{font:500 11px var(--mono);color:var(--muted);padding:0 4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:#1A1E24}
+.seg button{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--soft);font:500 13px var(--sans);cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo/jaris-shield.webp" alt="" width="22" height="24"><b>JARVIS</b></a><span class="mono">Stats Lab · sample data</span></header>
+<nav class="hubs" aria-label="Site"><a href="/">Home</a><a href="/gps-reports/">GPS</a><a href="/speed/">Speed</a><a href="/force/">Force &amp; Readiness</a><a href="/planners/">Planners</a><a href="/stats-lab/" aria-current="page">Stats Lab <i class="tg s">Sample</i></a><a href="/dashboard-demo/">Dashboard Demo <i class="tg s">Sample</i></a><a href="/report-builder/">Report Builder <i class="tg s">Sample</i></a><a href="/power-bi/">Power BI Style <i class="tg s">Sample</i></a><a href="/schedule-demo/">Schedule Board <i class="tg s">Sample</i></a><a href="/test-hub/">Pilots</a><a href="/all-tools/">All Tools</a></nav>
+<main>
+  <div class="intro"><div><h1>Stats Lab <i class="tg s" style="vertical-align:6px">Sample</i></h1><p class="lede">How the statistics behind our reports look. Every chart runs the real calculation in your browser, on generated sample data, so staff and coaches can see what each method shows before it lands in a report.</p></div></div>
+  <div class="note" role="note"><span class="chip demo">SAMPLE</span><span>Generated athletes and numbers only. No athlete data is on this page.</span><a class="chip" href="#journals" style="margin-left:auto;text-decoration:none">New: 5 papers from 2026, made interactive ↓</a></div>
+  <div class="note" role="note" style="margin-top:8px"><span class="chip">TOOL</span><span>Block comparison: paste pre and post results to see if a block worked, and which group improved more.</span><a class="chip" href="/stats-lab/compare/" style="margin-left:auto;text-decoration:none">Open →</a></div>
+  <h2 class="sx">Monitoring measures we use</h2>
+  <div class="lab">
+    <section class="card static" aria-labelledby="trad">
+      <div class="ch"><div><h2 id="trad">Performance radar</h2><p class="what">Six qualities for one athlete now, at preseason, and against the team average. The same layout as the Performance Radar reports.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Radar</span><span class="chip demo">SAMPLE</span></span></div>
+      <div class="seg" id="radpick" role="group" aria-label="Pick an athlete" style="margin-top:10px;width:max-content;max-width:100%"><button type="button" data-i="0" aria-pressed="true">Athlete 04</button><button type="button" data-i="1" aria-pressed="false">Athlete 12</button><button type="button" data-i="2" aria-pressed="false">Athlete 28</button><button type="button" data-i="3" aria-pressed="false">Athlete 41</button><button type="button" data-i="4" aria-pressed="false">Athlete 59</button></div><canvas id="crad" class="cv" height="340" role="img" aria-label="Performance radar chart, sample data"></canvas>
+      <div class="stats" id="srad"></div>
+      <div class="legend"><span><i style="background:#68ACE5"></i>Now</span><span><i style="background:#B9A4F5"></i>Preseason</span><span><i style="background:transparent;border:1.5px dashed #6E7684"></i>Team average</span></div>
+    </section>
+    <section class="card static" aria-labelledby="tzl">
+      <div class="ch"><div><h2 id="tzl">Z-score trends</h2><p class="what">Each athlete against their own baseline, week by week. Anything past ±1.5 gets a ring and goes on the flag list.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">z-scores</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="czl" class="cv" height="340" role="img" aria-label="Z-score trends chart, sample data"></canvas>
+      <div class="stats" id="szl"></div>
+      <div class="legend" id="lzl"></div>
+    </section>
+    <section class="card static" aria-labelledby="tswc">
+      <div class="ch"><div><h2 id="tswc">Smallest worthwhile change</h2><p class="what">Is a change real or just noise? A change counts only when it beats both the gray SWC band and 1.5 × the test noise (the bars show typical error).</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">SWC · TE</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="cswc" class="cv" height="340" role="img" aria-label="Smallest worthwhile change chart, sample data"></canvas>
+      <div class="stats" id="sswc"></div>
+    </section>
+    <section class="card static" aria-labelledby="tsd">
+      <div class="ch"><div><h2 id="tsd">Standard deviation</h2><p class="what">Where the whole team sits on one test. Bands mark ±1 and ±2 SD around the mean, with one athlete marked for context.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Mean · SD · CV</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="csd" class="cv" height="340" role="img" aria-label="Standard deviation chart, sample data"></canvas>
+      <div class="stats" id="ssd"></div>
+    </section>
+    <section class="card static" aria-labelledby="tac">
+      <div class="ch"><div><h2 id="tac">Acute:chronic workload</h2><p class="what">Daily load smoothed into 7-day and 28-day averages (EWMA). Context only: the ratio has no agreed danger line, so our reports never flag on it.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">ACWR · EWMA</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="cac" class="cv" height="360" role="img" aria-label="Acute:chronic workload chart, sample data"></canvas>
+      <div class="stats" id="sac"></div>
+      <div class="legend" id="lac"></div>
+    </section>
+<section class="card static" aria-labelledby="tcor">
+      <div class="ch"><div><h2 id="tcor">Correlation matrix</h2><p class="what">How every test moves with every other. Blue is positive, amber is negative; faster sprints are lower times, so they show as amber against power.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Pearson r</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="ccor" class="cv" height="340" role="img" aria-label="Correlation heatmap of six performance tests"></canvas>
+    </section>
+  </div>
+  <h2 class="sx">Advanced methods</h2>
+  <div class="lab">
+<section class="card static" aria-labelledby="tpca">
+      <div class="ch"><div><h2 id="tpca">Principal component analysis</h2><p class="what">Six correlated tests squeezed into two scores. Arrows show what drives each axis; colors are k-means profiles found in the same data.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">PCA + k-means</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="cpca" class="cv" height="340" role="img" aria-label="PCA biplot with loading arrows and athletes colored by cluster"></canvas>
+      <div class="stats" id="spca"></div>
+      <div class="legend" id="lpca"></div>
+    </section>
+<section class="card static" aria-labelledby="tlog">
+      <div class="ch"><div><h2 id="tlog">Logistic regression</h2><p class="what">Does recent near-max sprint exposure raise the odds of hitting 95% of max velocity in a session? Fitted curve with a 95% confidence band, plus how well it sorts hits from misses.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">GLM · ROC</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="clog" class="cv" height="340" role="img" aria-label="Logistic curve of hit probability against sprint exposure, with ROC curve inset"></canvas>
+      <div class="stats" id="slog"></div>
+    </section>
+<section class="card static wide" aria-labelledby="t4d">
+      <div class="ch"><div><h2 id="t4d">4D athlete space</h2><p class="what">Three tests on the axes, weekly HSR load as color, and time as the fourth dimension. Press play to watch eight weeks of training move each athlete. Drag to rotate.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">3D + color + time</span><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="c4d" class="cv" height="340" role="img" aria-label="Rotating 3D scatter of CMJ height, max velocity and Nordic force, colored by weekly load, animated over eight weeks"></canvas>
+      <div class="ctl"><button type="button" class="btn" id="play">Pause</button><label class="lbl" for="wk">WEEK <span id="wkv">1</span>/8</label><input id="wk" type="range" min="0" max="7" step="0.01" value="0"><button type="button" class="btn" id="trail" aria-pressed="true">Trails on</button></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#1E3A6E,#68ACE5,#F2B36B)"></i>Weekly HSR load, low → high</span><span>X CMJ height · Y max velocity · Z Nordic force</span></div>
+    </section>
+  </div>
+  <h2 class="sx" id="journals">From the journals · 2026 <i class="tg s" style="vertical-align:2px">Sample</i></h2>
+  <p class="what" style="margin:-4px 0 12px;max-width:80ch">Five statistics papers published this year, each turned into something you can poke at. These are simplified, in-browser versions of each paper's core idea on generated data, not the authors' full methods. Follow the paper link on each card for the real thing.</p>
+  <div class="lab">
+<section class="card static wide" aria-labelledby="tleap">
+      <div class="ch"><div><h2 id="tleap">Hopping between peaks</h2><p class="what">Some problems have several good answers far apart, like four separate peaks. A plain random-walk sampler gets stuck on the first peak it finds. The leap-point idea spends a little time up front exploring with a "hot" search that cools down to map where the peaks are, then lets the sampler leap straight between them.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">MCMC · annealing</span><a class="chip" href="https://link.springer.com/article/10.1007/s11222-026-10988-5" target="_blank" rel="noopener">Tawn et al., 2026 ↗</a><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="cleap" class="cv" height="380" role="img" aria-label="Two panels: a random-walk sampler stuck on one of four peaks, and a leap-point sampler visiting all four after an annealed exploration phase"></canvas>
+      <div class="ctl"><button type="button" class="btn" id="leapgo">Restart</button><button type="button" class="btn" id="leappause">Pause</button></div>
+      <div class="stats" id="sleap"></div>
+      <div class="legend"><span><i style="background:#68ACE5"></i>Sampler path</span><span><i style="background:#F2B36B"></i>Explorers (cooling search)</span><span><i style="background:transparent;border:1.5px solid #B9A4F5"></i>Peaks found</span><span>Bars: share of time on each peak; tick = correct share</span></div>
+      <div class="ctl" style="margin-top:14px"><label class="lbl" for="leapd">PROBLEM SIZE d = <span id="leapdv">10</span></label><input id="leapd" type="range" min="2" max="100" step="1" value="10"></div>
+      <canvas id="cleapd" class="cv" height="130" role="img" aria-label="How iterations grow linearly and compute grows with the cube of dimension"></canvas>
+      <div class="stats" id="sleapd"></div>
+    </section>
+<section class="card static" aria-labelledby="trp">
+      <div class="ch"><div><h2 id="trp">Is the team data normal enough?</h2><p class="what">Z-scores assume a bell curve. This test compares a sample against a small set of "representative points" that summarise a perfect normal distribution, so it needs no reference sample. Push the slider to bend the data away from normal and watch the distance cross the cutoff.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">RP-MMD</span><a class="chip" href="https://link.springer.com/article/10.1007/s11222-026-11000-w" target="_blank" rel="noopener">Xin et al., 2026 ↗</a><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="crp" class="cv" height="340" role="img" aria-label="Scatter of a standardized sample with representative points of a normal distribution, beside the distance statistic and its cutoff"></canvas>
+      <div class="ctl"><label class="lbl" for="rpa">DEPARTURE FROM NORMAL <span id="rpav">0.00</span></label><input id="rpa" type="range" min="0" max="1" step="0.01" value="0"><button type="button" class="btn" id="rpnew">New sample</button></div>
+      <div class="stats" id="srp"></div>
+      <div class="legend"><span><i style="background:transparent;border:1.5px solid #B9A4F5;border-radius:50%"></i>Representative points (normal)</span><span><i style="background:#68ACE5"></i>Sample, n = 80</span></div>
+    </section>
+<section class="card static" aria-labelledby="trob">
+      <div class="ch"><div><h2 id="trob">Curves in, one number out, with bad data</h2><p class="what">Each athlete's whole curve (think a force–time trace) predicts one outcome. The line at the bottom shows which part of the curve matters. A few bad recordings drag ordinary least squares off course; a redescending robust fit gives those points almost no weight. Push contamination high enough and even the robust fit struggles to settle.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Functional regression · Tukey bisquare</span><a class="chip" href="https://link.springer.com/article/10.1007/s10651-026-00757-y" target="_blank" rel="noopener">Mutis et al., 2026 ↗</a><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="crob" class="cv" height="340" role="img" aria-label="Athlete curves with contaminated ones highlighted, and the true, least-squares and robust weight functions"></canvas>
+      <div class="ctl"><label class="lbl" for="robp">CONTAMINATION <span id="robpv">10</span>%</label><input id="robp" type="range" min="0" max="40" step="1" value="10"><button type="button" class="btn" id="robnew">New data</button></div>
+      <div class="stats" id="srob"></div>
+      <div class="legend"><span><i style="background:transparent;border:1.5px dashed #EEF1F5"></i>True weight</span><span><i style="background:#F2B36B"></i>Least squares</span><span><i style="background:#68ACE5"></i>Robust</span><span><i style="background:#F2B36B;opacity:.6"></i>Bad recordings</span></div>
+      <p class="what" style="font-size:12px">The paper also models spatial correlation between sites; this demo shows only the robustness part.</p>
+    </section>
+<section class="card static" aria-labelledby="tnma">
+      <div class="ch"><div><h2 id="tnma">Do the studies agree with each other?</h2><p class="what">A network meta-analysis joins studies that compare different recovery methods. Around a loop, the direct evidence (cold water vs massage) should match the indirect route (via compression). Add disagreement and see how often the test catches it. Add between-study spread and ignore it, and the test raises false alarms even when nothing is wrong, which makes it look more powerful than it is.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">NMA · inconsistency</span><a class="chip" href="https://link.springer.com/article/10.1186/s12874-026-03031-8" target="_blank" rel="noopener">Liang et al., 2026 ↗</a><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="cnma" class="cv" height="380" role="img" aria-label="Network of four recovery methods, a forest plot of direct versus indirect evidence, and rejection rate curves"></canvas>
+      <div class="ctl"><label class="lbl" for="nmad">TRUE DISAGREEMENT <span id="nmadv">0.00</span></label><input id="nmad" type="range" min="0" max="1" step="0.01" value="0"></div>
+      <div class="ctl"><label class="lbl" for="nmat">BETWEEN-STUDY SPREAD τ <span id="nmatv">0.20</span></label><input id="nmat" type="range" min="0" max="0.4" step="0.01" value="0.2"><button type="button" class="btn" id="nmanew">New studies</button></div>
+      <div class="stats" id="snma"></div>
+      <div class="legend"><span><i style="background:#68ACE5"></i>Test allows for spread</span><span><i style="background:#F2B36B"></i>Test ignores spread</span><span>Dashed: 5% false-alarm target</span></div>
+    </section>
+<section class="card static" aria-labelledby="treg">
+      <div class="ch"><div><h2 id="treg">How much to shrink?</h2><p class="what">Penalised regression pulls weak predictors toward zero; the penalty strength λ decides how hard. The usual way to choose λ is cross-validation, which refits the model many times. The paper proposes a criterion that needs no refitting. Here a simple information criterion stands in for it (not the paper's method) to show the trade: far fewer fits, a similar choice in the middle of the range.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Ridge logistic · CV</span><a class="chip" href="https://link.springer.com/article/10.1007/s11222-026-10991-w" target="_blank" rel="noopener">Dinov et al., 2026 ↗</a><span class="chip demo">SAMPLE</span></span></div>
+      <canvas id="creg" class="cv" height="380" role="img" aria-label="Coefficient paths shrinking as penalty grows, with cross-validation and single-fit criterion curves and their chosen penalties"></canvas>
+      <div class="ctl"><label class="lbl" for="regl">λ <span id="reglv"></span></label><input id="regl" type="range" min="0" max="29" step="1" value="12"><button type="button" class="btn" id="regnew">New data</button></div>
+      <div class="stats" id="sreg"></div>
+      <div class="legend" id="lreg"></div>
+    </section>
+  </div>
+</main>
+<footer class="mono">Sample data · fixed code · no AI calls</footer>
+<script>
+(function(){
+/* ---------- shared ---------- */
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function setup(cv){var dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth,h=cv.height/ (cv._dpr||1);cv._h=cv._h||cv.height;h=cv._h;cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';cv._dpr=dpr;var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c:c,w:w,h:h}}
+function lerp(a,b,t){return a+(b-a)*t}
+function ramp(t){t=Math.max(0,Math.min(1,t));var s=[[30,58,110],[104,172,229],[242,179,107]],i=t<.5?0:1,u=t<.5?t*2:(t-.5)*2;return 'rgb('+[0,1,2].map(function(k){return Math.round(lerp(s[i][k],s[i+1][k],u))}).join(',')+')'}
+var MONO='500 11px "Geist Mono",ui-monospace,monospace';
+function wm(c,x,y,al){c.save();c.font='500 10px "Geist Mono",ui-monospace,monospace';c.fillStyle='rgba(242,179,107,.9)';c.textAlign=al||'left';c.fillText('SAMPLE DATA',x,y);c.restore()}
+
+/* ---------- sample cohort for the lab ---------- */
+var R=rng(2026),N=84,M=['CMJ','RSImod','10 yd','Max V','Nordic','HSR'],X=[];
+for(var i=0;i<N;i++){var f1=gauss(R),f2=.3*f1+.95*gauss(R),f3=.1*f1+.99*gauss(R);
+ X.push([38+5*f1+2*gauss(R), .46+.07*f1+.03*gauss(R), 1.74-.06*f2-.015*f1+.03*gauss(R), 18.2+1.2*f2+.25*f1+.5*gauss(R), 4.6+.6*f3+.25*gauss(R), 520+90*f2+60*f3+60*gauss(R)])}
+var P=M.length,mu=[],sd=[],Z=[];
+for(var j=0;j<P;j++){var s=0;X.forEach(function(r){s+=r[j]});mu[j]=s/N;var v=0;X.forEach(function(r){v+=Math.pow(r[j]-mu[j],2)});sd[j]=Math.sqrt(v/(N-1))}
+X.forEach(function(r){Z.push(r.map(function(x,j){return (x-mu[j])/sd[j]}))});
+var Cm=[];for(var a=0;a<P;a++){Cm[a]=[];for(var b=0;b<P;b++){var s2=0;Z.forEach(function(r){s2+=r[a]*r[b]});Cm[a][b]=s2/(N-1)}}
+function jacobi(A){var n=A.length,a=A.map(function(r){return r.slice()}),V=a.map(function(r,i){return r.map(function(_,j){return i===j?1:0})});
+ for(var sweep=0;sweep<60;sweep++){var off=0;for(var p=0;p<n;p++)for(var q=p+1;q<n;q++)off+=a[p][q]*a[p][q];if(off<1e-12)break;
+  for(p=0;p<n;p++)for(q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-14)continue;var th=(a[q][q]-a[p][p])/(2*a[p][q]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),sn=t*c;
+   for(var k=0;k<n;k++){var akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-sn*akq;a[k][q]=sn*akp+c*akq}
+   for(k=0;k<n;k++){var apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-sn*aqk;a[q][k]=sn*apk+c*aqk}
+   for(k=0;k<n;k++){var vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-sn*vkq;V[k][q]=sn*vkp+c*vkq}}}
+ var ev=a.map(function(r,i){return {val:r[i],vec:V.map(function(row){return row[i]})}});ev.sort(function(x,y){return y.val-x.val});return ev}
+var EV=jacobi(Cm);EV.forEach(function(e){if(e.vec[0]<0)e.vec=e.vec.map(function(x){return -x})});
+var totV=EV.reduce(function(s,e){return s+e.val},0),S=Z.map(function(r){return [0,1,2].map(function(k){return r.reduce(function(s,x,j){return s+x*EV[k].vec[j]},0)})});
+/* k-means on standardized data, deterministic k-means++ */
+function kmeans(D,k){var r=rng(7),C=[D[Math.floor(r()*D.length)].slice()];
+ function d2(p,c){return p.reduce(function(s,x,i){return s+(x-c[i])*(x-c[i])},0)}
+ while(C.length<k){var ds=D.map(function(p){return Math.min.apply(null,C.map(function(c){return d2(p,c)}))}),tot=ds.reduce(function(a,b){return a+b},0),t=r()*tot,acc=0,pick=0;for(var i=0;i<ds.length;i++){acc+=ds[i];if(acc>=t){pick=i;break}}C.push(D[pick].slice())}
+ var L=[];for(var it=0;it<50;it++){var ch=false;D.forEach(function(p,i){var b=0,bd=1e9;C.forEach(function(c,j){var dd=d2(p,c);if(dd<bd){bd=dd;b=j}});if(L[i]!==b){L[i]=b;ch=true}});
+  C=C.map(function(c,j){var m=D.filter(function(_,i){return L[i]===j});if(!m.length)return c;return c.map(function(_,d){return m.reduce(function(s,p){return s+p[d]},0)/m.length})});if(!ch)break}
+ return {L:L,C:C}}
+var KM=kmeans(Z,3);
+var order=[0,1,2].sort(function(x,y){return KM.C[y][0]+KM.C[y][3]-KM.C[x][0]-KM.C[x][3]});
+var CL=['#68ACE5','#B9A4F5','#F2B36B'],CN=['Explosive','Balanced','Developing'],rank=[];order.forEach(function(c,i){rank[c]=i});
+function describe(c){var top=KM.C[c].map(function(v,j){return [v*(j===2?-1:1),j]}).sort(function(a,b){return b[0]-a[0]})[0];return M[top[1]]}
+
+/* ---------- PCA biplot ---------- */
+function drawPCA(){var cv=document.getElementById('cpca'),g=setup(cv),c=g.c,w=g.w,h=g.h,pad=34;
+ var xs=S.map(function(s){return s[0]}),ys=S.map(function(s){return s[1]}),mx=Math.max(3,Math.max.apply(null,xs.map(Math.abs))*1.1),my=Math.max(3,Math.max.apply(null,ys.map(Math.abs))*1.1);
+ function X_(v){return w/2+v/mx*(w/2-pad)}function Y_(v){return h/2-v/my*(h/2-pad)}
+ c.strokeStyle='#22262D';c.lineWidth=1;c.beginPath();c.moveTo(pad,h/2);c.lineTo(w-pad,h/2);c.moveTo(w/2,pad/2);c.lineTo(w/2,h-pad/2);c.stroke();
+ c.fillStyle='#8B93A0';c.font=MONO;c.textAlign='right';c.fillText('PC1 '+(EV[0].val/totV*100).toFixed(0)+'%',w-pad,h/2-8);c.textAlign='left';c.fillText('PC2 '+(EV[1].val/totV*100).toFixed(0)+'%',w/2+8,pad/2+10);
+ S.forEach(function(s,i){c.globalAlpha=.85;c.fillStyle=CL[rank[KM.L[i]]];c.beginPath();c.arc(X_(s[0]),Y_(s[1]),3.6,0,6.283);c.fill()});c.globalAlpha=1;
+ var sc=Math.min(w,h)/2-pad-20,used=[];
+ M.forEach(function(m,j){var lx=EV[0].vec[j]*Math.sqrt(EV[0].val),ly=EV[1].vec[j]*Math.sqrt(EV[1].val),ex=w/2+lx*sc*.9,ey=h/2-ly*sc*.9,ang=Math.atan2(ey-h/2,ex-w/2);
+  c.strokeStyle='#EEF1F5';c.lineWidth=1.5;c.beginPath();c.moveTo(w/2,h/2);c.lineTo(ex,ey);c.stroke();
+  c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-8*Math.cos(ang-.4),ey-8*Math.sin(ang-.4));c.lineTo(ex-8*Math.cos(ang+.4),ey-8*Math.sin(ang+.4));c.closePath();c.fillStyle='#EEF1F5';c.fill();
+  c.font='600 12px Geist,sans-serif';c.textAlign=Math.cos(ang)>=0?'left':'right';var tx=ex+Math.cos(ang)*8,ty=ey+Math.sin(ang)*8+4,side=Math.cos(ang)>=0;used.forEach(function(u){if(u[0]===side&&Math.abs(u[1]-tx)<90&&Math.abs(u[2]-ty)<15)ty=u[2]+(ty>=u[2]?15:-15)});used.push([side,tx,ty]);c.lineWidth=4;c.strokeStyle='#111419';c.strokeText(m,tx,ty);c.fillText(m,tx,ty)});
+ wm(c,10,16);var sp=document.getElementById('spca');sp.innerHTML=EV.slice(0,3).map(function(e,k){return '<span class="chip">PC'+(k+1)+' '+(e.val/totV*100).toFixed(1)+'% var</span>'}).join('')+'<span class="chip">PC1+PC2 '+((EV[0].val+EV[1].val)/totV*100).toFixed(1)+'%</span><span class="chip">n = '+N+'</span>';
+ document.getElementById('lpca').innerHTML=order.map(function(cid,i){var n=KM.L.filter(function(l){return l===cid}).length;return '<span><i style="background:'+CL[i]+'"></i>'+CN[i]+' · '+n+' athletes · strongest test: '+describe(cid)+'</span>'}).join('');}
+
+/* ---------- correlation heatmap ---------- */
+function drawCor(){var cv=document.getElementById('ccor');cv._h=Math.min(340,Math.round(cv.clientWidth-74+56));var g=setup(cv),c=g.c,w=g.w,h=g.h,T=16,cs=Math.min((w-74)/P,(h-T-40)/P),L=Math.max(62,(w-cs*P)/2+20);
+ for(var a=0;a<P;a++)for(var b=0;b<P;b++){var r=Cm[a][b],x=L+b*cs,y=T+a*cs,t=Math.abs(r);
+  c.fillStyle=r>=0?'rgba(104,172,229,'+(.08+.85*t)+')':'rgba(242,179,107,'+(.08+.85*t)+')';c.beginPath();c.roundRect?c.roundRect(x+2,y+2,cs-4,cs-4,6):c.rect(x+2,y+2,cs-4,cs-4);c.fill();
+  c.fillStyle=t>.55?'#0D0F13':'#EEF1F5';c.font='500 '+Math.max(10,Math.min(13,cs/5))+'px "Geist Mono",monospace';c.textAlign='center';c.fillText(r.toFixed(2),x+cs/2,y+cs/2+4)}
+ wm(c,8,11);c.fillStyle='#C9D3E0';c.font='500 12px Geist,sans-serif';M.forEach(function(m,j){c.textAlign='right';c.fillText(m,L-8,T+j*cs+cs/2+4);c.save();c.translate(L+j*cs+cs/2,T+P*cs+14);c.textAlign='center';c.fillText(m,0,0);c.restore()});}
+
+/* ---------- logistic regression ---------- */
+var LR=(function(){var r=rng(11),x=[],y=[];for(var i=0;i<160;i++){var e=Math.max(0,Math.min(320,140+70*gauss(r))),p=1/(1+Math.exp(-(-2.4+.017*e)));x.push(e);y.push(r()<p?1:0)}
+ var b0=0,b1=0,H;for(var it=0;it<30;it++){var g0=0,g1=0,h00=0,h01=0,h11=0;x.forEach(function(xi,i){var p=1/(1+Math.exp(-(b0+b1*xi))),wv=p*(1-p);g0+=y[i]-p;g1+=(y[i]-p)*xi;h00+=wv;h01+=wv*xi;h11+=wv*xi*xi});
+  var det=h00*h11-h01*h01,d0=(h11*g0-h01*g1)/det,d1=(-h01*g0+h00*g1)/det;b0+=d0;b1+=d1;H=[[h11/det,-h01/det],[-h01/det,h00/det]];if(Math.abs(d0)+Math.abs(d1)<1e-9)break}
+ var pr=x.map(function(xi){return 1/(1+Math.exp(-(b0+b1*xi)))}),idx=pr.map(function(_,i){return i}).sort(function(a,b){return pr[b]-pr[a]}),Pn=y.filter(Boolean).length,Nn=y.length-Pn,tp=0,fp=0,roc=[[0,0]],auc=0;
+ idx.forEach(function(i){if(y[i])tp++;else{fp++;auc+=tp}roc.push([fp/Nn,tp/Pn])});auc/=Pn*Nn;
+ var se1=Math.sqrt(H[1][1]),ll=0;x.forEach(function(xi,i){ll+=y[i]?Math.log(pr[i]):Math.log(1-pr[i])});var p0=Pn/y.length,ll0=Pn*Math.log(p0)+Nn*Math.log(1-p0);
+ return {x:x,y:y,b0:b0,b1:b1,H:H,roc:roc,auc:auc,or50:Math.exp(50*b1),lo:Math.exp(50*(b1-1.96*se1)),hi:Math.exp(50*(b1+1.96*se1)),r2:1-ll/ll0,z:b1/se1}})();
+function drawLog(){var cv=document.getElementById('clog'),nar=cv.clientWidth<520;cv._h=nar?520:340;var g=setup(cv),c=g.c,w=g.w,h=g.h,L=40,Rp=nar?0:Math.min(160,w*.34),T=16,B=34,pw=w-L-(nar?12:Rp+24),ph=(nar?300:h)-T-B;
+ function X_(v){return L+v/320*pw}function Y_(p){return T+(1-p)*ph}
+ c.strokeStyle='#22262D';c.lineWidth=1;[0,.25,.5,.75,1].forEach(function(p){c.beginPath();c.moveTo(L,Y_(p));c.lineTo(L+pw,Y_(p));c.stroke();c.fillStyle='#8B93A0';c.font=MONO;c.textAlign='right';c.fillText(p.toFixed(2),L-6,Y_(p)+4)});
+ c.textAlign='center';[0,80,160,240,320].forEach(function(v){c.fillText(v,X_(v),T+ph+16)});c.fillText(nar?'Sprint exposure, prior 7 days (yd)':'Sprint exposure, prior 7 days (yd above 90% max V)',L+pw/2,T+ph+30);
+ var band=[];for(var v=0;v<=320;v+=4){var eta=LR.b0+LR.b1*v,se=Math.sqrt(LR.H[0][0]+2*v*LR.H[0][1]+v*v*LR.H[1][1]);band.push([v,1/(1+Math.exp(-(eta-1.96*se))),1/(1+Math.exp(-(eta+1.96*se))),1/(1+Math.exp(-eta))])}
+ c.fillStyle='rgba(104,172,229,.18)';c.beginPath();band.forEach(function(q,i){i?c.lineTo(X_(q[0]),Y_(q[2])):c.moveTo(X_(q[0]),Y_(q[2]))});band.slice().reverse().forEach(function(q){c.lineTo(X_(q[0]),Y_(q[1]))});c.fill();
+ var r=rng(5);LR.x.forEach(function(xv,i){c.fillStyle=LR.y[i]?'rgba(111,211,162,.75)':'rgba(242,179,107,.7)';c.beginPath();c.arc(X_(xv),Y_(LR.y[i]?.97-r()*.06:.03+r()*.06),2.6,0,6.283);c.fill()});
+ c.strokeStyle='#68ACE5';c.lineWidth=2.5;c.beginPath();band.forEach(function(q,i){i?c.lineTo(X_(q[0]),Y_(q[3])):c.moveTo(X_(q[0]),Y_(q[3]))});c.stroke();
+ var rs=nar?Math.min(170,w-80):Math.min(Rp,ph-20),rx=nar?(w-rs)/2:L+pw+24,ry=nar?T+ph+B+18:T;c.strokeStyle='#2A2F37';c.strokeRect(rx,ry,rs,rs);c.setLineDash([4,4]);c.beginPath();c.moveTo(rx,ry+rs);c.lineTo(rx+rs,ry);c.stroke();c.setLineDash([]);
+ c.strokeStyle='#F2B36B';c.lineWidth=2;c.beginPath();LR.roc.forEach(function(p,i){var px=rx+p[0]*rs,py=ry+rs-p[1]*rs;i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+ c.fillStyle='#C9D3E0';c.font=MONO;c.textAlign='center';c.fillText('ROC · AUC '+LR.auc.toFixed(2),rx+rs/2,ry+rs+16);c.fillStyle='#8B93A0';c.fillText('false pos. →',rx+rs/2,ry+rs+30);
+ wm(c,L+pw,10,'right');document.getElementById('slog').innerHTML=['logit(p) = '+LR.b0.toFixed(2)+' + '+LR.b1.toFixed(4)+'·x','OR per 50 yd '+LR.or50.toFixed(2)+' (95% CI '+LR.lo.toFixed(2)+'–'+LR.hi.toFixed(2)+')','McFadden R² '+LR.r2.toFixed(2),'AUC '+LR.auc.toFixed(2),'n = '+LR.x.length].map(function(t){return '<span class="chip">'+t+'</span>'}).join('')+'<span class="legend" style="margin:0"><span><i style="background:#6FD3A2"></i>Hit</span><span><i style="background:#F2B36B"></i>Missed</span></span>';}
+
+/* ---------- 4D scatter ---------- */
+var A4=(function(){var r=rng(44),pts=[];for(var i=0;i<36;i++){var base=[gauss(r),gauss(r),gauss(r)],drift=[.08+.06*gauss(r),.06+.06*gauss(r),.1+.07*gauss(r)],ld=r(),wk=[];
+  for(var t=0;t<8;t++){var load=Math.max(0,Math.min(1,ld+.25*Math.sin(t*.9+i)+.08*gauss(r)));wk.push([base[0]+drift[0]*t+.1*gauss(r),base[1]+drift[1]*t+.1*gauss(r),base[2]+drift[2]*t+.1*gauss(r),load])}pts.push(wk)}return pts})();
+var st4={yaw:.7,pitch:.35,wk:0,play:!reduce,trail:true,drag:null};
+function proj(p,w,h){var cy=Math.cos(st4.yaw),sy=Math.sin(st4.yaw),cp=Math.cos(st4.pitch),sp=Math.sin(st4.pitch),x=p[0]*cy-p[2]*sy,z=p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp,z2=p[1]*sp+z*cp,s=Math.min(w,h)*.105/(1+z2*.1);return [w/2+x*s,h/2+10-y*s,z2]}
+function draw4D(){var cv=document.getElementById('c4d');if(!cv._g||cv._w!==cv.clientWidth){cv._g=setup(cv);cv._w=cv.clientWidth}var g=cv._g,c=g.c,w=g.w,h=g.h;c.clearRect(0,0,w,h);
+ var E=[[-2.5,-2.5,-2.5],[2.5,-2.5,-2.5],[2.5,2.5,-2.5],[-2.5,2.5,-2.5],[-2.5,-2.5,2.5],[2.5,-2.5,2.5],[2.5,2.5,2.5],[-2.5,2.5,2.5]],ed=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+ var pe=E.map(function(p){return proj(p,w,h)});c.strokeStyle='#262B33';c.lineWidth=1;ed.forEach(function(e){c.beginPath();c.moveTo(pe[e[0]][0],pe[e[0]][1]);c.lineTo(pe[e[1]][0],pe[e[1]][1]);c.stroke()});
+ [['CMJ →',[3.3,-2.5,-2.5]],['Max V ↑',[-2.5,3.1,-2.5]],['Nordic',[-2.5,-2.5,3.4]]].forEach(function(a){var p=proj(a[1],w,h);c.fillStyle='#C9D3E0';c.font=MONO;c.textAlign='center';c.fillText(a[0],Math.max(28,Math.min(w-28,p[0])),Math.max(14,Math.min(h-8,p[1])))});
+ var t=st4.wk,i0=Math.floor(t),i1=Math.min(7,i0+1),u=t-i0,list=[];
+ A4.forEach(function(wk){var q=[0,1,2,3].map(function(k){return lerp(wk[i0][k],wk[i1][k],u)});var p=proj(q,w,h);list.push({p:p,l:q[3],wk:wk})});
+ if(st4.trail){list.forEach(function(o){c.strokeStyle='rgba(140,170,210,.18)';c.lineWidth=1;c.beginPath();for(var k=0;k<=i0;k++){var p=proj(o.wk[k],w,h);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.lineTo(o.p[0],o.p[1]);c.stroke()})}
+ list.sort(function(a,b){return a.p[2]-b.p[2]});list.forEach(function(o){var r=5*(1+o.p[2]*.08);c.fillStyle=ramp(o.l);c.beginPath();c.arc(o.p[0],o.p[1],Math.max(2,r),0,6.283);c.fill();c.strokeStyle='rgba(13,15,19,.8)';c.lineWidth=1;c.stroke()});
+ wm(c,10,16);document.getElementById('wkv').textContent=Math.floor(t)+1;document.getElementById('wk').value=t}
+(function(){var cv=document.getElementById('c4d'),last=0;
+ cv.addEventListener('pointerdown',function(e){st4.drag=[e.clientX,e.clientY,st4.yaw,st4.pitch];cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',function(e){if(!st4.drag)return;st4.yaw=st4.drag[2]+(e.clientX-st4.drag[0])*.01;st4.pitch=Math.max(-1.3,Math.min(1.3,st4.drag[3]+(e.clientY-st4.drag[1])*.01));if(!st4.play)draw4D()});
+ cv.addEventListener('pointerup',function(){st4.drag=null});cv.style.touchAction='none';cv.style.cursor='grab';
+ var pb=document.getElementById('play'),tb=document.getElementById('trail'),wk=document.getElementById('wk');pb.textContent=st4.play?'Pause':'Play';
+ pb.addEventListener('click',function(){st4.play=!st4.play;pb.textContent=st4.play?'Pause':'Play';if(st4.play)requestAnimationFrame(loop)});
+ tb.addEventListener('click',function(){st4.trail=!st4.trail;tb.textContent=st4.trail?'Trails on':'Trails off';tb.setAttribute('aria-pressed',st4.trail);draw4D()});
+ wk.addEventListener('input',function(){st4.wk=+wk.value;if(st4.play){st4.play=false;pb.textContent='Play'}draw4D()});
+ function loop(ts){if(!st4.play)return;var dt=last?Math.min(50,ts-last):16;last=ts;st4.wk+=dt/1400;if(st4.wk>7){st4.wk=0}if(!st4.drag)st4.yaw+=dt*.00025;draw4D();requestAnimationFrame(loop)}
+ draw4D();if(st4.play)requestAnimationFrame(loop);})();
+
+/* ---------- shared axis helpers for the new charts ---------- */
+function frame(c,L,T,W,H,ymin,ymax,ticks,fmtY){c.strokeStyle='#22262D';c.lineWidth=1;c.fillStyle='#8B93A0';c.font=MONO;c.textAlign='right';
+ ticks.forEach(function(v){var y=T+H-(v-ymin)/(ymax-ymin)*H;c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();c.fillText(fmtY?fmtY(v):v,L-6,y+4)})}
+function chips(id,arr){document.getElementById(id).innerHTML=arr.map(function(t){return '<span class="chip">'+t+'</span>'}).join('')}
+function meanOf(a){return a.reduce(function(s,x){return s+x},0)/a.length}
+function sdOf(a){var m=meanOf(a);return Math.sqrt(a.reduce(function(s,x){return s+(x-m)*(x-m)},0)/(a.length-1))}
+
+/* ---------- radar ---------- */
+var RQ=['Speed','Acceleration','Power','Reactive','Strength','Capacity'],RCOL=[3,2,0,1,4,5];
+var RAD={sel:0};
+function radarScores(i,shift){return RCOL.map(function(j){var z=Z[i][j]*(j===2?-1:1)+(shift||0);return Math.max(5,Math.min(98,50+16*z))})}
+function drawRadar(){var cv=document.getElementById('crad'),g=setup(cv),c=g.c,w=g.w,h=g.h,cx=w/2,cy=h/2+6,R=Math.min(w<520?w*.6:w*.8,h)/2-34,n=RQ.length;
+ function pt(k,v){var a=-Math.PI/2+k*2*Math.PI/n;return [cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100]}
+ c.strokeStyle='#22262D';c.lineWidth=1;[25,50,75,100].forEach(function(v){c.beginPath();for(var k=0;k<=n;k++){var p=pt(k%n,v);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke()});
+ for(var k=0;k<n;k++){var p=pt(k,100);c.beginPath();c.moveTo(cx,cy);c.lineTo(p[0],p[1]);c.stroke();var q=pt(k,118);c.fillStyle='#C9D3E0';c.font='500 12px Geist,sans-serif';c.textAlign=Math.abs(q[0]-cx)<4?'center':(q[0]>cx?'left':'right');c.fillText(RQ[k],q[0],q[1]+4)}
+ var ids=[3,11,27,40,58],ai=ids[RAD.sel],now=radarScores(ai,0),pre=now.map(function(v,k){return Math.max(5,v-[6,4,9,3,11,5][k]+((ai*7+k*3)%5))}),team=RQ.map(function(){return 50});
+ function poly(vals,fill,stroke,dash){c.beginPath();vals.forEach(function(v,k){var p=pt(k,v);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();if(fill){c.fillStyle=fill;c.fill()}c.setLineDash(dash||[]);c.strokeStyle=stroke;c.lineWidth=2;c.stroke();c.setLineDash([])}
+ poly(team,null,'#6E7684',[4,4]);poly(pre,'rgba(185,164,245,.12)','#B9A4F5');poly(now,'rgba(104,172,229,.22)','#68ACE5');
+ now.forEach(function(v,k){var p=pt(k,v);c.fillStyle='#68ACE5';c.beginPath();c.arc(p[0],p[1],3.5,0,6.283);c.fill()});
+ wm(c,10,16);
+ var d=now.map(function(v,k){return v-pre[k]}),best=d.indexOf(Math.max.apply(null,d));
+ chips('srad',['Athlete '+String(ai+1).padStart(2,'0'),'Biggest gain: '+RQ[best]+' +'+d[best].toFixed(0),'Avg score '+meanOf(now).toFixed(0)+' (pre '+meanOf(pre).toFixed(0)+')','Scale: 50 = team average']);}
+document.getElementById('radpick').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;RAD.sel=+b.getAttribute('data-i');[].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});drawRadar()});
+
+/* ---------- z-score lines ---------- */
+var ZL=(function(){var r=rng(91),wks=12,ser=[];[['Athlete 04','#68ACE5'],['Athlete 12','#B9A4F5'],['Athlete 19','#F2B36B']].forEach(function(a,k){var v=0,pts=[];for(var t=0;t<wks;t++){v=.55*v+.8*gauss(r)+(k===2&&t>7?-.55:0)+(k===0&&t>5?.25:0);pts.push(v)}ser.push({n:a[0],c:a[1],z:pts})});return {wks:wks,ser:ser}})();
+function drawZ(){var cv=document.getElementById('czl'),g=setup(cv),c=g.c,w=g.w,h=g.h,L=40,T=18,W=w-L-16,H=h-T-40,lo=-3,hi=3;
+ function X_(t){return L+t/(ZL.wks-1)*W}function Y_(v){return T+H-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*H}
+ c.fillStyle='rgba(104,172,229,.07)';c.fillRect(L,Y_(1),W,Y_(-1)-Y_(1));
+ frame(c,L,T,W,H,lo,hi,[-3,-2,-1,0,1,2,3],function(v){return (v>0?'+':'')+v});
+ c.setLineDash([5,5]);c.strokeStyle='rgba(242,179,107,.7)';[-2,2].forEach(function(v){c.beginPath();c.moveTo(L,Y_(v));c.lineTo(L+W,Y_(v));c.stroke()});c.setLineDash([]);
+ c.fillStyle='#8B93A0';c.textAlign='center';for(var t=0;t<ZL.wks;t+=1)if(t%2===0)c.fillText('W'+(t+1),X_(t),T+H+16);c.fillText('Week of season',L+W/2,T+H+32);
+ var fl=0;ZL.ser.forEach(function(s){c.strokeStyle=s.c;c.lineWidth=2;c.beginPath();s.z.forEach(function(v,t){t?c.lineTo(X_(t),Y_(v)):c.moveTo(X_(t),Y_(v))});c.stroke();
+  s.z.forEach(function(v,t){c.fillStyle=s.c;c.beginPath();c.arc(X_(t),Y_(v),3,0,6.283);c.fill();if(Math.abs(v)>=1.5){fl++;c.strokeStyle='#F2B36B';c.lineWidth=1.5;c.beginPath();c.arc(X_(t),Y_(v),7,0,6.283);c.stroke()}})});
+ c.font=MONO;c.textAlign='right';c.fillStyle='#8B93A0';if(w>=520)c.fillText('±1 SD shaded · ±2 SD dashed',L+W,T+12);wm(c,L+4,T+12);
+ document.getElementById('lzl').innerHTML=ZL.ser.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+s.n+'</span>'}).join('')+'<span><i style="background:transparent;border:1.5px solid #F2B36B;border-radius:50%"></i>|z| ≥ 1.5 flag</span>';
+ chips('szl',['z = (score − athlete baseline) ÷ baseline SD','Flags this block: '+fl,'12 weekly CMJ tests'])}
+
+/* ---------- smallest worthwhile change ---------- */
+var SW=(function(){var cmj=X.map(function(r){return r[0]}),sdB=sdOf(cmj),swc=.2*sdB,te=1.1,r=rng(23),base=39.2,pts=[];
+ for(var t=0;t<10;t++){var trend=t<4?0:(t-3)*.45;pts.push(base+trend+(t===6?-2.4:0)+.9*gauss(r))}
+ var b=meanOf(pts.slice(0,4));return {pts:pts,sdB:sdB,swc:swc,te:te,b:b}})();
+function drawSWC(){var cv=document.getElementById('cswc'),g=setup(cv),c=g.c,w=g.w,h=g.h,L=44,T=18,W=w-L-16,H=h-T-40,lo=Math.floor(Math.min.apply(null,SW.pts)-3),hi=Math.ceil(Math.max.apply(null,SW.pts)+3);
+ function X_(t){return L+(t+.5)/SW.pts.length*W}function Y_(v){return T+H-(v-lo)/(hi-lo)*H}
+ var tk=[];for(var v=lo;v<=hi;v+=2)tk.push(v);frame(c,L,T,W,H,lo,hi,tk);
+ c.fillStyle='rgba(139,147,160,.14)';c.fillRect(L,Y_(SW.b+SW.swc),W,Y_(SW.b-SW.swc)-Y_(SW.b+SW.swc));
+ c.strokeStyle='#8B93A0';c.setLineDash([4,4]);c.beginPath();c.moveTo(L,Y_(SW.b));c.lineTo(L+W,Y_(SW.b));c.stroke();c.setLineDash([]);
+ c.fillStyle='#8B93A0';c.font=MONO;c.textAlign='left';c.fillText('baseline ± SWC',L+6,Y_(SW.b+SW.swc)-6);
+ var up=0,dn=0;SW.pts.forEach(function(v,t){var x=X_(t),y=Y_(v),ln=Math.max(SW.swc,1.5*SW.te),col=v>SW.b+ln?'#6FD3A2':v<SW.b-ln?'#F2B36B':'#8B93A0';if(t>=4){if(col==='#6FD3A2')up++;if(col==='#F2B36B')dn++}
+  c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.moveTo(x,Y_(v+SW.te));c.lineTo(x,Y_(v-SW.te));c.moveTo(x-4,Y_(v+SW.te));c.lineTo(x+4,Y_(v+SW.te));c.moveTo(x-4,Y_(v-SW.te));c.lineTo(x+4,Y_(v-SW.te));c.stroke();
+  c.fillStyle=t<4?'#C9D3E0':col;c.beginPath();c.arc(x,y,4.5,0,6.283);c.fill();c.fillStyle='#8B93A0';c.textAlign='center';c.fillText('T'+(t+1),x,T+H+16)});
+ c.textAlign='center';c.fillText('Test (T1–T4 set the baseline) · CMJ height, cm',L+W/2,T+H+32);wm(c,L+W,T+12,'right');
+ chips('sswc',['Between-athlete SD '+SW.sdB.toFixed(1)+' cm','SWC = 0.2 × SD = '+SW.swc.toFixed(1)+' cm','Typical error ±'+SW.te.toFixed(1)+' cm','Counts up: '+up+' · down: '+dn+' (past ±'+Math.max(SW.swc,1.5*SW.te).toFixed(1)+' cm)'])}
+
+/* ---------- SD distribution ---------- */
+function drawSD(){var cv=document.getElementById('csd'),g=setup(cv),c=g.c,w=g.w,h=g.h,L=34,T=22,W=w-L-16,H=h-T-42,v=X.map(function(r){return r[0]}),m=meanOf(v),s=sdOf(v),lo=m-3.4*s,hi=m+3.4*s,bins=17,bw=(hi-lo)/bins,cnt=[];
+ for(var i=0;i<bins;i++)cnt[i]=0;v.forEach(function(x){var k=Math.floor((x-lo)/bw);if(k>=0&&k<bins)cnt[k]++});var mx=Math.max.apply(null,cnt)*1.2;
+ function X_(x){return L+(x-lo)/(hi-lo)*W}function Y_(n){return T+H-n/mx*H}
+ c.strokeStyle='#22262D';c.beginPath();c.moveTo(L,T+H);c.lineTo(L+W,T+H);c.stroke();
+ [[-2,'rgba(242,179,107,.08)'],[-1,'rgba(104,172,229,.10)']].forEach(function(b){c.fillStyle=b[1];c.fillRect(X_(m+b[0]*s),T,X_(m-b[0]*s)-X_(m+b[0]*s),H)});
+ cnt.forEach(function(n,i){c.fillStyle='rgba(104,172,229,.75)';c.fillRect(X_(lo+i*bw)+1,Y_(n),W/bins-2,T+H-Y_(n))});
+ c.strokeStyle='#EEF1F5';c.lineWidth=2;c.beginPath();for(var x=lo;x<=hi;x+=(hi-lo)/120){var d=Math.exp(-.5*Math.pow((x-m)/s,2))/(s*Math.sqrt(2*Math.PI))*v.length*bw;x===lo?c.moveTo(X_(x),Y_(d)):c.lineTo(X_(x),Y_(d))}c.stroke();
+ c.font=MONO;c.textAlign='center';[-2,-1,0,1,2].forEach(function(k){var x=X_(m+k*s);c.strokeStyle=k===0?'#EEF1F5':'#6E7684';c.lineWidth=1;c.setLineDash(k?[3,4]:[]);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+H);c.stroke();c.setLineDash([]);c.fillStyle='#C9D3E0';c.fillText(k?(k>0?'+':'')+k+' SD':'mean',x,T+H+16);c.fillStyle='#8B93A0';c.fillText((m+k*s).toFixed(1),x,T+H+30)});
+ var ax=X[58][0],az=(ax-m)/s;c.fillStyle='#F2B36B';c.beginPath();c.moveTo(X_(ax),T+4);c.lineTo(X_(ax)-6,T-6);c.lineTo(X_(ax)+6,T-6);c.closePath();c.fill();c.strokeStyle='#F2B36B';c.beginPath();c.moveTo(X_(ax),T+4);c.lineTo(X_(ax),T+H);c.stroke();
+ wm(c,L,14);
+ chips('ssd',['Team CMJ n = '+v.length,'Mean '+m.toFixed(1)+' cm','SD '+s.toFixed(1)+' cm','CV '+(s/m*100).toFixed(1)+'%','Athlete 59 (marker) z = '+(az>0?'+':'')+az.toFixed(2)])}
+
+/* ---------- ACWR (EWMA) ---------- */
+var AC=(function(){var r=rng(77),days=63,load=[],a=[],ch=[],ratio=[],la=2/(7+1),lc=2/(28+1),ea=450,ec=450;
+ for(var d=0;d<days;d++){var wk=Math.floor(d/7),dow=d%7,base=[520,380,610,0,470,700,0][dow]*(1+(wk===5?.8:0)+(wk===2||wk===3?-.2:0)+(wk===7?-.35:0));var v=base?Math.max(0,base*(.85+.3*r())):0;load.push(v);ea=la*v+(1-la)*ea;ec=lc*v+(1-lc)*ec;a.push(ea);ch.push(ec);ratio.push(ea/ec)}
+ return {load:load,a:a,ch:ch,ratio:ratio,days:days}})();
+function drawACWR(){var cv=document.getElementById('cac'),g=setup(cv),c=g.c,w=g.w,h=g.h,L=44,T=16,W=w-L-16,H1=(h-60)*.55,T2=T+H1+22,H2=h-T2-30,mx=Math.max.apply(null,AC.load)*1.1;
+ function X_(d){return L+(d+.5)/AC.days*W}
+ frame(c,L,T,W,H1,0,mx,[0,Math.round(mx/2/100)*100,Math.round(mx/100)*100]);
+ AC.load.forEach(function(v,d){c.fillStyle='rgba(139,147,160,.35)';c.fillRect(X_(d)-W/AC.days*.35,T+H1-v/mx*H1,W/AC.days*.7,v/mx*H1)});
+ [[AC.a,'#68ACE5'],[AC.ch,'#B9A4F5']].forEach(function(s){c.strokeStyle=s[1];c.lineWidth=2;c.beginPath();s[0].forEach(function(v,d){var y=T+H1-v/mx*H1;d?c.lineTo(X_(d),y):c.moveTo(X_(d),y)});c.stroke()});
+ var lo=.4,hi=1.8;function Y2(v){return T2+H2-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*H2}
+ frame(c,L,T2,W,H2,lo,hi,[.6,1,1.4],function(v){return v.toFixed(1)});
+ c.strokeStyle='#EEF1F5';c.lineWidth=2;c.beginPath();AC.ratio.forEach(function(v,d){d?c.lineTo(X_(d),Y2(v)):c.moveTo(X_(d),Y2(v))});c.stroke();
+ c.fillStyle='#8B93A0';c.font=MONO;c.textAlign='center';for(var wk=0;wk<9;wk++)c.fillText('W'+(wk+1),X_(wk*7+3),h-10);
+ c.textAlign='left';c.fillText('Daily load (AU) · acute 7-day EWMA · chronic 28-day EWMA',L+40,T+10);c.fillText('ACWR · 1.0 = same as usual',L+4,T2+10);wm(c,L+W,T+10,'right');
+ document.getElementById('lac').innerHTML='<span><i style="background:#68ACE5"></i>Acute (7-day)</span><span><i style="background:#B9A4F5"></i>Chronic (28-day)</span><span><i style="background:#EEF1F5"></i>ACWR</span>';
+ chips('sac',['EWMA λ acute = 2/(7+1)','λ chronic = 2/(28+1)','Context only: no flag','Latest ACWR '+AC.ratio[AC.days-1].toFixed(2)])}
+
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){document.getElementById('c4d')._g=null;draw4D();drawAll()},120)});
+function drawAll(){drawRadar();drawZ();drawSWC();drawSD();drawACWR();drawPCA();drawLog();drawCor()}
+drawAll();
+})();
+</script>
+<script src="/stats-lab/journals.js"></script>
+</body>
+</html>

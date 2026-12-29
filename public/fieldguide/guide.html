@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sport Science Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:#0B1A33;color:#EAF2FB;font:16px/1.5 'Source Sans 3',Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:rgba(11,26,51,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12)}
+.bar .in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.bar a{color:#CFE4F7;text-decoration:none;font-size:14px;white-space:nowrap}
+.bar a:hover,.bar a:focus-visible{color:#fff;text-decoration:underline}
+.bar .home{font-family:'JetBrains Mono',monospace;font-size:13px;color:#9DB1C9}
+.bar .ttl{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin-right:auto}
+.bar nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:22px}
+.intro{color:#B9CBE0;font-size:15px;margin:0}
+.intro a{color:#9FD0F7}
+.item{display:flex;flex-direction:column;gap:6px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.deck{counter-reset:page}
+.deck .frame>section{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(var(--s,.5))}
+.more{font-size:14px;color:#B9CBE0}
+.more summary{cursor:pointer;color:#9FD0F7;font-size:13px;font-family:'JetBrains Mono',monospace}
+.more p{margin:6px 0 0;max-width:110ch}
+.foot2{color:#7189A8;font-size:13px;font-family:'JetBrains Mono',monospace}
+/* slide base, matching how Slides draws */
+.deck section *{margin:0}
+.deck section table{border-collapse:collapse;width:100%}
+.deck section th,.deck section td{padding:.35em .6em;text-align:left;vertical-align:top;border-bottom:1px solid rgba(22,32,42,.22)}
+.deck section th{font-weight:700;border-bottom:2px solid rgba(22,32,42,.45)}
+.deck section x-shape{display:block}
+.deck section x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+@media print{.bar,.more{display:none}.frame{box-shadow:none;break-inside:avoid}}
+:root{
+  --ink:#16202A; --paper:#F3F5F7; --paper2:#E7ECF1; --card:#FBFBF8; --muted:#4F5D6B; --line:#C9D2DB;
+  --accent:#0A5FC4; --accent-soft:#DCE8F8; --good:#17784A; --good-soft:#E0F2E8; --warn:#A44D06; --warn-soft:#FBEBD8;
+  --bad:#B42318; --bad-soft:#FBE3E0; --judge:#6B3FA0; --judge-soft:#EEE6F8; --night:#16202A; --night-ink:#E8EDF2; --night-muted:#A9B7C4;
+  --display:'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --body:'Source Sans 3', Arial, sans-serif;
+  --mono:'JetBrains Mono', 'Courier New', monospace;
+}
+.deck{font-family:var(--body);color:var(--ink);}
+.deck section{background:var(--paper);color:var(--ink);padding:128px 128px 160px;box-sizing:border-box;counter-increment:page;display:flex;flex-direction:column;gap:28px;font-family:var(--body);}
+.deck section.alt{background:var(--paper2);}
+.deck section.night{background:var(--night);color:var(--night-ink);}
+.deck section.blue{background:var(--accent);color:#F4F8FD;}
+
+.eyebrow{font-family:var(--mono);font-size:24px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0;}
+.night .eyebrow{color:#7DB5F5;}
+.blue .eyebrow{color:#DCE8F8;}
+.deck section h1{font-family:var(--display);font-size:150px;font-weight:700;line-height:0.95;text-transform:uppercase;letter-spacing:0.01em;margin:0;}
+.deck section h2{font-family:var(--display);font-size:72px;font-weight:700;line-height:1.05;margin:0;color:var(--ink);}
+.night h2,.blue h2{color:var(--night-ink);}
+.blue h2{color:#F4F8FD;}
+.deck section h3{font-family:var(--display);font-size:40px;font-weight:600;line-height:1.1;margin:0;letter-spacing:0.02em;}
+.deck section p{font-size:30px;line-height:1.35;margin:0;}
+.lede{font-size:34px;line-height:1.35;color:var(--muted);max-width:1500px;}
+.night .lede{color:var(--night-muted);}
+.small{font-size:24px;line-height:1.35;color:var(--muted);}
+.night .small{color:var(--night-muted);}
+.head{display:flex;flex-direction:column;gap:12px;}
+
+/* footer */
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-family:var(--mono);font-size:24px;color:var(--muted);display:flex;justify-content:space-between;margin:0;}
+.foot p{font-size:24px;font-family:var(--mono);color:inherit;line-height:1.2;}
+.foot .pg::after{content:counter(page);}
+.night .foot,.blue .foot{color:var(--night-muted);}
+.blue .foot{color:#DCE8F8;}
+
+/* cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px;}
+.card{background:var(--card);border:1px solid var(--line);padding:26px 28px;display:flex;flex-direction:column;gap:10px;}
+.card h3{font-size:36px;}
+.card p{font-size:26px;line-height:1.35;}
+.card .k{font-family:var(--mono);font-size:24px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.card.hl{border-top:6px solid var(--accent);}
+.card.warnc{border-top:6px solid var(--warn);}
+.card.goodc{border-top:6px solid var(--good);}
+.card.badc{border-top:6px solid var(--bad);}
+.card.judgec{border-top:6px solid var(--judge);background:var(--judge-soft);border-color:var(--judge-soft);}
+.night .card{background:#1F2B36;border-color:#33424F;color:var(--night-ink);}
+.night .card p{color:var(--night-muted);}
+
+/* tables */
+table{font-size:28px;color:var(--ink);font-family:var(--body);width:100%;}
+.deck section th{text-align:left;}
+.tsm{font-size:24px;}
+.tmd{font-size:26px;}
+
+/* pills */
+.pill{font-family:var(--mono);font-size:24px;font-weight:600;padding:4px 14px;border-radius:6px;margin:0;}
+.p-live{background:var(--good-soft);color:var(--good);}
+.p-pilot{background:var(--warn-soft);color:var(--warn);}
+.p-dev{background:var(--accent-soft);color:var(--accent);}
+.p-ask{background:var(--judge-soft);color:var(--judge);}
+
+/* bottom line band */
+.bottom{background:var(--card);border-left:8px solid var(--ink);padding:22px 28px;display:flex;flex-direction:column;gap:6px;}
+.bottom .k{font-family:var(--mono);font-size:24px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0;}
+.bottom p{font-size:30px;}
+.night .bottom{background:#1F2B36;border-left-color:#7DB5F5;}
+
+/* graded claims */
+.claims{display:flex;flex-direction:column;gap:14px;}
+.claim{display:flex;gap:22px;align-items:flex-start;}
+.claim p{font-size:28px;line-height:1.35;flex:1;}
+.gr{font-family:var(--mono);font-size:24px;font-weight:600;padding:2px 10px;min-width:150px;text-align:center;margin:0;}
+.g-a{background:var(--good-soft);color:var(--good);}
+.g-b{background:var(--accent-soft);color:var(--accent);}
+.g-m{background:var(--warn-soft);color:var(--warn);}
+.g-p{background:var(--card);color:var(--muted);border:1px solid var(--line);}
+.g-j{background:var(--judge-soft);color:var(--judge);}
+
+/* section divider */
+.divider{justify-content:center;gap:24px;}
+.divider .num{font-family:var(--display);font-size:200px;font-weight:700;line-height:0.9;color:#7DB5F5;margin:0;}
+.divider h2{font-size:110px;text-transform:uppercase;}
+
+/* steps */
+.steps{display:flex;flex-direction:column;gap:16px;}
+.step{display:flex;gap:26px;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:18px 26px;}
+.step .n{font-family:var(--display);font-size:56px;font-weight:700;line-height:1;color:var(--accent);flex:0 0 50px;margin:0;}
+.step p{font-size:27px;line-height:1.35;flex:1;}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;}
+.day{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;}
+.day .dh{background:var(--paper2);padding:12px 14px;display:flex;flex-direction:column;gap:2px;}
+.day .dn{font-family:var(--display);font-size:36px;font-weight:700;line-height:1;margin:0;}
+.day .md{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--accent);margin:0;}
+.day .db{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.ev{font-size:24px;line-height:1.25;padding:6px 10px;border-left:6px solid var(--line);}
+.e-pr{border-left-color:var(--accent);background:var(--accent-soft);}
+.e-te{border-left-color:var(--warn);background:var(--warn-soft);}
+.e-da{border-left-color:var(--good);background:var(--good-soft);}
+.e-an{border-left-color:var(--bad);background:var(--bad-soft);}
+.e-tr{border-left-color:var(--ink);background:var(--paper);}
+.legend{display:flex;gap:28px;flex-wrap:wrap;}
+.legend p{font-size:24px;padding:2px 12px;border-left:6px solid var(--line);}
+
+/* big number */
+.card .bign,.bign{font-family:var(--display);font-size:150px;font-weight:700;line-height:0.95;color:var(--accent);margin:0;}
+.card .bign.warn,.bign.warn{color:var(--warn);}
+.card .bign.good,.bign.good{color:var(--good);}
+
+/* flow map */
+.flow{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;gap:16px;align-items:stretch;}
+.col{display:flex;flex-direction:column;gap:14px;}
+.col .k{font-family:var(--mono);font-size:24px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0;}
+.arrow{display:flex;align-items:center;justify-content:center;}
+.arrow x-shape{width:60px;height:34px;}
+.box{background:var(--card);border:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:4px;}
+.box h3{font-size:32px;}
+.box p{font-size:24px;line-height:1.3;color:var(--muted);}
+.box.main{background:var(--accent-soft);border-color:var(--accent);}
+
+/* cover */
+.cover{background:var(--night);color:var(--night-ink);justify-content:space-between;}
+.cover .meta{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #33424F;}
+.cover .meta div{padding:18px 22px;border-right:1px solid #33424F;display:flex;flex-direction:column;gap:6px;}
+.cover .meta .k{font-family:var(--mono);font-size:24px;letter-spacing:0.12em;text-transform:uppercase;color:var(--night-muted);margin:0;}
+.cover .meta .v{font-size:30px;margin:0;}
+
+/* say / avoid */
+.say{color:var(--good);font-weight:600;}
+.avoid{color:var(--bad);}
+
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.card,.step,.claim,.box,.day{animation:rise 420ms ease-out both;}
+.claim.stack{flex-direction:column;gap:10px;}
+.claim.stack .gr{min-width:0;align-self:flex-start;}
+.claim .gr{flex:0 0 170px;}
+.claim.stack .gr{flex:0 0 auto;}
+
+</style></head>
+<body>
+<header class="bar"><div class="in"><a class="home" href="/">‹ JARVIS hub</a><span class="ttl">Sport Science Field Guide</span><nav aria-label="Guide parts"><a href="#slide-1">Start here</a><a href="#slide-9">The week</a><a href="#slide-17">The daily read</a><a href="#slide-25">Reports and formulas</a><a href="#slide-34">Foundations</a><a href="#slide-39">The evidence</a><a href="#slide-54">Appendix</a><a href="/fieldguide/full/">v3.1 long form</a></nav></div></header>
+<main class="deck">
+<p class="intro">Version 4.0 draft · issued 19 Nov 2026 · owner Jared Cromwell. One idea per slide; open “More detail” under a slide for the speaker notes. Full citations with DOIs are in the <a href="/fieldguide/full/">v3.1 long-form guide</a>.</p>
+<div class="item" id="slide-1"><div class="frame"><section id="s-cover" class="cover" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Performance department · staff manual</p>
+<h1>Sport Science<br>Field Guide</h1>
+<p class="lede" style="max-width:1300px;margin-top:20px;">How we test athletes, read the numbers and choose training. Every tool, every weekly job, every flag rule, and the evidence behind them, one idea per slide.</p>
+</div>
+<div class="meta">
+<div><p class="k">Version</p><p class="v">4.0 draft · slides</p></div>
+<div><p class="k">Issued</p><p class="v">19 Nov 2026</p></div>
+<div><p class="k">Owner</p><p class="v">Jared Cromwell, M.S., CSCS</p></div>
+<div><p class="k">Next review</p><p class="v">Jan 2027</p></div>
+</div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Version 4.0 turns the long-form v3.1 Field Guide (4 Nov 2026) into slides. Content is reorganized into seven parts: Start here, The week, The daily read, Reports and formulas, Foundations, The evidence, Appendix. Tool status was refreshed on 19 Nov 2026; items marked "Confirm" need Jared's sign-off before this ships to the website.</p></details></div>
+<div class="item" id="slide-2"><div class="frame"><section id="s-howto">
+<div class="head">
+<p class="eyebrow">Start here</p>
+<h2>How to use this guide</h2>
+</div>
+<div class="grid3">
+<div class="card hl" style="--i:0"><p class="k">Daily</p><h3>The week + the daily read</h3><p>What happens on each MD day, who does it, when it’s due, and the five-minute read after testing.</p></div>
+<div class="card hl"><p class="k">Weekly</p><h3>Reports and tools</h3><p>Which tool answers which question, how to run it, and how to talk about what it shows.</p></div>
+<div class="card hl"><p class="k">When you need why</p><h3>Foundations + evidence</h3><p>The principles, the 7-step protocol, and one bottom-line slide for each of the 14 evidence chapters.</p></div>
+</div>
+<p class="small" style="margin-top:8px;">Every claim carries a grade:</p>
+<div class="grid4">
+<div class="claim stack"><p class="gr g-a">Grade A</p><p class="small">Systematic review or meta-analysis.</p></div>
+<div class="claim stack"><p class="gr g-b">Grade B</p><p class="small">Controlled trial, prospective cohort or reliability study in athletes.</p></div>
+<div class="claim stack"><p class="gr g-p">Procedure</p><p class="small">Department standard or method: how we test and do the arithmetic.</p></div>
+<div class="claim stack"><p class="gr g-j">Coach judgement</p><p class="small">Labelled starting point from consensus or textbooks. Optional, never a standard.</p></div>
+</div>
+<div class="foot"><p>Sport Science Field Guide · v4.1 draft</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Grade labels carry over unchanged from v3.1. "Method" (statistical methods) is grouped with Procedure here to keep the key to four items.</p></details></div>
+<div class="item" id="slide-3"><div class="frame"><section id="s-tools-map">
+<div class="head">
+<p class="eyebrow">Start here · how the tools connect</p>
+<h2>Collect, process, decide</h2>
+</div>
+<div class="flow">
+<div class="col"><p class="k">Collect</p>
+<div class="box"><h3>VALD</h3><p>ForceDecks · SmartSpeed · NordBord</p></div>
+<div class="box"><h3>PlayerData GPS</h3><p>Every session and game</p></div>
+<div class="box"><h3>Teamworks AMS</h3><p>Session RPE and wellness</p></div>
+<div class="box"><h3>TeamBuildr</h3><p>Program and completion</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#0A5FC4"></x-shape></div>
+<div class="col"><p class="k">Process</p>
+<div class="box main"><h3>In-house tools</h3><p>GPS Reports, ForceDecks + NordBord, SmartSpeed Profile, Neuro Load, Radar, sRPE Load Builder. Drop in exports, get PDFs.</p></div>
+<div class="box"><h3>Excel workbooks</h3><p>VALD Report workbooks, Performance Leaderboard, Training Zones Planner (SharePoint templates).</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#0A5FC4"></x-shape></div>
+<div class="col"><p class="k">Decide</p>
+<div class="box"><h3>Daily flag sheet</h3><p>Same-day calls from live reads on MD-4. Nothing waits on an upload.</p></div>
+<div class="box"><h3>Weekly review</h3><p>After MD-3. Changes next week’s plan.</p></div>
+<div class="box"><h3>Coach + staff reports</h3><p>PDFs, snipped dashboards, leaderboards.</p></div>
+</div>
+</div>
+<p class="small">One link runs the other way: the SmartSpeed 10/1 fly sets each athlete’s MSS, and MSS sets the athlete's speed thresholds in PlayerData.</p>
+<div class="foot"><p>Start here</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-4"><div class="frame"><section id="s-status-reports">
+<div class="head">
+<p class="eyebrow">Start here · tool status 1 of 3 · 19 Nov 2026</p>
+<h2>Report tools</h2>
+</div>
+<table class="tsm">
+<tr><th style="width:33%">Tool</th><th style="width:10%">Version</th><th style="width:21%">Stage</th><th style="width:25%">On staff site</th><th style="width:11%">Last edit</th></tr>
+<tr><td>GPS Staff Report (was Reports 1, 3 and 4)</td><td>v2.0</td><td style="color:#6B3FA0">New · confirm stage</td><td>/gps</td><td>Dec 2026</td></tr>
+<tr><td>GPS Condensed · coach handout</td><td>v2.0</td><td style="color:#6B3FA0">New · confirm stage</td><td>/gps-condensed</td><td>Dec 2026</td></tr>
+<tr><td>ForceDecks + NordBord Reports</td><td>v5.1</td><td style="color:#17784A">Live</td><td>/vald</td><td>29 Oct</td></tr>
+<tr><td>Eccentric &amp; Braking Report</td><td>—</td><td style="color:#6B3FA0">New · confirm</td><td>Not yet</td><td>10 Nov</td></tr>
+<tr><td>SmartSpeed Speed Profile</td><td>v11</td><td style="color:#0A5FC4">In development</td><td>/smartspeed · in sync</td><td>9 Nov</td></tr>
+<tr><td>Performance Radar · staff only</td><td>v2.0</td><td style="color:#A44D06">Pilot</td><td>/radar</td><td>18 Nov</td></tr>
+<tr><td>Neuro Load Takeaway · staff only</td><td>v1</td><td style="color:#A44D06">Pilot</td><td>/neuro-load</td><td>4 Nov</td></tr>
+</table>
+<p class="small">Live = in use, stable. Pilot = in use, may change: check numbers against the export the first few runs. In development = check every result. Purple = drafted status, needs sign-off.</p>
+<div class="foot"><p>Start here · tool status · staff site</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Updated Dec 2026. The four GPS reports are now two: the Staff Report (quick read, detail and PDFs on one page) and Condensed (the coach handout). ForceDecks + NordBord prints a short staff version and a one-page plain version. Flag lines moved out: see Flag rules. SmartSpeed v11 (fly splits, peak split, individual speed zones) was already live and matches the working copy exactly.</p></details></div>
+<div class="item" id="slide-5"><div class="frame"><section id="s-status-planning">
+<div class="head">
+<p class="eyebrow">Start here · tool status 2 of 3 · 19 Nov 2026</p>
+<h2>Planning, load and RTP tools</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:31%">Tool</th><th style="width:11%">Version</th><th style="width:21%">Stage</th><th style="width:26%">On staff site</th><th style="width:11%">Last edit</th></tr>
+<tr><td>Warm-Up Builder</td><td>v1.0</td><td style="color:#17784A">Live</td><td>/warmup</td><td>29 Oct</td></tr>
+<tr><td>Ratio Calculator</td><td>—</td><td style="color:#A44D06">Pilot</td><td>/ratio</td><td>28 Oct</td></tr>
+<tr><td>sRPE Load Builder</td><td>v1.1 form</td><td style="color:#6B3FA0">New · confirm</td><td>/srpe-load</td><td>9 Nov</td></tr>
+<tr><td>Periodization &amp; Planning</td><td>—</td><td style="color:#6B3FA0">New · confirm</td><td>/periodization</td><td>4 Nov</td></tr>
+<tr><td>Training Zones Planner</td><td>v1</td><td style="color:#A44D06">Sample testing</td><td>/training-zones + Excel</td><td>29 Oct</td></tr>
+<tr><td>RTP Timeline Builder</td><td>—</td><td style="color:#A44D06">Pilot</td><td>/rtp (test hub)</td><td>11 Nov</td></tr>
+<tr><td>Return to Play Hub</td><td>—</td><td style="color:#0A5FC4">In development</td><td>Not yet</td><td>18 Nov</td></tr>
+<tr><td>Schedule Board</td><td>—</td><td style="color:#0A5FC4">In development</td><td>Not yet</td><td>15 Nov</td></tr>
+</table>
+<p class="small">Return to Play Hub holds status, RTP timelines, attendance and the week plan, with a staff / athlete-safe toggle. sRPE Load Builder turns AMS or TeamBuildr ratings into sRPE × minutes and exports a CSV for Neuro Load.</p>
+<div class="foot"><p>Start here · tool status</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Training Zones Planner runs on the site as a web tool and as the Excel workbook (Training_Zones_Planner_v1.xlsx) in SharePoint; last edit is the instruction sheet’s date. sRPE Load Builder shows "Version 1.1" on its questionnaire reference only. Test-hub tools are pilots being tried by staff before they join a main hub.</p></details></div>
+<div class="item" id="slide-6"><div class="frame"><section id="s-status-other">
+<div class="head">
+<p class="eyebrow">Start here · tool status 3 of 3 · 19 Nov 2026</p>
+<h2>Workbooks, reference docs and what’s not ready</h2>
+</div>
+<div class="grid3">
+<div class="card goodc"><p class="k">SharePoint workbooks</p><h3>Save a copy, never type in a template</h3><p>VALD Report workbooks (CMJ, NordBord, SmartSpeed) · <b>v4 files; confirm label</b><br>Performance Leaderboard · v1<br>Training Zones Planner · v1<br>Performance Radar workbook · v1<br>Decision Log &amp; Prune · v1, sample testing</p></div>
+<div class="card hl"><p class="k">Reference docs</p><h3>Read, don’t run</h3><p>Return to Play Guidelines and Procedure<br>Training Zones instruction sheet<br>MD-Proximity Monitoring Digest<br>SmartSpeed CONFIG how-to<br>Speed Evidence Brief · Speed Update Plan<br>Individual Speed Zones how-to</p></div>
+<div class="card judgec"><p class="k">Pilot, R&amp;D or superseded</p><h3>Not in the main hubs</h3><p>Match Stats · pilot, on site (Game Stats, test hub)<br>motion-lab Uploader · test hub pilot; needs reliability study and consent<br>Lacrosse Tracking (Spiideo) v1.0 · R&amp;D, not on site<br>Athlete Status Board · <b>retire? replaced by RTP Hub</b></p></div>
+</div>
+<div class="foot"><p>Start here · tool status</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Confirm with Jared: (1) the VALD workbook label. The v3.1 guide table said v3.0, the files are named *_Report_v4.xlsx and the ForceDecks tool says it matches the v4 workbooks. (2) Whether Athlete Status Board is retired; it carries older non-JHU branding and RTP Hub covers the same data. (3) Whether RTP Timeline Builder stays in the test hub once RTP Hub ships, and whether Schedule Board belongs in the staff guide.</p></details></div>
+<div class="item" id="slide-7"><div class="frame"><section id="s-update-cycle">
+<div class="head">
+<p class="eyebrow">Start here · how tools change</p>
+<h2>Updates ship in one Wednesday batch</h2>
+<p class="lede">Tools are edited through the week as working copies. Nothing reaches the staff site until the Wednesday batch, so the site is always the reviewed version.</p>
+</div>
+<div class="grid4">
+<div class="card hl"><p class="k">Mon–Tue</p><h3>Send ideas</h3><p>Email Jared what should change and why: which tool, which team, what looked wrong.</p></div>
+<div class="card hl"><p class="k">Through the week</p><h3>Review and edit</h3><p>Approved changes go into the working copies. Version numbers move with each change.</p></div>
+<div class="card warnc"><p class="k">Wednesday</p><h3>Confirm the batch</h3><p>The batch list is checked first. If nothing is waiting, the week is skipped.</p></div>
+<div class="card goodc"><p class="k">Wed · 7:00 pm ET</p><h3>Ship to the site</h3><p>Approved versions deploy together. The status slides update with new versions and stages.</p></div>
+</div>
+<p class="small">Always open tools from the staff site or the links in this guide, so you land on the current version. Pilot and in-development tools: check the first few runs against the source export and report anything odd.</p>
+<div class="foot"><p>Start here</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-8"><div class="frame"><section id="s-which-path">
+<div class="head">
+<p class="eyebrow">Start here · which path for which question</p>
+<h2>Start from the question, not the tool</h2>
+</div>
+<table>
+<tr><th style="width:42%">The question</th><th style="width:26%">Start in</th><th style="width:32%">Read it in</th></tr>
+<tr><td>Does anything change in today’s session? (MD-4)</td><td>ForceDecks live + manual sheet</td><td>Daily flag sheet vs threshold card</td></tr>
+<tr><td>How has each athlete changed since the block began?</td><td>VALD Hub export</td><td>ForceDecks + NordBord Reports; VALD workbooks</td></tr>
+<tr><td>What did the week expose each athlete to?</td><td>PlayerData export</td><td>GPS Reports; weekly leaderboard</td></tr>
+<tr><td>Did the session deliver the day’s intent?</td><td>PlayerData, split by drill</td><td>Session load check; Training Zones Planner</td></tr>
+<tr><td>How hard was each session, internally?</td><td>Teamworks AMS or TeamBuildr sRPE</td><td>sRPE Load Builder</td></tr>
+<tr><td>Who changes this week on the neuromuscular side?</td><td>PlayerData + ForceDecks + NordBord</td><td>Neuro Load Takeaway</td></tr>
+<tr><td>Where is each athlete in return to play?</td><td>Medical staff plan</td><td>Return to Play Hub</td></tr>
+<tr><td>How did the team change over the season?</td><td>VALD exports + bike results</td><td>Performance Radar (staff only)</td></tr>
+<tr><td>An athlete’s MSS changed. What moves?</td><td>SmartSpeed 10/1 fly</td><td>Update MSS in PlayerData; SmartSpeed Profile</td></tr>
+</table>
+<div class="foot"><p>Start here</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Two rows are new since v3.1: sRPE Load Builder and Return to Play Hub. "Did the athlete complete the program?" (TeamBuildr) and "How is the athlete feeling?" (AMS wellness, context only) were dropped from this table to keep it to one screen; both stay on the daily read slides.</p></details></div>
+<div class="item" id="slide-9"><div class="frame"><section id="s-sec-week" class="night divider">
+<p class="num">01</p>
+<h2>The week</h2>
+<p class="lede">The MD code sets the day, not the weekday. Move the game and every column moves with it.</p>
+<div class="foot"><p>Sample week · monitoring by MD day · testing block · deadlines · data flow</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-10"><div class="frame"><section id="s-week">
+<div class="head">
+<p class="eyebrow">The week · sample: Saturday game, Sunday off</p>
+<h2>A sample in-season week</h2>
+</div>
+<div class="legend"><p style="border-left-color:#0A5FC4">Practice or game</p><p style="border-left-color:#16202A">Lift or off</p><p style="border-left-color:#A44D06">Testing</p><p style="border-left-color:#17784A">Data entry</p><p style="border-left-color:#B42318">Report or decision</p></div>
+<div class="cal">
+<div class="day"><div class="dh"><p class="dn">Sun</p><p class="md">MD+1</p></div><div class="db"><p class="ev e-tr">Off. No training, no data entry.</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Mon</p><p class="md">MD+2</p></div><div class="db"><p class="ev e-da">AM: game GPS + wellness uploaded</p><p class="ev e-an">Plan zones; build warm-ups</p><p class="ev e-pr">Starters recover; non-starters top up</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Tue</p><p class="md">MD-4 · INT</p></div><div class="db"><p class="ev e-te">Readiness battery + CMJ</p><p class="ev e-pr">Intensive: small-sided games</p><p class="ev e-tr">Lift: Nordic, flywheel</p><p class="ev e-an">Red → head coach today</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Wed</p><p class="md">MD-3 · EXT SPD</p></div><div class="db"><p class="ev e-te">Submax HR run in warm-up</p><p class="ev e-pr">Extensive + near-max speed</p><p class="ev e-da">Upload closes the review week</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Thu</p><p class="md">MD-2</p></div><div class="db"><p class="ev e-an">AM: GPS report, Neuro Load</p><p class="ev e-an">Staff review → top-up list</p><p class="ev e-pr">Taper, RPE 1–3</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Fri</p><p class="md">MD-1 · PRM</p></div><div class="db"><p class="ev e-pr">Priming: walk-throughs</p><p class="ev e-te">Optional CMJ, learning only</p></div></div>
+<div class="day"><div class="dh"><p class="dn">Sat</p><p class="md">MD</p></div><div class="db"><p class="ev e-pr">Game GPS = reference load</p><p class="ev e-da">Staff RPE; upload</p></div></div>
+</div>
+<p class="small"><b>Fixed:</b> testing day, data deadlines, review after MD-3, one strength session and near-max speed every week. <b>Coach-set:</b> lift days, practice times, two-game weeks. Keep CMJ 48 h clear of flywheel or heavy eccentric work.</p>
+<div class="foot"><p>The week</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Every training day also has RPE 15–30 min after the session and the 10-minute end-of-day upload; they are left off the grid to keep it readable. MD+2 is the first training day after the day off: passive checks only (wellness, soreness). Monday lift: no flywheel or heavy eccentric, because CMJ is Tuesday.</p></details></div>
+<div class="item" id="slide-11"><div class="frame"><section id="s-md-glance">
+<div class="head">
+<p class="eyebrow">The week · <span style="color:#4F5D6B">Procedure</span> · adapted from Hader &amp; Buchheit (2026)</p>
+<h2>The day decides the test</h2>
+</div>
+<table>
+<tr><th style="width:12%">Day</th><th style="width:20%">Theme</th><th style="width:18%">System stressed</th><th style="width:26%">Response checks</th><th style="width:24%">Starting reference</th></tr>
+<tr><td>MD+1</td><td>Starters recover; non-starters compensate</td><td>Non-starters: both</td><td>Soreness, wellness (passive)</td><td>Non-starters ~15–20 min &gt; 85–90% HRmax</td></tr>
+<tr><td>MD-4</td><td>Intensive · INT</td><td>Neuromuscular</td><td>Full battery: soreness, ROM, squeeze, iso hamstring, CMJ</td><td>~15 min &gt; 85–90% HRmax; RPE 7–9</td></tr>
+<tr><td>MD-3</td><td>Extensive + speed · EXT SPD</td><td>Metabolic</td><td>Soreness; submax HR run</td><td>Main near-max speed day</td></tr>
+<tr><td>MD-2</td><td>Taper</td><td>Low</td><td>Soreness, ROM. No CMJ</td><td>RPE 1–3; no game-like peaks</td></tr>
+<tr><td>MD-1</td><td>Priming · PRM</td><td>NM priming</td><td>Optional CMJ for learning</td><td>Low volume</td></tr>
+<tr><td>MD</td><td>Game</td><td>Both, maximal</td><td>None</td><td>Game GPS is the reference, not a KPI</td></tr>
+</table>
+<div class="foot"><p>The week · weekly check: ≥ 30 min above 85–90% HRmax and near-max speed (≥ 95% MSS) 2–3 times</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Starting references come from elite men’s football; replace them with our own numbers after 4–6 weeks. A training change needs a confirmed signal: a confirmed Red, or Amber on 2+ markers in the same system. Gate every top-up on a clean MD-4 neuromuscular read; otherwise wait a week or use a low-impact version (bike instead of running). If the day off falls on MD+1, MD+2 becomes the first training day with passive checks only.</p></details></div>
+<div class="item" id="slide-12"><div class="frame"><section id="s-md-rules" class="alt">
+<div class="head">
+<p class="eyebrow">The week · reading the week</p>
+<h2>Five rules for acting on monitoring</h2>
+</div>
+<div class="steps">
+<div class="step"><p class="n">1</p><p><b>Read every athlete twice.</b> Neuromuscular (CMJ, soreness, ROM, squeeze, isometric) and metabolic (submax HR, time in high HR zones). An athlete can be fresh on one and fatigued on the other.</p></div>
+<div class="step"><p class="n">2</p><p><b>Neuromuscular changes today; metabolic changes next week.</b> A real MD-4 drop trims that day’s intensive content. A submax HR rise held for 2 weeks books a top-up next week, never the same day.</p></div>
+<div class="step"><p class="n">3</p><p><b>A training change needs a confirmed signal.</b> A confirmed Red, or Amber on 2+ markers in the same system. One Amber is logged and rechecked.</p></div>
+<div class="step"><p class="n">4</p><p><b>Gate every top-up on a clean MD-4 read.</b> Otherwise wait a week, or use a low-impact version (bike instead of running).</p></div>
+<div class="step"><p class="n">5</p><p><b>Default is training.</b> Monitoring adjusts content. Wellness flags with clean objective markers go to a conversation or the athletic trainer, not a training cut.</p></div>
+</div>
+<div class="foot"><p>The week</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-13"><div class="frame"><section id="s-drill-tags">
+<div class="head">
+<p class="eyebrow">The week · drill tags</p>
+<h2>Every drill carries one tag</h2>
+<p class="lede">Coaches pick the drills; S&amp;C assigns the tag. The tag lets GPS be split by drill and checked against the day’s intent.</p>
+</div>
+<div class="grid4">
+<div class="card hl"><p class="k">INT · MD-4</p><h3>Intensive</h3><p>Small-sided games, tight areas, 1v1 and 2v2, rides and clears in small boxes.</p><p class="small"><b>GPS:</b> accelerations, decelerations, HSR efforts</p></div>
+<div class="card hl"><p class="k">EXT · MD-3</p><h3>Extensive</h3><p>Full-field transition and possession, conditioning repeats.</p><p class="small"><b>GPS:</b> HSR distance, sprint distance, HR time in zone</p></div>
+<div class="card hl"><p class="k">SPD · MD-3, MD-2 touch</p><h3>Speed</h3><p>Fly sprints, max-velocity exposures, short accelerations with full rest.</p><p class="small"><b>GPS:</b> % MSS, sprint efforts</p></div>
+<div class="card hl"><p class="k">PRM · MD-2, MD-1</p><h3>Priming</h3><p>Walk-throughs, set plays, short reaction and agility.</p><p class="small"><b>GPS:</b> peak periods stay below game level</p></div>
+</div>
+<p class="small">Name PlayerData segments with the tag first, e.g. “EXT · 6v6 transition”. Unnamed segments (Segment 1, HalfTime) can’t be matched to a tag.</p>
+<div class="foot"><p>The week</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-14"><div class="frame"><section id="s-block">
+<div class="head">
+<p class="eyebrow">The week · <span style="color:#4F5D6B">Procedure</span> · sample 4-week block</p>
+<h2>A sample testing block</h2>
+<p class="lede">Weekly checks run every week. Block tests run at the start and the end, each on its MD day.</p>
+</div>
+<div class="grid4">
+<div class="card warnc"><p class="k">Week 1 · block start</p><h3>Baselines</h3><p><b>MD-3, before practice:</b> SmartSpeed 0–10, 10–20 yd, 10/1 fly. Update MSS.</p><p><b>MD-4, after practice:</b> CMJ block test and NordBord.</p><p>Freeze baselines. Run the Ratio Calculator.</p></div>
+<div class="card"><p class="k">Week 2</p><h3>Weekly checks</h3><p>MD-4 readiness battery. MD-3 submax HR run.</p><p>Weekly review as normal.</p></div>
+<div class="card"><p class="k">Week 3</p><h3>Weekly checks</h3><p>Same as week 2.</p><p>Hamstring return to play: NordBord every week.</p></div>
+<div class="card warnc"><p class="k">Week 4 · block end</p><h3>Retest + report</h3><p><b>MD-3:</b> SmartSpeed retest, update MSS.</p><p><b>MD-4:</b> CMJ and NordBord.</p><p>Block report: ForceDecks + NordBord, SmartSpeed Profile, Ch. 14 stats.</p></div>
+</div>
+<p class="small">Cadence: CMJ block test every 3–4 weeks · NordBord every 2–4 weeks, ≥ 48 h after heavy Nordic work · SmartSpeed at the start and end of each block. Each end test is compared with its own start baseline.</p>
+<div class="foot"><p>The week</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-15"><div class="frame"><section id="s-deadlines">
+<div class="head">
+<p class="eyebrow">The week · <span style="color:#4F5D6B">Procedure</span></p>
+<h2>Deadlines and owners</h2>
+</div>
+<table class="tsm">
+<tr><th style="width:24%">Job</th><th style="width:20%">Who</th><th style="width:22%">Deadline</th><th style="width:34%">Where</th></tr>
+<tr><td>Wellness</td><td>Athletes</td><td>Before each session (skip MD-1)</td><td>Teamworks AMS</td></tr>
+<tr><td>Session RPE</td><td>Athletes; staff on MD-2, MD-1, MD</td><td>15–30 min after, same day</td><td>Teamworks AMS → sRPE Load Builder</td></tr>
+<tr><td>Readiness battery + flag sheet</td><td>Testing lead</td><td>MD-4, before practice</td><td>ForceDecks live, manual sheet, threshold card</td></tr>
+<tr><td>Red and pain handoff</td><td>Whoever reads the flag</td><td>Same day</td><td>Red → head coach; pain → athletic trainer</td></tr>
+<tr><td>End-of-day upload</td><td>Anyone, 10 min</td><td>End of day; backstop next AM</td><td>Shared folder, YYYY-MM-DD_team_source.csv</td></tr>
+<tr><td>Testing reports</td><td>Testing lead</td><td>Before the next session</td><td>ForceDecks + NordBord Reports</td></tr>
+<tr><td>Weekly GPS + Neuro Load</td><td>Sport scientist</td><td>MD-2 morning</td><td>GPS Reports; Neuro Load Takeaway</td></tr>
+<tr><td>Weekly review</td><td>Staff meeting</td><td>After MD-3 → top-up list</td><td>Master table</td></tr>
+<tr><td>Plan the week</td><td>S&amp;C</td><td>Before MD+2</td><td>Training Zones Planner; Warm-Up Builder</td></tr>
+<tr><td>MSS update · block report</td><td>Sport scientist</td><td>Before next GPS session · next block</td><td>SmartSpeed → PlayerData · Ch. 14</td></tr>
+</table>
+<div class="foot"><p>The week · same-day calls come from live reads; everything else waits for the upload and the review</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-16"><div class="frame"><section id="s-dataflow" class="alt">
+<div class="head">
+<p class="eyebrow">The week · data flow</p>
+<h2>Five keys on every row</h2>
+</div>
+<div class="grid4" style="grid-template-columns:repeat(5,1fr);">
+<div class="card hl"><h3>Athlete ID</h3><p>Anonymous in shared files</p></div>
+<div class="card hl"><h3>Date</h3><p>PlayerData is day-first</p></div>
+<div class="card hl"><h3>Team</h3><p>One copy per team</p></div>
+<div class="card hl"><h3>MD code</h3><p>Not the weekday</p></div>
+<div class="card hl"><h3>Drill tag</h3><p>Plus PRE or POST on CMJ</p></div>
+</div>
+<div class="grid3">
+<div class="card"><p class="k">Live, same day</p><h3>Nothing waits on an upload</h3><p>ForceDecks on the tablet and the manual sheet, read against a printed threshold card.</p></div>
+<div class="card"><p class="k">Automatic, nightly</p><h3>VALD via the API</h3><p>ForceDecks, NordBord and SmartSpeed results arrive in VALD Hub on their own.</p></div>
+<div class="card"><p class="k">End of day, 10 minutes</p><h3>The upload</h3><p>PlayerData CSV and the subjective sheet to the shared folder; refresh the Training Zones Planner data tabs.</p></div>
+</div>
+<div class="foot"><p>The week · missed upload? Fix it next morning, before the first session</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-17"><div class="frame"><section id="s-sec-daily" class="night divider">
+<p class="num">02</p>
+<h2>The daily read</h2>
+<p class="lede">A change counts only when it is bigger than that athlete’s own day-to-day noise. Read the big rocks, flag, explain, hand off.</p>
+<div class="foot"><p>Playbook · flag rules · big rocks · testing standards · conversations</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-18"><div class="frame"><section id="s-playbook">
+<div class="head">
+<p class="eyebrow">The daily read · <span style="color:#4F5D6B">Procedure</span> · after every test session</p>
+<h2>The five-minute assistant playbook</h2>
+</div>
+<div class="steps">
+<div class="step"><p class="n">1</p><p><b>Check the data before the athlete.</b> Right trials, right athlete, right tags (MD code; PRE or POST on CMJ). Delete bad trials before reading anything.</p></div>
+<div class="step"><p class="n">2</p><p><b>Read the big rocks only.</b> CMJ height and RSImod, 0–10 yd and fly, NordBord peak force each side, weekly GPS totals. Compare with the athlete's own baseline and CV.</p></div>
+<div class="step"><p class="n">3</p><p><b>Flag it.</b> Green within 1.5 × CV. Amber beyond it. Red only for a large drop that is confirmed, or any pain.</p></div>
+<div class="step"><p class="n">4</p><p><b>For Amber and Red, open the context.</b> Device drill-down plus the block the athlete is in. One sentence: what moved, what explains it, last 72 h.</p></div>
+<div class="step"><p class="n">5</p><p><b>Hand it off.</b> Red to the head coach the same day. Pain to the athletic trainer. The rest goes in the weekly report. Athlete sheets show strengths only.</p></div>
+</div>
+<div class="foot"><p>The daily read</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>A good weekly note: “RSImod down 11% (CV 6%) with jump height unchanged and time to take-off up 70 ms. Second flywheel session was 40 h before testing. Expected in the first weeks of the block (Ch. 11). Amber. Retest Thursday.” Data checks by device. CMJ: still weigh-in, hands on hips, no double dips, 3 trials. NordBord: hips extended, both straps, a full lower. SmartSpeed: same start line and gate heights, no beams broken by arms. GPS: full session recorded, correct athlete on each unit, drills split and tagged.</p></details></div>
+<div class="item" id="slide-19"><div class="frame"><section id="s-flags">
+<div class="head">
+<p class="eyebrow">The daily read · <span style="color:#A44D06">Method</span> · Hopkins (2000)</p>
+<h2>Flag rules</h2>
+</div>
+<div class="grid4">
+<div class="card goodc"><p class="k" style="color:#17784A">Green</p><h3>Within 1.5 × own CV</h3><p>Log it. Small spikes are normal and need nothing.</p></div>
+<div class="card warnc"><p class="k" style="color:#A44D06">Amber</p><h3>Beyond 1.5 × CV, wrong direction</h3><p>Open the context metrics, check calendar and wellness, retest next session.</p></div>
+<div class="card warnc"><p class="k" style="color:#A44D06">Amber + retest</p><h3>One marker beyond 2 × CV alone</h3><p>Treat as Amber. Retest before telling anyone it is real.</p></div>
+<div class="card badc"><p class="k" style="color:#B42318">Red · confirmed</p><h3>Same marker beyond 2 × CV twice in a row, or 2 markers beyond 2 × CV, or pain</h3><p>Head coach the same day with context. Pain to the athletic trainer.</p></div>
+</div>
+<div class="grid3">
+<div class="card"><p class="k">Threshold</p><p><b>baseline × (1 ± 1.5 × CV)</b><br>38.0 cm, CV 4% → Amber below 35.7 cm; large drop below 35.0 cm. Lines sit slightly wider until the baseline has 6+ tests.</p></div>
+<div class="card"><p class="k">Baseline</p><p>Rolling 4–6 week mean in season; a flagged last test stays out so a real drop can’t hide itself. Frozen at block start for block reports.</p></div>
+<div class="card"><p class="k">Before 3–4 tests</p><p>Use the starting CVs (Ch. 1), blended toward the athlete's own as tests build up.</p></div>
+</div>
+<div class="foot"><p>The daily read · the 2 markers must come from the same device, on the same day · GPS: two key metrics together, Red past 2 × CV twice in a row or past 3 × once</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-20"><div class="frame"><section id="s-noise" class="alt">
+<div class="head">
+<p class="eyebrow">The daily read · <span style="color:#A44D06">Method</span> · flag or noise?</p>
+<h2>An athlete who isn’t changing still trips flags</h2>
+</div>
+<div class="grid3">
+<div class="card"><p class="bign warn">1 in 4</p><h3>athletes read Amber</h3><p>on a normal test day from noise alone, with four markers checked (CMJ height, RSImod, NordBord left and right).</p></div>
+<div class="card"><p class="bign" style="color:#B42318">~4</p><h3>false Reds a week, old rule</h3><p>Amber twice in a row at 1 × CV counted as Red, so small spikes on a 30-athlete roster kept reaching the head coach.</p></div>
+<div class="card"><p class="bign good">&lt; 1</p><h3>false Red a week, current rule</h3><p>About 0.6 a week on 30 athletes. A true drop of 3 × CV still turns Red by the second test about 86% of the time; a true 2 × CV drop, about half the time.</p></div>
+</div>
+<div class="bottom"><p class="k">So</p><p>Amber means “recheck”, not “act”. Some false flags will always remain.</p></div>
+<div class="foot"><p>Simulation run through the report tool itself: weekly tests, noise = CV · idea from Football Data Science “Form or luck?”</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-21"><div class="frame"><section id="s-bigrocks">
+<div class="head">
+<p class="eyebrow">The daily read · big rocks by device</p>
+<h2>Decide on big rocks; open context only to explain</h2>
+</div>
+<table>
+<tr><th style="width:15%">Device</th><th style="width:27%">Big rock</th><th style="width:26%">Context</th><th style="width:24%">Why</th><th style="width:8%">Grade</th></tr>
+<tr><td>ForceDecks CMJ</td><td>Jump height (mean of 3), RSImod</td><td>Time to take-off, depth, braking RFD, impulse, PP/kg</td><td>Mean height is more fatigue-sensitive; time metrics catch what height misses</td><td>A · B</td></tr>
+<tr><td>SmartSpeed</td><td>0–10 yd, 10–20 yd, 10/1 fly (→ MSS)</td><td>COD deficit</td><td>Deficit separates turning from straight speed</td><td>B</td></tr>
+<tr><td>NordBord</td><td>Peak force, each limb</td><td>Imbalance %, torque</td><td>Low eccentric strength linked to later injury (men)</td><td>B</td></tr>
+<tr><td>GPS (weekly)</td><td>Distance, HSR, % MSS, decelerations</td><td>Yards per minute, peak periods, sRPE load</td><td>Rapid HSR rises raise injury odds; decels are a frequent demand</td><td>A · B</td></tr>
+</table>
+<p class="small">GPS names on screen: Distance (yds) · High Intensity Running (yds) · Percentage of Max Speed · Decelerations · Yards per Minute (yds).</p>
+<div class="foot"><p>The daily read</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-22"><div class="frame"><section id="s-standards">
+<div class="head">
+<p class="eyebrow">The daily read · <span style="color:#4F5D6B">Procedure</span></p>
+<h2>Testing standards: same conditions or it doesn’t count</h2>
+</div>
+<table class="tsm">
+<tr><th style="width:16%">Test</th><th style="width:28%">When</th><th style="width:18%">How often</th><th style="width:38%">Standard</th></tr>
+<tr><td>CMJ</td><td>Block: after practice, same weekday. Readiness: MD-4, tagged PRE or POST</td><td>Weekly; block every 3–4 wk</td><td>Still 1 s, hands on hips, “as high and as fast as you can”, 3 trials, 20–30 s rest. Note last 72 h.</td></tr>
+<tr><td>NordBord</td><td>After practice, ≥ 48 h after heavy Nordic work</td><td>2–4 wk; weekly in hamstring RTP</td><td>Hips extended, both straps, 3 reps. Knee-to-strap length once.</td></tr>
+<tr><td>SmartSpeed</td><td>Before practice, after standard warm-up</td><td>Start and end of block</td><td>Same start, gates, surface, footwear. 3 trials, 2–3 min rest.</td></tr>
+<tr><td>GPS</td><td>Every session</td><td>Reviewed weekly</td><td>One threshold set all season. Log firmware updates. Tag drills.</td></tr>
+<tr><td>Readiness checks</td><td>MD-4 pre; soreness + ROM also MD-2</td><td>Weekly</td><td>Same position, order and tester. Squeeze cuff same pre-inflation.</td></tr>
+<tr><td>Submax HR run</td><td>MD-3, inside warm-up</td><td>Weekly</td><td>Same distance and pace. Last-minute mean HR as % HRmax.</td></tr>
+</table>
+<div class="foot"><p>The daily read · no CMJ within 48 h of flywheel or heavy eccentric work</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-23"><div class="frame"><section id="s-cmj-condition" class="alt">
+<div class="head">
+<p class="eyebrow">The daily read · CMJ condition</p>
+<h2>Pre or post: tag it, and never mix them</h2>
+</div>
+<div class="grid2">
+<div class="card goodc"><p class="k">Best case · PRE</p><h3>Readiness CMJ before the MD-4 session</h3><p>In the gym, after the standard warm-up. The only CMJ that can change the same day’s intensive content.</p></div>
+<div class="card warnc"><p class="k">Our reality · POST</p><h3>Post-practice CMJ</h3><p>Reads the response to the session, not readiness. Informs MD-3 choices and the multi-week trend; can’t change the session already done.</p></div>
+</div>
+<div class="grid3">
+<div class="card"><h3>Tag first</h3><p>Every CMJ carries PRE or POST and its MD code. Without tags the data can’t be read.</p></div>
+<div class="card"><h3>One baseline per condition</h3><p>PRE and POST scores are never compared or averaged together.</p></div>
+<div class="card"><h3>Fixed vs variable schedule</h3><p>Fixed: POST on MD-4, same time weekly. Variable: PRE when possible; each read against its own baseline (3–4 tests).</p></div>
+</div>
+<div class="foot"><p>The daily read</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-24"><div class="frame"><section id="s-talk">
+<div class="head">
+<p class="eyebrow">The daily read · conversation guidance</p>
+<h2>Lead with the decision, not the number</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:26%">Situation</th><th style="width:46%">Say</th><th style="width:28%">Avoid</th></tr>
+<tr><td>One Amber, nothing else moving</td><td style="color:#17784A">“Jump height is slightly down; we’ll recheck Thursday. Train as planned.”</td><td style="color:#B42318">“The athlete is fatigued.”</td></tr>
+<tr><td>Red, or Amber on 2+ markers, MD-4</td><td style="color:#17784A">“Modified in the small-sided block and full in the technical work. Bike flush tomorrow.”</td><td style="color:#B42318">“The athlete can’t practice.”</td></tr>
+<tr><td>Top of the GPS composite</td><td style="color:#17784A">“Biggest exposure week on the team.”</td><td style="color:#B42318">“The athlete worked the hardest.”</td></tr>
+<tr><td>Non-starter light on GPS</td><td style="color:#17784A">“Short on high-speed exposure. Top-up once the MD-4 read is clean.”</td><td style="color:#B42318">“The athlete isn’t putting in the effort.”</td></tr>
+<tr><td>Green on a block test</td><td style="color:#17784A">“RSImod has improved more than the test’s noise since the block began.”</td><td style="color:#B42318">“Green means ready.”</td></tr>
+<tr><td>Coach wants one readiness score</td><td style="color:#17784A">“Legs are fine today; conditioning needs a top-up next week.”</td><td style="color:#B42318">A single fresh-or-fatigued label</td></tr>
+</table>
+<div class="foot"><p>The daily read · audience-by-audience guidance is in the speaker notes</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>By audience. Head coach: what changes today and who is limited; keep out metric names, z-scores, color codes. Sport or position coach: whether drills delivered the day’s intent; keep out medical detail. Athlete: strengths and one focal point; keep out composite z, color codes and team rankings beyond the athlete's own leaderboard spots. Athletic trainer: pain, persistent squeeze drop, illness or sleep patterns, RTP reads; don’t frame load data as a diagnosis. Staff meeting: trends by test, changes beyond noise, next week’s plan; no single-test alarms.</p></details></div>
+<div class="item" id="slide-25"><div class="frame"><section id="s-sec-reports" class="night divider">
+<p class="num">03</p>
+<h2>Reports and formulas</h2>
+<p class="lede">Each report answers one question. Open the one that answers yours, check its data before its statistics, and never stretch it to a question it can’t answer.</p>
+<div class="foot"><p>Reports · VALD workbooks · GPS · Training Zones · Neuro Load · formulas · speed zones</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-26"><div class="frame"><section id="s-reports">
+<div class="head">
+<p class="eyebrow">Reports · use, run, read</p>
+<h2>One report, one question</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:24%">Report</th><th style="width:40%">The question it answers</th><th style="width:18%">When</th><th style="width:18%">Audience</th></tr>
+<tr><td>Daily flag sheet</td><td>Does anything change today?</td><td>MD-4, before practice</td><td>S&amp;C, sport coach</td></tr>
+<tr><td>ForceDecks + NordBord Reports · VALD workbooks</td><td>How has each athlete changed since the block began, and where does the athlete sit on the team?</td><td>After every test</td><td>Staff; coaches (snips)</td></tr>
+<tr><td>Eccentric &amp; Braking Report (new)</td><td>How does the athlete brake: capacity, strategy, weak links?</td><td>After loaded CMJ testing</td><td>Staff</td></tr>
+<tr><td>GPS Reports · weekly leaderboard</td><td>What did the week expose each athlete and group to?</td><td>Weekly, MD-2 AM</td><td>Staff, sport coaches</td></tr>
+<tr><td>Session load check</td><td>Did the session deliver what the day intended?</td><td>After every session</td><td>S&amp;C</td></tr>
+<tr><td>Training Zones Planner</td><td>Did each session land in the planned zone?</td><td>Plan weekly, upload daily</td><td>S&amp;C, sport coach</td></tr>
+<tr><td>Neuro Load Takeaway</td><td>Who changes this week on the neuromuscular side, and why?</td><td>Weekly, MD-2 AM</td><td>Staff only</td></tr>
+<tr><td>Performance Radar</td><td>How did the team change from preseason to season end?</td><td>Twice a year</td><td>D3 coaches (PDF); never athletes</td></tr>
+<tr><td>Weekly dual-system review</td><td>What changes next week?</td><td>After MD-3</td><td>Staff meeting</td></tr>
+</table>
+<div class="foot"><p>Reports · templates: Reporting Templates (SharePoint); save a copy first</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-27"><div class="frame"><section id="s-vald-wb">
+<div class="head">
+<p class="eyebrow">Reports · VALD workbooks (CMJ, NordBord, SmartSpeed)</p>
+<h2>Paste, check, filter, read</h2>
+</div>
+<div class="grid2" style="grid-template-columns:1.1fr 1fr;">
+<div class="steps">
+<div class="step"><p class="n">1</p><p><b>Export from VALD Hub.</b> CMJ: Average values. NordBord: Max values, Tag in Notes. SmartSpeed: Max values.</p></div>
+<div class="step"><p class="n">2</p><p><b>Delete row 1</b> of the CSV, paste the rest into the first empty cell of column A on DATA.</p></div>
+<div class="step"><p class="n">3</p><p><b>Check UPLOAD CHECK</b> on START HERE. Rows and dates rise; unreadable dates = 0.</p></div>
+<div class="step"><p class="n">4</p><p><b>Pick filters</b> in the light-blue cells. Snip the dashboard to share.</p></div>
+</div>
+<table class="tsm">
+<tr><th style="width:26%">Colour</th><th style="width:30%">Score vs baseline</th><th style="width:44%">Guide flag</th></tr>
+<tr><td style="color:#17784A">Green</td><td>≥ +1</td><td>Improved beyond noise</td></tr>
+<tr><td>Yellow</td><td>−1 to +1</td><td>Green: no change</td></tr>
+<tr><td style="color:#A44D06">Orange</td><td>−1 to −2</td><td>Watch. Amber once past −1.5</td></tr>
+<tr><td style="color:#B42318">Red</td><td>below −2</td><td>Amber + retest. Red only when confirmed</td></tr>
+<tr><td style="color:#0A5FC4">Blue ▲▼</td><td>—</td><td>Direction only, never a judgement</td></tr>
+</table>
+</div>
+<p class="small">Score = change ÷ noise line, flipped so + always means better. Noise line = starting CV × team baseline; the workbook labels this column SWC, but it is test noise, not the smallest worthwhile change (0.2 × between-athlete SD). Tags carry block and condition only (B2 PRE); a new block gets a new Tag, not a new file. Never paste over row 1, add columns or rename tabs.</p>
+<div class="foot"><p>Reports · in-season readiness runs from the threshold card, not the workbooks</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Starting CVs pre-filled on CONFIG: CMJ height 4%, RSImod 6%, NordBord force and torque 6.5%, 0–10 yd 2%, 10/1 fly 1.5%. Metrics with neither a CV nor Fixed SWC fall back to 0.2 × team SD. Capacity: 3,000 DATA rows and 1,000 athlete × test × Tag combinations per file. Colour by: vs Baseline for individual change; Z-score vs Team for leaderboards; % of Personal Max for "is the athlete near a personal best?" (speed exposure, RTP). The ForceDecks + NordBord Reports tool runs the same logic in the browser and is the faster path for most weeks.</p></details></div>
+<div class="item" id="slide-28"><div class="frame"><section id="s-gps-lb">
+<div class="head">
+<p class="eyebrow">Reports · GPS Reports and the weekly leaderboard</p>
+<h2>A high composite means a big week, not a good week</h2>
+</div>
+<div class="grid3">
+<div class="card goodc"><p class="k">Use it for</p><p>Who reached near-max speed (% MSS ≥ 95)</p><p>Who was light on HSR or decelerations</p><p>How load spread across position groups</p><p>Under-exposed non-starters before the review</p></div>
+<div class="card badc"><p class="k">Not for</p><p>Ranking effort or performance: volume follows tactics and role</p><p>Readiness: GPS measures load, not response</p><p>One athlete over time: use the athlete's own baseline</p></div>
+<div class="card hl"><p class="k">How to read</p><p>z = (athlete − team mean) ÷ team SD: where the athlete sits this week</p><p>Goalies pull means down; compare field with field</p><p>One-game and two-game weeks aren’t comparable</p></div>
+</div>
+<p class="small">Run: export the week from PlayerData → check zeros, carried-over sessions, missing units, wrong groups → GPS Reports tool (session, weekly and athlete PDFs) or the Performance Leaderboard workbook (12 metrics, z per metric, composite, group averages). Note the week’s MD layout on page 1.</p>
+<div class="foot"><p>Reports</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>GPS PlayerData Condensed is a one- and two-page layout of the same reports with position and flag slicers; status to confirm before it is listed as a staff option.</p></details></div>
+<div class="item" id="slide-29"><div class="frame"><section id="s-pd-terms" class="alt">
+<div class="head">
+<p class="eyebrow">Reports · PlayerData terminology</p>
+<h2>Find it by the PlayerData name, say it with ours</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:36%">On screen in PlayerData</th><th style="width:28%">We say</th><th style="width:36%">How we use it</th></tr>
+<tr><td>Segment Name = Whole Session</td><td>Session totals</td><td>Total these rows only; never add all rows</td></tr>
+<tr><td>Distance (yds)</td><td>Total distance</td><td>Big rock (weekly)</td></tr>
+<tr><td>High Intensity Running (yds)</td><td>HSR</td><td>Big rock; one threshold all season</td></tr>
+<tr><td>Percentage of Max Speed</td><td>% MSS</td><td>Only once profile max = SmartSpeed fly</td></tr>
+<tr><td>Decelerations</td><td>Deceleration efforts</td><td>Big rock (weekly)</td></tr>
+<tr><td>Session Load</td><td>PlayerData Load</td><td>Device score. Not sRPE load. Never mix</td></tr>
+<tr><td>Week Start Date</td><td>Calendar week</td><td>Our week runs MD to MD</td></tr>
+</table>
+<p class="small">Sample export checks: Percentage of Max Speed over 100% means the profile max is stale (reset from the fly after each test). Rows with minutes and 0 yd mean a unit stopped; exclude and note it. Dates are day-first: 21/10/2026 is 21 October.</p>
+<div class="foot"><p>Reports</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-30"><div class="frame"><section id="s-zones-planner">
+<div class="head">
+<p class="eyebrow">Reports · Training Zones Planner · <span style="color:#4F5D6B">Procedure</span></p>
+<h2>Minutes × team sRPE puts every session in a zone</h2>
+</div>
+<div class="grid4">
+<div class="card goodc"><p class="k">Z1 · short, low sRPE</p><h3>Recovery</h3><p>Recovery · recovery · recovery</p><p class="small">MD+1 starters, MD-2, MD-1</p></div>
+<div class="card hl"><p class="k">Z2 · long, low sRPE</p><h3>Volume</h3><p>Repetition · extensive · tissue</p><p class="small">MD-3, MD-5, MD+2</p></div>
+<div class="card warnc"><p class="k">Z3 · short, high sRPE</p><h3>Intensity</h3><p>Speed · intensive · neural</p><p class="small">MD-4</p></div>
+<div class="card badc"><p class="k">Z4 · long, high sRPE</p><h3>Game load</h3><p>Strength · recovery · tissue + neural</p><p class="small">MD, scrimmages</p></div>
+</div>
+<div class="grid3">
+<div class="card"><p class="k">Run</p><p>Fill PLAN before the week. End of day, replace RPE DATA (AMS) and SESSION DATA (Whole Session rows). Check UPLOAD CHECK.</p></div>
+<div class="card"><p class="k">Read</p><p>Over on MD-2 or MD-1 → drill-design talk with the coach. Short on MD-3 → non-starter top-up candidates.</p></div>
+<div class="card"><p class="k">Not for</p><p>Individual load or readiness, acute:chronic ratios, or drill-level intent.</p></div>
+</div>
+<div class="foot"><p>Reports · cut-lines start at 90 min and sRPE 5; reset to team medians after 3–4 weeks</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>S&amp;C emphasis in each card is mechanical · metabolic · recovery. One workbook copy per team (Training_Zones_Planner_v1.xlsx, no macros). Minutes are the median of the athletes in PlayerData; sRPE is the team mean from AMS. Step-by-step: Training Zones instruction sheet.</p></details></div>
+<div class="item" id="slide-31"><div class="frame"><section id="s-neuro" class="alt">
+<div class="head">
+<p class="eyebrow">Reports · Neuro Load Takeaway · staff only</p>
+<h2>Load read × response read = one of six takeaways</h2>
+</div>
+<div class="card judgec"><p class="k" style="color:#6B3FA0">The measure · Coach judgement</p><p style="font-size:34px;"><b>Neuro Load = 1.0 × decels + 0.5 × accels + 2.0 × HSR efforts + 5.0 × sprints</b></p><p>A mechanical stand-in for the neuromuscular load box in Hader &amp; Buchheit (2026). Department weights, not a validated formula. Read on each athlete’s own scale.</p></div>
+<div class="grid3">
+<div class="card"><p class="k">Load call</p><p>Period total vs the athlete's last 4 periods (needs 3). High or Low beyond the athlete's CV blended with 12% (12% floor). A period in progress is never Low.</p></div>
+<div class="card"><p class="k">Response call</p><p>Flag rules on jump height, RSImod and NordBord each side; latest test in the last 14 days; one baseline per CMJ Tag.</p></div>
+<div class="card"><p class="k">Takeaways</p><p>Modify · Look beyond load · Recheck · Top up next week · Train as planned · No response read.</p></div>
+</div>
+<div class="foot"><p>Reports · ≥ 60% of squad Low = a schedule choice, nobody listed · sRPE shown as recorded only</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>High Neuro Load means a big mechanical week: not a good week and not a fatigued athlete. Neuromuscular only; submax HR, HR time in zone and pain are not in these exports, so the metabolic read stays in the weekly review and pain goes to the athletic trainer the same day. Run: add PlayerData (required), ForceDecks, NordBord and optional AMS sRPE CSVs in any order; check dates, name joins and MD tags; pick the period (MD to MD needs MD codes in Tags); save the team PDF and athlete PDFs. The sRPE Load Builder can now produce the sRPE CSV this tool reads.</p></details></div>
+<div class="item" id="slide-32"><div class="frame"><section id="s-formulas">
+<div class="head">
+<p class="eyebrow">Reports · formulas</p>
+<h2>The arithmetic we use</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:24%">Measure</th><th style="width:40%">Formula</th><th style="width:36%">Use</th></tr>
+<tr><td>RSImod</td><td>jump height (m) ÷ time to take-off (s)</td><td>How fast the jump is produced</td></tr>
+<tr><td>MSS</td><td>9.144 ÷ 10 yd fly time (s) → m/s; × 2.237 → mph</td><td>1.10 s fly = 8.31 m/s = 18.6 mph</td></tr>
+<tr><td>Peak split velocity</td><td>max of split length ÷ split time</td><td>Fastest split; its position = top-speed location</td></tr>
+<tr><td>% MSS exposure</td><td>GPS peak velocity ÷ fly MSS × 100</td><td>Near top speed this week?</td></tr>
+<tr><td>COD deficit</td><td>505 time − 10 m time</td><td>Turning cost beyond linear speed</td></tr>
+<tr><td>Asymmetry</td><td>(R − L) ÷ max(L, R) × 100</td><td>+ = right stronger, in every tool; trends only</td></tr>
+<tr><td>NordBord torque</td><td>force (N) × knee-to-strap length (m)</td><td>Fair across heights</td></tr>
+<tr><td>Pre-injury capacity</td><td>involved limb now ÷ uninvolved limb pre-injury × 100</td><td>Return-to-play read</td></tr>
+<tr><td>DSI · EUR</td><td>CMJ PF ÷ IMTP PF · CMJ height ÷ SJ height</td><td>Read with both raw scores; no validated cut-offs</td></tr>
+<tr><td>ASR</td><td>MSS − MAS (m/s)</td><td>Speed range above aerobic speed</td></tr>
+<tr><td>z-score</td><td>(athlete − squad mean) ÷ squad SD</td><td>Across metrics; separate norms by sex</td></tr>
+</table>
+<div class="foot"><p>Reports · all of these with squad z-scores: Ratio Calculator · check both raw scores moved first</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Also in the Ratio Calculator: relative peak power (CMJ PP ÷ body mass, profiling only), relative strength (IMTP PF or 1RM ÷ body mass), allometric strength (IMTP PF ÷ body mass^0.67), pre-stretch augmentation ((CMJ − SJ) ÷ SJ × 100; report it or EUR, not both). Neuro Load and the speed-zone formulas have their own slides.</p></details></div>
+<div class="item" id="slide-33"><div class="frame"><section id="s-speed-zones">
+<div class="head">
+<p class="eyebrow">Reports · speed zones · department standard since v3.0</p>
+<h2>Zones come from the athlete's own MSS, not fixed yard lines</h2>
+</div>
+<table>
+<tr><th style="width:24%">Band</th><th style="width:24%">Method A · % of MSS</th><th style="width:30%">Method B · with MAS or VIFT</th><th style="width:22%">Grade</th></tr>
+<tr><td>High-speed running</td><td>50%</td><td>60% of MAS</td><td>B · one cohort</td></tr>
+<tr><td>Very high-speed</td><td>65%</td><td>80% of MAS</td><td>B · one cohort</td></tr>
+<tr><td>Sprint</td><td>80%</td><td>MAS + 30% of ASR</td><td>A for 80%; B for ASR</td></tr>
+<tr><td>Near-max</td><td>90%</td><td>90% of MSS</td><td>Convention</td></tr>
+</table>
+<div class="grid3">
+<div class="card hl"><h3>Method A is the standard</h3><p>Strongest evidence, needs only MSS. Method B is optional for teams that run an aerobic test.</p></div>
+<div class="card hl"><h3>MSS from gates, not GPS</h3><p>The 10/1 fly is the MSS test. Peak split from a timed 30 yd run is reported beside it.</p></div>
+<div class="card warnc"><h3>Two near-max numbers</h3><p>Zone: ≥ 90% MSS. Weekly target: ≥ 95% MSS, 2–3 times. Report both; aligning them is open.</p></div>
+</div>
+<div class="foot"><p>Reports · the methods can disagree: MSS 7.5, MAS 4.2 → B sprint = 5.19 m/s (69%), A = 6.0</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Fly splits are splits after late acceleration, named by position (e.g. 20–25 yd). Top speed is the location of the fastest split, read from the data. If the fastest split is the last one timed the athlete may still have been accelerating, so MSS is a floor. Only the 80% sprint cutoff is directly review-backed; 50% and 65% come from one women’s soccer cohort; 90% is a convention. Reviews are in professional adult soccer. Compare fly and peak-split MSS on the same athletes before changing the PlayerData anchor.</p></details></div>
+<div class="item" id="slide-34"><div class="frame"><section id="s-sec-found" class="night divider">
+<p class="num">04</p>
+<h2>Foundations</h2>
+<p class="lede">Methods change with the sport, the season and the athlete; the principles don’t. Seven steps turn them into a program two coaches can run differently and both stay inside the guide.</p>
+<div class="foot"><p>Training principles · the adaptable protocol · dose starting points</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-35"><div class="frame"><section id="s-principles">
+<div class="head">
+<p class="eyebrow">Foundations · training principles</p>
+<h2>Eight principles behind every chapter</h2>
+</div>
+<div class="grid4">
+<div class="card"><h3>Reverse engineering</h3><p>Demands → qualities → tests → training → place in the week.</p><p class="small">Harper 2019 (A); Calder 2020 (B)</p></div>
+<div class="card"><h3>Specificity (SAID)</h3><p>Intent, angle and energy system decide the adaptation. Not “looks like the sport”.</p><p class="small">Seitz 2014; Huang 2024 (A)</p></div>
+<div class="card"><h3>Individuality</h3><p>Read each athlete against individual noise. Change the stimulus before calling a non-responder.</p><p class="small">Bonafiglia 2016 (B)</p></div>
+<div class="card"><h3>Progression</h3><p>One axis at a time, when quality is consistent: two legs → one, slow → fast.</p><p class="small">Procedure</p></div>
+<div class="card"><h3>Progressive overload</h3><p>More weekly sets, more strength, up to a point. Block length is overload too.</p><p class="small">Ralston 2017 (A)</p></div>
+<div class="card"><h3>Rep integrity</h3><p>Max intent every rep. Stop sets before speed collapses; failure isn’t required.</p><p class="small">Pareja-Blanco 2017 (B); Grgic 2022 (A)</p></div>
+<div class="card"><h3>Diminishing returns</h3><p>Once a quality is good enough, move it to maintenance.</p><p class="small">Qu 2026 (A)</p></div>
+<div class="card"><h3>Reversibility</h3><p>Keep intensity, cut volume. One strength session a week holds it in season.</p><p class="small">Bosquet 2013 (A); Rønnestad 2011 (B)</p></div>
+</div>
+<div class="foot"><p>Foundations · never let a quality drop to zero</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-36"><div class="frame"><section id="s-protocol">
+<div class="head">
+<p class="eyebrow">Foundations · the adaptable protocol</p>
+<h2>Seven steps: fixed, coach-set, optional</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:18%">Step</th><th style="width:34%">Fixed (every coach)</th><th style="width:26%">Coach-set</th><th style="width:22%">Coach judgement</th></tr>
+<tr><td>1 · Reverse-engineer</td><td>Plan for peak periods and the injury profile; every quality links to a demand</td><td>Position groups; this season’s top demands</td><td>Published lacrosse figures until ours cover a season</td></tr>
+<tr><td>2 · Profile</td><td>Testing standards; big rocks first, ratios beside raw scores</td><td>Add SJ or IMTP on block-test days</td><td>Ratio Calculator threshold reads</td></tr>
+<tr><td>3 · Set emphasis</td><td>Everyone strength trains; emphasis from squad z, by sex</td><td>Session split; group vs individual</td><td>DSI 0.60 / 0.80; ~2 × BM squat</td></tr>
+<tr><td>4 · Choose the dose</td><td>Plyo 3/wk &gt; 7 wk · sled &gt; 160 m, ≥ 6 wk · flywheel ≤ 2/wk · Nordic year-round</td><td>Exercises, start point, order</td><td>Dose table (next slide)</td></tr>
+<tr><td>5 · Progress</td><td>One axis at a time; max intent; adjust only on a confirmed flag</td><td>Bar velocity, RIR or both; deloads</td><td>2-for-2 rule; velocity-loss stops</td></tr>
+<tr><td>6 · Maintain</td><td>Keep intensity, cut volume; 1 strength session and near-max speed weekly</td><td>MD day per quality; two-game weeks</td><td>One heavy set or isometric micro-dose</td></tr>
+<tr><td>7 · Retest, decide</td><td>Change counts only beyond CV; block questions use Ch. 14</td><td>Retest timing; staff report</td><td>When a quality is “good enough”</td></tr>
+</table>
+<div class="foot"><p>Foundations · the retest always has the final say</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-37"><div class="frame"><section id="s-dose" class="alt">
+<div class="head">
+<p class="eyebrow" style="color:#6B3FA0">Foundations · Coach judgement · Haff &amp; Triplett (2016)</p>
+<h2>Dose starting points</h2>
+<p class="lede">Textbook ranges for qualities the graded chapters don’t dose. A starting point; the retest decides.</p>
+</div>
+<table class="tmd">
+<tr><th style="width:22%">Target</th><th style="width:13%">Reps</th><th style="width:9%">Sets</th><th style="width:30%">Intensity and standard</th><th style="width:11%">Rest</th><th style="width:15%">Per week</th></tr>
+<tr><td>Maximal strength</td><td>1–6</td><td>3–6</td><td>≥ 80–85% 1RM, 1–3 RIR</td><td>2–5 min</td><td>2–3 (1 in season)</td></tr>
+<tr><td>Hypertrophy</td><td>6–15</td><td>3–5</td><td>Close to, not at, failure</td><td>1.5–3 min</td><td>2 per muscle</td></tr>
+<tr><td>Power, ballistic</td><td>1–5</td><td>3–5</td><td>Max intent, velocity loss ≤ 10–20%</td><td>2–5 min</td><td>2–3</td></tr>
+<tr><td>Plyometric contacts</td><td>80–140 / session</td><td>—</td><td>Short contacts, consistent height</td><td>1–3 min</td><td>3 (Ch. 9)</td></tr>
+<tr><td>Maximal speed</td><td>3–6</td><td>1–2</td><td>≥ 95% MSS, flying 10–30 yd</td><td>2–5 min</td><td>Weekly, MD-3</td></tr>
+</table>
+<div class="foot"><p>Foundations · plyometric contacts: 80–100 beginner, 100–120 intermediate, 120–140 advanced</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Other Coach judgement starting points. 2-for-2 rule: beat the target by 2+ reps on the last set in 2 sessions in a row → add ~2.5–5% upper body, 5–10% lower body. Stop rules: power 10–20% velocity loss; strength 20–30% or 1–3 RIR; plyometrics stop when contact gets visibly long; speed full rest, stop when times drop more than ~3–5% from best. Movement levels: Foundation → Development → Strength → Advanced → Performance; progress after two clean sessions, regress one level if faults appear early or with pain.</p></details></div>
+<div class="item" id="slide-38"><div class="frame"><section id="s-two-athletes">
+<div class="head">
+<p class="eyebrow">Foundations · one protocol, two athletes (examples, not real athletes)</p>
+<h2>Same steps, opposite priorities</h2>
+</div>
+<div class="grid2">
+<div class="card hl"><p class="k">Athlete A · strong, slow to produce force</p><h3>Peak force z +0.9 · RSImod z −0.8 · EUR lower third</h3><p><b>Emphasis:</b> plyometrics and explosive work; strength to maintenance.</p><p><b>Dose:</b> 3 / week plyometric block for 8 weeks, heavy lifts held at 1–2 sets.</p><p><b>Expect:</b> RSImod and drop-jump RSI rise first.</p></div>
+<div class="card warnc"><p class="k">Athlete B · reactive, low force</p><h3>Peak force z −0.9 · RSImod z +0.4 · EUR upper third</h3><p><b>Emphasis:</b> maximal strength first, plyometrics at low volume.</p><p><b>Dose:</b> heavy strength 2–3 / week, Nordic, pushing isometrics at sport angles.</p><p><b>Expect:</b> IMTP and CMJ force rise; DSI falls.</p></div>
+</div>
+<table class="tmd">
+<tr><th style="width:26%">Relative peak force (z)</th><th style="width:22%">RSImod (z)</th><th style="width:52%">Starting emphasis (Ch. 6 · Procedure)</th></tr>
+<tr><td>Below −0.5</td><td>Any</td><td>Maximal strength first, plyometrics at low volume</td></tr>
+<tr><td>−0.5 to +0.5</td><td>Any</td><td>Combined strength and plyometric training</td></tr>
+<tr><td>Above +0.5</td><td>Below −0.5</td><td>Plyometrics and explosive work</td></tr>
+<tr><td>Above +0.5</td><td>Above −0.5</td><td>Maintain strength; emphasise speed and plyometrics</td></tr>
+</table>
+<div class="foot"><p>Foundations · separate norms by sex; re-sort after each block test</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-39"><div class="frame"><section id="s-sec-evidence" class="night divider">
+<p class="num">05</p>
+<h2>The evidence</h2>
+<p class="lede">Fourteen chapters, one slide each: the graded claims we rely on and the bottom line. Full citations are in the appendix.</p>
+<div class="foot"><p>Measurement 1–5 · training 6–11 · recovery and return 12–13 · analysis 14</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-40"><div class="frame"><section id="s-ch01">
+<div class="head">
+<p class="eyebrow">Evidence · measurement · chapter 1</p>
+<h2>Reading a change</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-m">Method</p><p>Express noise as typical error or CV. Retest correlations are hard to interpret and shouldn’t judge a test (Hopkins, 2000).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Use the mean of several jumps, not the best: mean CMJ height was more sensitive to fatigue and supercompensation (Claudino et al., 2017).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Standard CMJ variables are reliable in NCAA athletes; several phase variables are not (Heishman et al., 2020).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Asymmetry scores are unreliable whatever the formula. Read direction across tests (Moreno-Azze et al., 2026).</p></div>
+</div>
+<table class="tsm">
+<tr><th style="width:34%">Starting CV (until 3–4 tests)</th><th style="width:16%">Value</th><th style="width:50%">Reading</th></tr>
+<tr><td>CMJ height · RSImod</td><td>3–6% · 5–8%</td><td>Height stable; RSImod picks up fatigue</td></tr>
+<tr><td>10/1 fly · 0–10 yd</td><td>1–2% · 1.5–3%</td><td>Look for 0.02 s or a trend</td></tr>
+<tr><td>NordBord peak force</td><td>5–8%</td><td>Rises with practice of the Nordic</td></tr>
+</table>
+<div class="foot"><p>Blend: CV used = (n × athlete CV + 4 × team CV) ÷ (n + 4)</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Bottom line: judge each athlete against individual noise, using the mean of the athlete's trials. Group questions (did the block work?) need Chapter 14. The blending rule is a department smoothing choice not yet built into the workbooks; with 2 tests the team value carries two-thirds of the weight, by 12 tests the athlete's own carries three-quarters. Eccentric deceleration RFD starting CV is 10–20%; GPS HSR noise is large, so read weekly totals only.</p></details></div>
+<div class="item" id="slide-41"><div class="frame"><section id="s-ch02" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · measurement · chapter 2</p>
+<h2>ForceDecks: the CMJ and its phases</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-b">Grade B</p><p>Time-based variables show fatigue that height misses, some still altered at 72 h (Gathercole et al., 2015). RSImod is highly reliable (Ebben &amp; Petushek, 2010).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Braking-phase changes drive later concentric gains (Cormie et al., 2010).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Phase asymmetries persist after ACL reconstruction despite normal jump height (Read et al., 2020).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>DSI moves mostly with IMTP force and can fall as the athlete gets stronger (Suchomel 2020; Comfort 2018). EUR differs by sport and phase (McGuigan 2006).</p></div>
+</div>
+<div class="bottom"><p class="k">Bottom line</p><p>Report mean jump height and RSImod. Use time to take-off and braking metrics to explain changes. Don’t rank athletes on peak power.</p></div>
+<div class="foot"><p>Evidence · drill-down in speaker notes</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Drill-down when a big rock moves. Height down → open concentric impulse and body mass (impulse down = less push; impulse flat with mass up = same push moving more mass). Height up, RSImod flat → countermovement depth and time to take-off (a deeper, slower dip bought the height). RSImod down, height flat → time to take-off, braking duration (the usual fatigue pattern; check last 72 h). RSImod up, height flat → braking RFD and duration (same output faster; good sign after plyometric or eccentric blocks). Peak power W up, W/kg flat → body mass gain. The CMJ’s advantage over the SJ is mostly time to build force, not elastic energy (Bobbert et al., 1996).</p></details></div>
+<div class="item" id="slide-42"><div class="frame"><section id="s-ch03">
+<div class="head">
+<p class="eyebrow">Evidence · measurement · chapter 3</p>
+<h2>Sprint and change of direction</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-b">Grade B</p><p>Total 505 time mostly repeats straight-line speed: 88–94% of athletes were classified differently by COD deficit (Nimphius et al., 2016).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Relative thresholds suit near-max speed work; sprint entry in the literature is 80–85% of peak velocity (Gualtieri et al., 2023, professional soccer).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Measure MSS with timing gates, radar, laser or video. GPS was not acceptable in most of 58 studies (Thron et al., 2024).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>One women’s pro soccer cohort set zones from 30-15 speed and ASR; individualised thresholds added little (Scott et al., 2020).</p></div>
+</div>
+<div class="bottom"><p class="k">Bottom line</p><p>Report splits and fly; use COD deficit, not 505 time, for change-of-direction decisions. Update MSS after every speed test: when it rises, HSR can look lower next week. That’s a threshold change, not less work.</p></div>
+<div class="foot"><p>Evidence · zones: see the speed zones slide in Reports</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-43"><div class="frame"><section id="s-ch04" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · measurement · chapter 4 · Grade B prospective cohorts</p>
+<h2>NordBord: eccentric hamstring strength</h2>
+</div>
+<table class="tmd">
+<tr><th style="width:24%">Study</th><th style="width:22%">Population</th><th style="width:54%">Finding</th></tr>
+<tr><td>Opar et al. 2015</td><td>210 AFL men</td><td>&lt; 256 N preseason: 2.7× risk; &lt; 279 N end of preseason: 4.3×. Imbalance &gt; 10% didn’t raise risk</td></tr>
+<tr><td>Timmins et al. 2016</td><td>152 soccer men</td><td>&lt; 337 N: 4.4× risk; short fascicles also raised risk</td></tr>
+<tr><td>Bourne et al. 2015</td><td>178 rugby men</td><td>Strength not linked; imbalance ≥ 15%: 2.4×, ≥ 20%: 3.4×</td></tr>
+<tr><td>Breed et al. 2025</td><td>299 AFL men</td><td>Strength + architecture explained 12% of risk; + running load 20%; ~80% unexplained</td></tr>
+</table>
+<div class="claims">
+<div class="claim"><p class="gr g-b">Grade B</p><p>Prior injury matters most; strength reduced its extra risk (Opar 2015). Nordic training lengthens fascicles (Bourne 2017). Post-practice testing is fine (Brogden 2021).</p></div>
+</div>
+<div class="bottom"><p class="k">Bottom line</p><p>256–337 N is a male reference band, not a pass mark. Track each athlete against an individual baseline; weight prior injury above any cut-off. Use torque across heights.</p></div>
+<div class="foot"><p>Evidence · torque: 350 N × 0.42 m = 147 N·m &lt; 320 N × 0.48 m = 154 N·m</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-44"><div class="frame"><section id="s-ch05">
+<div class="head">
+<p class="eyebrow">Evidence · measurement · chapter 5</p>
+<h2>GPS: load and exposure</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>High-intensity decelerations are a frequent match demand; training should meet them (Harper et al., 2019).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Large, rapid week-to-week rises in HSR and sprint distance raise injury odds; fitness and chronic load offset it (Malone et al., 2018).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>No match hamstring injuries followed &gt; 95% MSS exposures on MD-2, across 16 elite teams. Observational (Buchheit et al., 2023).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Don’t use ACWR as a decision rule (Andrade et al., 2020). Single-session HSR CV is ~23%: read weekly totals (Dello Iacono et al., 2022).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Use women’s lacrosse data for targets: whole-match and peak periods (Calder et al., 2020). Our own game files are better still.</p></div>
+</div>
+<div class="bottom"><p class="k">Bottom line</p><p>Watch weekly HSR and its change, keep regular near-max exposure, and match decel and speed demands in training to games.</p></div>
+<div class="foot"><p>Evidence</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-45"><div class="frame"><section id="s-ch06">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 6</p>
+<h2>Strength and power</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>Getting stronger makes athletes faster: about 3% average sprint improvement (Seitz et al., 2014).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Strength and plyometric training both improve jump, sprint and COD in female adolescent team-sport athletes, 26 trials (Luo et al., 2025).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Vertical and horizontal exercises transfer about equally (Huang et al., 2024). Choose for the athlete, not the force direction.</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Explosive and maximal strength are trained differently (Tillin &amp; Folland, 2014). Weaker athletes still respond to power training (Cormie et al., 2010).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Profile-matched training is not proven: one trial helped, a later RCT in 40 team-sport athletes found no difference (Lindberg et al., 2021).</p></div>
+</div>
+<div class="bottom"><p class="k">Bottom line</p><p>Every athlete strength trains. Force-plate data sets a starting emphasis; the retest, not the profile, decides what comes next.</p></div>
+<div class="foot"><p>Evidence · emphasis table: Foundations, two athletes</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-46"><div class="frame"><section id="s-ch07" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 7</p>
+<h2>Eccentric, flywheel and Nordic training</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>Programs with the Nordic cut hamstring injuries by up to 51% across 8,459 athletes (van Dyk et al., 2019).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Flywheel beats weight-stack training for strength, power and size (Maroto-Izquierdo 2017). In season, ≤ 2 sessions a week, ~12 over 5–10 weeks, is enough (Qu 2026).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>A flywheel warm-up inflates the next jump (Zhou et al., 2026). Never test CMJ straight after flywheel sets.</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Flywheel power needs ~3 sessions to stabilise (Sabido 2018) and doesn’t replace the force plate (Spudić 2024).</p></div>
+</div>
+<table class="tsm">
+<tr><th style="width:20%">Window</th><th style="width:44%">Expect</th><th style="width:36%">Do</th></tr>
+<tr><td>Sessions 1–3</td><td>Device power rises from learning</td><td>Don’t report gains; log inertia</td></tr>
+<tr><td>Early weeks</td><td>Flat for a day or two; timing shows it first</td><td>CMJ ≥ 48 h after; read RSImod first</td></tr>
+<tr><td>5–10 weeks</td><td>Braking metrics, then jump height and PP/kg rise</td><td>Retest COD</td></tr>
+</table>
+<div class="foot"><p>Evidence · keep the Nordic in every program; no single best dose is settled</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-47"><div class="frame"><section id="s-ch08">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 8</p>
+<h2>Isometrics: angle, intensity, intent</h2>
+<p class="lede">A high training dose for little fatigue or soreness: useful in congested weeks and rehab.</p>
+</div>
+<table>
+<tr><th style="width:26%">Goal</th><th style="width:20%">Joint angle</th><th style="width:18%">Intensity</th><th style="width:20%">Intent</th><th style="width:16%">Grade</th></tr>
+<tr><td>Size and transfer</td><td>Long muscle length</td><td>Moderate–high</td><td>Sustained</td><td>A · Oranchuk</td></tr>
+<tr><td>Tendon stiffness</td><td>Any</td><td>≥ 70% max</td><td>Long holds</td><td>A · B Kubo</td></tr>
+<tr><td>Early RFD</td><td>Sport-relevant</td><td>Maximal</td><td>Brief, fast</td><td>B · Tillin</td></tr>
+<tr><td>Maximal force</td><td>Sport-relevant</td><td>Maximal</td><td>Sustained</td><td>B · Tillin</td></tr>
+</table>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>Isometrics are not better for tendon pain: they relieved patellar tendon pain about as well as isotonic work (Challoumas et al., 2021). Use them if they help that athlete.</p></div>
+</div>
+<div class="foot"><p>Evidence · heavy, long holds for tendon; brief, explosive pushes for RFD</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-48"><div class="frame"><section id="s-ch09" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 9</p>
+<h2>Plyometrics and resisted sprints</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>Plyometrics improve RSI, more after &gt; 7 weeks, &gt; 14 sessions and 3 a week; 61 low-bias studies (Ramirez-Campillo et al., 2023).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Sled sprints improve sprint times; volume matters more than load (Alcaraz et al., 2018).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Plyometrics help female team-sport athletes, longer programs more (Luo et al., 2025).</p></div>
+</div>
+<div class="grid2">
+<div class="card hl"><p class="k">Plyometric block (RSI)</p><p class="bign" style="font-size:96px;">3 / wk</p><p>for more than 7 weeks, more than 14 sessions in total</p></div>
+<div class="card hl"><p class="k">Resisted sled sprints</p><p class="bign" style="font-size:96px;">&gt; 160 m</p><p>per session, 2–3 / week for ≥ 6 weeks, ~2,680 m per program</p></div>
+</div>
+<div class="foot"><p>Evidence · count sled metres and plyometric sessions, not just sets</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-49"><div class="frame"><section id="s-ch10">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 10</p>
+<h2>Aerobic conditioning</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-a">Grade A</p><p>Polarized distribution (mostly easy, some hard) beat threshold-heavy training for time-trial performance (Rosenblat et al., 2019).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Same result in a single trial in well-trained athletes (Stöggl &amp; Sperlich, 2014).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>30-15 IFT final speed (VIFT) brings players with different profiles to similar demand in intervals (Buchheit, 2008).</p></div>
+</div>
+<div class="grid2">
+<div class="card"><p class="k">Applying it to team sport</p><p>The trials are in endurance athletes. Ours get much hard work in practice and games, so extra conditioning adds easy volume or VIFT-based intervals, not more threshold work.</p></div>
+<div class="card"><p class="k">Speed zones</p><p>Teams that run a 30-15 IFT can use Method B zones; record which result. Our team doesn’t test, so it uses Method A.</p></div>
+</div>
+<div class="foot"><p>Evidence · set intermittent intervals from VIFT; keep most extra aerobic work easy</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-50"><div class="frame"><section id="s-ch11" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · training · chapter 11</p>
+<h2>What each block should move</h2>
+</div>
+<div class="grid4">
+<div class="card hl"><p class="k">Flywheel / eccentric</p><p>Device power ↑ from learning (sessions 1–3)</p><p>RSImod may dip early</p><p>Braking RFD ↑ before output</p><p>Jump height ↑ at 5–10 weeks</p><p class="small"><b>False alarm:</b> watts ↑, W/kg flat = mass gain</p></div>
+<div class="card hl"><p class="k">Heavy strength</p><p>IMTP and CMJ peak force ↑</p><p>Eccentric-phase metrics ↑</p><p>Sprint ~3% faster</p><p>DSI ↓ (IMTP rises faster)</p><p class="small"><b>False alarm:</b> RSImod dips the day after heavy lower; test ≥ 48 h</p></div>
+<div class="card hl"><p class="k">Plyometric</p><p>Drop-jump RSI, RSImod ↑ (more after 7 weeks)</p><p>Jump height ↑</p><p>Sprint and COD faster</p><p>IMTP flat: not the target</p><p class="small"><b>False alarm:</b> height ↑ only from a deeper dip</p></div>
+<div class="card hl"><p class="k">Nordic / hamstring</p><p>NordBord force ↑, part skill, part adaptation</p><p>Fascicle length ↑ (10 weeks, not measured)</p><p>Sprint flat short term</p><p class="small"><b>False alarm:</b> NordBord dips 24–48 h after high-volume Nordics</p></div>
+</div>
+<div class="foot"><p>Evidence · read the expected metrics first; a move elsewhere is the cue to open context</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Sources: flywheel — Sabido 2018, Cormie 2010, Qu 2026, Coratella 2019; heavy strength — Cormie 2010, Seitz 2014, Tillin &amp; Folland 2014; plyometric — Ramirez-Campillo 2023, Luo 2025; Nordic — Bourne 2017, van Dyk 2019. Only blocks with trial evidence for their signature are listed.</p></details></div>
+<div class="item" id="slide-51"><div class="frame"><section id="s-ch12">
+<div class="head">
+<p class="eyebrow">Evidence · recovery and return · chapter 12</p>
+<h2>Recovery timing</h2>
+</div>
+<div class="claims">
+<div class="claim"><p class="gr g-b">Grade B</p><p>After match play, central fatigue mostly cleared by 48 h; muscle fatigue was larger and not recovered at 72 h (Thomas et al., 2017).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Healthy knee cartilage recovers within an hour of running; knees 6 months after ACL reconstruction had not (Kessler 2008; Van Ginckel 2013).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Low-volume near-max speed fits close to games (Buchheit et al., 2023).</p></div>
+</div>
+<table>
+<tr><th style="width:44%">Stimulus</th><th style="width:56%">Minimum gap before the next hard exposure or test</th></tr>
+<tr><td>Match or match-intensity practice</td><td>72 h</td></tr>
+<tr><td>Flywheel, heavy eccentric, high-volume sprint</td><td>72 h before a match; 48 h before CMJ testing</td></tr>
+<tr><td>2–4 near-max sprints</td><td>MD-2 is acceptable</td></tr>
+<tr><td>Running or jumping after ACL reconstruction</td><td>Medical staff decide</td></tr>
+</table>
+<div class="foot"><p>Evidence · Procedure: spacing rules built on the studies above</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-52"><div class="frame"><section id="s-ch13" class="alt">
+<div class="head">
+<p class="eyebrow">Evidence · recovery and return · chapter 13 · medical staff own clearance</p>
+<h2>Return to play: judge against pre-injury, not the other leg</h2>
+</div>
+<div class="grid2" style="grid-template-columns:1.25fr 1fr;">
+<div class="claims">
+<div class="claim"><p class="gr g-b">Grade B</p><p>57% passed 90% symmetry 6 months after ACLR; only 29% reached 90% of pre-injury capacity, the better predictor (Wellsandt 2017).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Symmetry can improve because the good leg gets worse (Patterson 2020).</p></div>
+<div class="claim"><p class="gr g-a">Grade A</p><p>Vertical single-leg jumps reveal more than hops (Wang 2024).</p></div>
+<div class="claim"><p class="gr g-b">Grade B</p><p>Hamstring: prior injury is the main risk. Return NordBord to at least pre-injury (Opar 2015).</p></div>
+</div>
+<div class="card warnc"><p class="k">Example · single-leg CMJ</p><p>Pre-injury, healthy leg: <b>22 cm</b></p><p>Now: injured <b>19 cm</b>, healthy <b>20 cm</b></p><p class="bign" style="font-size:72px;">95% vs 86%</p><p>Symmetry says ready. Pre-injury capacity says not yet.</p></div>
+</div>
+<div class="foot"><p>Evidence · test everyone at baseline so every injured athlete has a pre-injury number</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Device reads. ACL / knee: single-leg CMJ vs pre-injury; concentric impulse and braking asymmetry in two-leg CMJ; NordBord both limbs at or above pre-injury; acceleration splits then COD deficit; GPS decels and HSR rebuilt toward training demands. Hamstring strain: CMJ height and RSImod back to baseline; NordBord peak force at or above pre-injury; fly MSS near pre-injury; repeated near-max exposures before full practice. "At or near pre-injury" is the department’s working standard, not a validated cut-off. The Return to Play Hub now holds each case’s timeline; the RTP Guidelines and Procedure doc holds the 8-step criteria.</p></details></div>
+<div class="item" id="slide-53"><div class="frame"><section id="s-ch14">
+<div class="head">
+<p class="eyebrow">Evidence · analysis · chapter 14</p>
+<h2>Group statistics: did the block work?</h2>
+</div>
+<table class="tsm">
+<tr><th style="width:36%">Question</th><th style="width:30%">Test</th><th style="width:16%">Small n / skewed</th><th style="width:18%">Excel</th></tr>
+<tr><td>Same athletes, pre to post?</td><td>Paired t-test; mean change, 95% CI, dz</td><td>Wilcoxon</td><td>T.TEST(pre,post,2,1)</td></tr>
+<tr><td>Did one group improve more?</td><td>ANCOVA on baseline (Stats Lab · Block comparison), or Welch on change</td><td>Mann-Whitney</td><td>T.TEST(a,b,2,3)</td></tr>
+<tr><td>Three or more groups?</td><td>One-way ANOVA, then Tukey or Holm</td><td>Kruskal-Wallis</td><td>ToolPak</td></tr>
+<tr><td>One group across 3+ dates?</td><td>Repeated-measures ANOVA</td><td>Friedman</td><td>In the VALD block report</td></tr>
+<tr><td>Do two measures move together?</td><td>Pearson r with 95% CI</td><td>Spearman</td><td>CORREL(x,y)</td></tr>
+</table>
+<div class="grid4">
+<div class="card"><h3>Question first</h3><p>Then pick the test.</p></div>
+<div class="card"><h3>Effect + CI</h3><p>Not just p. A 30-athlete roster misses p &lt; 0.05 often.</p></div>
+<div class="card"><h3>No control?</h3><p>Change can’t be credited to training. Beat the typical error.</p></div>
+<div class="card"><h3>Audit flags</h3><p>Once a season: did Reds predict missed sessions more than Greens?</p></div>
+</div>
+<div class="foot"><p>Evidence · Method: Hopkins 2009; Vickers &amp; Altman 2001 · responders = count(change &gt; 1.5 × √2 × TE) ÷ n</p><p class="pg"></p></div>
+
+</section>
+</div><details class="more"><summary>More detail</summary><p>Three common errors. Correlations inside one roster: recruiting can hide or flip real relationships. Circular prediction: CMJ peak power and jump height come from the same curve; predict from a separate test. Reading sign: faster sprints are lower times, so stronger-is-faster shows as a negative r. Worked examples: dz = 2.1 cm mean change ÷ 3.0 cm SD of changes = 0.70; responders 18 of 26 = 69%; at n = 25 the smallest r reaching p &lt; 0.05 is about 0.40.</p></details></div>
+<div class="item" id="slide-54"><div class="frame"><section id="s-sec-appx" class="night divider">
+<p class="num">06</p>
+<h2>Appendix</h2>
+<p class="lede">Decisions still open, what was removed and why, the glossary, references and how to get access.</p>
+<div class="foot"><p>Open decisions · removed · glossary · references · access</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-55"><div class="frame"><section id="s-open-decisions">
+<div class="head">
+<p class="eyebrow" style="color:#6B3FA0">Appendix · for staff decision</p>
+<h2>Decisions still open</h2>
+</div>
+<div class="grid3">
+<div class="card judgec"><p class="k">Speed</p><h3>Near-max: 95% or 90%?</h3><p>Zone band is ≥ 90% MSS; the weekly practice target is ≥ 95%. Align them, or keep both and report separately.</p></div>
+<div class="card judgec"><p class="k">Speed</p><h3>MSS source: 10/1 fly or peak split?</h3><p>The fly is the standard. Compare peak-split MSS from the 30 yd run on the same athletes before moving the PlayerData anchor.</p></div>
+<div class="card judgec"><p class="k">PlayerData</p><h3>Thresholds and units</h3><p>Write down HSR and sprint speeds (fixed or per athlete), accel and decel thresholds, and the Max Acceleration unit. Keep them all season.</p></div>
+<div class="card judgec"><p class="k">PlayerData</p><h3>Names and tags</h3><p>Segment names as “tag · drill”; one short Tags list; position group names (rename, or map in reports).</p></div>
+<div class="card judgec"><p class="k">Tools</p><h3>Retire or list?</h3><p>Athlete Status Board (replaced by RTP Hub?). RTP Timeline Builder once RTP Hub ships? Schedule Board for staff?</p></div>
+<div class="card judgec"><p class="k">Guide</p><h3>TeamBuildr page</h3><p>Still a frame: which teams use it, what it holds, who exports, and whether it feeds any workbook.</p></div>
+</div>
+<div class="foot"><p>Appendix</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-56"><div class="frame"><section id="s-removed" class="alt">
+<div class="head">
+<p class="eyebrow">Appendix · removed in v2.0</p>
+<h2>What didn’t meet the evidence standard</h2>
+<p class="lede">Not wrong, just not Grade A or B. Coaches may still use these as judgement; they are not department standards.</p>
+</div>
+<table class="tsm">
+<tr><th style="width:52%">Removed</th><th style="width:48%">Reason · status now</th></tr>
+<tr><td>Movement level system; dose ranges; DSI 0.60 / 0.80</td><td>Consensus or textbook · back as optional Coach judgement (v2.8)</td></tr>
+<tr><td>Microcycle template; D+2 rest; 60–80% HSR ratio</td><td>Preprint or no source · MD-day monitoring back as Procedure (v2.1)</td></tr>
+<tr><td>Accentuated eccentric doses; braking stages; sled-load bands</td><td>Narrative reviews · replaced by meta-analyses (Ch. 7, 9)</td></tr>
+<tr><td>Endurance zones, talk test, DFA-α1, critical speed</td><td>Narrative reviews or small validation studies</td></tr>
+<tr><td>RSI benchmark tiers; sprint force-velocity profiling</td><td>No source; profile-based training unsupported</td></tr>
+<tr><td>Force plate decision matrix; momentum; peak power sorting</td><td>Unpublished male cut-offs · replaced by squad-normed emphasis</td></tr>
+<tr><td>Device reads for patellar, ankle, groin, low back; bone and tendon recovery windows</td><td>No validated criteria or animal data · medical staff set stages</td></tr>
+</table>
+<div class="foot"><p>Appendix · v1 drew on infographics by V. Rodrigo Serrano, J. Chisholm, B. Penthany and others</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-57"><div class="frame"><section id="s-glossary">
+<div class="head">
+<p class="eyebrow">Appendix · glossary</p>
+<h2>Terms we use</h2>
+</div>
+<div class="grid2" style="gap:24px 48px;">
+<table class="tsm">
+<tr><th style="width:26%">Term</th><th style="width:74%">Meaning</th></tr>
+<tr><td>CV · TE · SWC</td><td>Day-to-day noise as % · typical error · smallest worthwhile change (0.2 × between-athlete SD). A change counts when it beats both the noise and the SWC</td></tr>
+<tr><td>CMJ · SJ · IMTP</td><td>Countermovement jump · squat jump · isometric mid-thigh pull</td></tr>
+<tr><td>RSImod · TTTO</td><td>Jump height ÷ time to take-off · time to take-off</td></tr>
+<tr><td>DSI · EUR</td><td>CMJ PF ÷ IMTP PF · CMJ height ÷ SJ height</td></tr>
+<tr><td>MSS · MAS · ASR</td><td>Max sprint speed (fly) · max aerobic speed · MSS − MAS</td></tr>
+<tr><td>Fly split · peak split</td><td>Split after late acceleration · the athlete's fastest split (= MSS)</td></tr>
+<tr><td>HSR</td><td>High-speed running; PlayerData: High Intensity Running (yds)</td></tr>
+</table>
+<table class="tsm">
+<tr><th style="width:26%">Term</th><th style="width:74%">Meaning</th></tr>
+<tr><td>MD±n</td><td>Days before or after match day</td></tr>
+<tr><td>Drill tag</td><td>INT, EXT, SPD, PRM: what a drill is meant to load</td></tr>
+<tr><td>sRPE load (AU)</td><td>Session RPE × minutes. Not PlayerData Session Load</td></tr>
+<tr><td>Training zone</td><td>Z1–Z4 by minutes and team sRPE. Not the load × response quadrants</td></tr>
+<tr><td>Neuro Load</td><td>Weighted GPS efforts (AU): our mechanical proxy</td></tr>
+<tr><td>Method A / B</td><td>Speed zones: A = % of MSS; B = speed reserve</td></tr>
+<tr><td>ACWR</td><td>Acute:chronic workload ratio; not used for decisions</td></tr>
+</table>
+</div>
+<div class="foot"><p>Appendix</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-58"><div class="frame"><section id="s-refs-1" class="alt">
+<div class="head">
+<p class="eyebrow">Appendix · references 1 of 2 · short form</p>
+<h2>Measurement and monitoring</h2>
+</div>
+<div class="grid3">
+<div class="card"><p class="k">Monitoring the week</p><p class="small">Hader &amp; Buchheit 2026 · Buchheit &amp; Hader 2025 (practice frameworks)</p><p class="k">Ch. 1 · reading a change</p><p class="small">Hopkins 2000 (method) · Claudino 2017 (A) · Heishman 2020 · Moreno-Azze 2026</p><p class="k">Ch. 2 · ForceDecks</p><p class="small">Gathercole 2015 · Ebben &amp; Petushek 2010 · Cormie 2010 MSSE 42:1731 · Read 2020 · Suchomel 2020 · Comfort 2018 · Bobbert 1996 · McGuigan 2006</p></div>
+<div class="card"><p class="k">Ch. 3 · sprint and COD</p><p class="small">Gualtieri 2023 (A) · Thron 2024 (A) · Nimphius 2016 · Scott 2020 via Gualtieri</p><p class="k">Ch. 4 · NordBord</p><p class="small">Opar 2015 · Timmins 2016 · Bourne 2015 · Breed 2025 · Bourne 2017 · Brogden 2021</p><p class="k">Ch. 5 · GPS</p><p class="small">Harper 2019 (A) · Andrade 2020 (A) · Dello Iacono 2022 (A) · Malone 2018 · Buchheit 2023 · Calder 2020</p></div>
+<div class="card"><p class="k">Principles</p><p class="small">Ralston 2017 · Schoenfeld 2017 · Grgic 2022 · Bosquet 2013 (all A) · Behm &amp; Sale 1993 · Bonafiglia 2016 · González-Badillo 2014 · Pareja-Blanco 2017 · Rønnestad 2011 · Atkinson &amp; Batterham 2015 · Hecksteden 2015 (method)</p><p class="k">Coach judgement sources</p><p class="small">Lloyd &amp; Oliver 2012 · Lloyd 2016 · Suchomel 2016 · Sheppard 2011 · Haff &amp; Triplett 2016</p></div>
+</div>
+<div class="foot"><p>Appendix · unmarked = Grade B · full citations with DOIs: long-form v3.1 guide</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-59"><div class="frame"><section id="s-refs-2" class="alt">
+<div class="head">
+<p class="eyebrow">Appendix · references 2 of 2 · short form</p>
+<h2>Training, recovery and analysis</h2>
+</div>
+<div class="grid3">
+<div class="card"><p class="k">Ch. 6 · strength and power</p><p class="small">Seitz 2014 (A) · Luo 2025 (A) · Huang 2024 (A) · Tillin &amp; Folland 2014 · Cormie 2010 MSSE 42:1566 · Jiménez-Reyes 2017 · Lindberg 2021</p><p class="k">Ch. 7 · eccentric and flywheel</p><p class="small">van Dyk 2019 · Douglas 2017 · Maroto-Izquierdo 2017 · Qu 2026 · Eidiyan-Kakhki 2026 · Zhou 2026 (all A) · Sabido 2018 · Bollinger 2020 · Spudić 2024 · Smajla 2022 · Coratella 2019</p></div>
+<div class="card"><p class="k">Ch. 8 · isometrics</p><p class="small">Oranchuk 2019 (A) · Challoumas 2021 (A) · Kubo 2001 · Tillin &amp; Folland 2014</p><p class="k">Ch. 9 · plyometrics and sleds</p><p class="small">Ramirez-Campillo 2023 · Alcaraz 2018 · Luo 2025 (all A)</p><p class="k">Ch. 10 · aerobic</p><p class="small">Rosenblat 2019 (A) · Stöggl &amp; Sperlich 2014 · Buchheit 2008</p></div>
+<div class="card"><p class="k">Ch. 12 · recovery timing</p><p class="small">Thomas 2017 · Miller 2005 · Kessler 2008 · Van Ginckel 2013 · Buchheit 2023</p><p class="k">Ch. 13 · return to play</p><p class="small">Wang 2024 (A) · Wellsandt 2017 · Patterson 2020 · Kotsifaki 2022 · Read 2020 · Jordan 2015 · Opar 2015</p><p class="k">Ch. 14 · group statistics</p><p class="small">Hopkins 2009 · Vickers &amp; Altman 2001 (method)</p></div>
+</div>
+<div class="foot"><p>Appendix · unmarked = Grade B · full citations with DOIs: long-form v3.1 guide</p><p class="pg"></p></div>
+</section>
+</div></div>
+<div class="item" id="slide-60"><div class="frame"><section id="s-access" class="night">
+<div class="head">
+<p class="eyebrow">Appendix · access and contact</p>
+<h2>Getting into the tools</h2>
+</div>
+<div class="grid3">
+<div class="card"><h3>Open from the site</h3><p>Use the staff site or this guide’s links so you land on the current version. If a page asks you to sign in, use your work email.</p></div>
+<div class="card"><h3>Ask for access</h3><p>Email Jared Cromwell, jcromw12@jh.edu. Say which tool and which team you work with.</p></div>
+<div class="card"><h3>Keep links inside staff</h3><p>Don’t forward tool links outside performance staff: reports can hold athlete data. Staff-only tools are never shown to athletes.</p></div>
+</div>
+<div class="bottom"><p class="k">Moving to SharePoint</p><p>Finalized tools move to the team SharePoint as standalone files beside the Reporting Templates, with written directions. Old links retire when they do.</p></div>
+<div class="foot"><p>Sport Science Field Guide · v4.1 draft · next review Jan 2027</p><p class="pg"></p></div>
+</section>
+</div></div>
+<p class="foot2">Fixed code · no AI calls · nothing you do here is stored</p>
+</main>
+<script>
+(function(){var fr=[].slice.call(document.querySelectorAll('.frame'));
+function fit(){fr.forEach(function(f){var s=f.firstElementChild;if(s)s.style.setProperty('--s',f.clientWidth/1920)})}
+/* a slide whose content would run into its footer is shrunk a little until it fits */
+function trim(){fr.forEach(function(f){var s=f.firstElementChild,ft=s&&s.querySelector(':scope>.foot');if(!ft)return;var k=[].filter.call(s.children,function(c){return c!==ft&&!c.classList.contains('head')&&getComputedStyle(c).position!=='absolute'}),z=1;if(!k.length)return;
+ k.forEach(function(c){c.style.zoom=''});while(z>.72&&Math.max.apply(0,k.map(function(c){return c.getBoundingClientRect().bottom}))>ft.getBoundingClientRect().top-2){z-=.03;k.forEach(function(c){c.style.zoom=z})}})}
+fit();trim();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(trim);addEventListener('resize',function(){fit();trim()});if(window.ResizeObserver){var ro=new ResizeObserver(fit);fr.forEach(function(f){ro.observe(f)})}
+})();
+</script>
+</body></html>

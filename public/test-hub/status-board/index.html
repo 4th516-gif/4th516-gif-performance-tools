@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Site demo view: sample data only. Nothing is saved, nothing can be uploaded or downloaded. */
+(function(){
+  var m={}, st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},
+    removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};
+  try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return st}})}catch(e){}
+  try{Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return st}})}catch(e){}
+  try{Object.defineProperty(window,'claude',{configurable:true,get:function(){return undefined},set:function(){}})}catch(e){}
+  URL.createObjectURL=function(){throw new Error('Downloads are turned off in the demo')};
+  var ac=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){ if(this.hasAttribute('download')) return; return ac.apply(this,arguments); };
+  var blockFile=function(e){ var t=e.target; if(t&&t.closest&&(t.closest('input[type=file]')||(t.closest('label')&&t.closest('label').querySelector('input[type=file]')))){ e.preventDefault(); e.stopImmediatePropagation(); } };
+  document.addEventListener('click',blockFile,true);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.type==='file'){ e.stopImmediatePropagation(); e.target.value=''; } },true);
+  var HIDE_IDS=['keyFile','clearKey','dlJson','ulJson','dlStatus','dlAtt','copyOut','copyRow','outBox','xXlsx','rosterPaste','applyRoster','rosterMsg','sync'];
+  var HIDE_PANELS=/^(Name key|Export & backup|Save, move & back up)/;
+  var css=document.createElement('style');
+  css.textContent='#'+HIDE_IDS.join(',#')+'{display:none!important}.demo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;gap:10px;align-items:center;background:#0B1630;border:1px solid #F5B941;color:#FFE1A3;border-radius:999px;padding:7px 16px;font:12px/1.4 system-ui,sans-serif;max-width:calc(100vw - 28px)}.demo-bar a{color:#9FD0F7}';
+  document.head.appendChild(css);
+  function tidy(){
+    document.querySelectorAll('input[type=file]').forEach(function(i){ i.disabled=true; var l=i.closest('label'); if(l) l.style.display='none'; });
+    document.querySelectorAll('h3').forEach(function(h){ if(HIDE_PANELS.test(h.textContent.trim())){ var c=h.closest('.card-box'); if(c) c.style.display='none'; } });
+    var rp=document.getElementById('rosterPaste'); if(rp&&rp.previousElementSibling&&rp.previousElementSibling.matches('p.note')) rp.previousElementSibling.style.display='none';
+    var ap=document.getElementById('applyRoster'); if(ap&&ap.parentElement) ap.parentElement.style.display='none';
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    tidy();
+    var seed=document.getElementById('seedBtn'); if(seed) seed.click();
+    var b=document.createElement('div'); b.className='demo-bar';
+    b.innerHTML='<b>PILOT DEMO</b><span>Made-up coded athletes. Click around freely: nothing is saved, and uploads and downloads are off. Reload to reset.</span><a href="/test-hub/">Pilots</a>';
+    document.body.appendChild(b);
+    setTimeout(function(){ tidy(); var s=document.getElementById('seedBtn'); if(s) s.click(); },400);
+  });
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athlete Status Board (Demo) · JARVIS</title><meta name="robots" content="noindex">
+<style>
+:root{
+  --ink:#0d1b3d;--ink2:#46526b;--mute:#8590a6;--line:#dde3ee;--bg:#f5f7fb;--card:#fff;--accent:#3b6cf6;
+  --s-avail:#5fae5a;--s-asym:#b9df6a;--s-sym:#f3e36b;--s-mod:#f0a75a;--s-out:#c9413a;--s-other:#9aa1ad;
+  --g-rtp:#fbe3d2;--g-mod:#fdf0d8;--g-av:#e3f2df;--g-away:#dfe8f7;
+  --b-game:#b8522f;--b-rec:#9fd48b;--b-load:#f6e07a;--b-taper:#f2b48e;--b-off:#c9d3e6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:17px;margin:0;letter-spacing:.3px;font-weight:800;text-transform:uppercase}
+header .sub{color:#aab6d3;font-size:12px}
+header .spacer{flex:1}
+header input[type=date]{background:#1b2b55;color:#fff;border:1px solid #33467a;border-radius:6px;padding:5px 8px;font:inherit}
+.toggle{display:flex;background:#1b2b55;border-radius:8px;padding:3px}
+.toggle button{background:none;border:0;color:#aab6d3;padding:5px 10px;border-radius:6px;font:inherit;font-size:12px;cursor:pointer}
+.toggle button.on{background:var(--accent);color:#fff}
+nav{display:flex;gap:4px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;padding:12px 14px;font:inherit;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{padding:16px;max-width:1500px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .n{font-size:24px;font-weight:800}
+.kpi .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.kpi .bar{height:4px;border-radius:2px;margin-top:6px}
+.section-h{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px}
+.section-h h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:0;color:var(--ink2)}
+.section-h .hint{font-size:12px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.col{border-radius:12px;padding:8px;min-height:120px;border:2px dashed transparent;transition:border-color .15s}
+.col.over{border-color:var(--accent)}
+.col h3{font-size:12px;margin:2px 4px 8px;color:var(--ink2);font-weight:700;display:flex;justify-content:space-between}
+.col h3 span{color:var(--mute);font-weight:600}
+.col.rtp{background:var(--g-rtp)}.col.mod{background:var(--g-mod)}.col.av{background:var(--g-av)}.col.away{background:var(--g-away)}
+.acard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:grab;box-shadow:0 1px 2px rgba(13,27,61,.06);user-select:none}
+.acard:active{cursor:grabbing}
+.acard .top{display:flex;align-items:center;gap:7px}
+.av-dot{width:26px;height:26px;border-radius:50%;background:#e8ecf5;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--ink2);flex:none}
+.acard .nm{font-weight:700;font-size:13px;line-height:1.1}
+.acard .ps{font-size:11px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#e9edf4;color:var(--ink2)}
+.st-avail{background:var(--s-avail);color:#fff}.st-asym{background:var(--s-asym);color:#2d3a10}.st-sym{background:var(--s-sym);color:#4a4000}
+.st-mod{background:var(--s-mod);color:#fff}.st-out{background:var(--s-out);color:#fff}.st-other{background:var(--s-other);color:#fff}
+.chip.q{background:#eef1ff;color:#3b4fa8}
+.chip.flag{background:#fff0f0;color:#b23a33}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:11px;color:var(--ink2);background:#f8faff;font-weight:700}
+td.name,th.name{text-align:left;position:sticky;left:0;background:#fff;z-index:1;font-weight:700}
+th.name{background:#f8faff}
+.cell{display:inline-block;min-width:66px;padding:4px 6px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer}
+.a-full{background:#8fd17a;color:#173d0f}.a-partial{background:#f6e07a;color:#4a4000}.a-modified{background:#f2b075;color:#5a2b00}.a-missed{background:#d9534c;color:#fff}.a-none{background:#eceff4;color:#9aa1ad}
+.tag{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:5px;background:#e3eafc;color:#2c4aa8;margin-top:2px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,input[type=text],textarea,input[type=number]{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;color:var(--ink)}
+.blk{display:inline-block;min-width:58px;padding:6px 4px;border-radius:6px;font-weight:800;cursor:pointer;font-size:12px}
+.b-game{background:var(--b-game);color:#fff}.b-recovery{background:var(--b-rec)}.b-loading{background:var(--b-load)}.b-taper{background:var(--b-taper)}.b-off{background:var(--b-off);color:#3a4766}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.gday{font-size:10.5px;color:var(--mute);font-weight:600}
+.modal-bg{position:fixed;inset:0;background:rgba(13,27,61,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:50;overflow:auto}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:18px}
+.modal h3{margin:0 0 12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.field select,.field input,.field textarea{width:100%}
+.lblset{display:flex;flex-wrap:wrap;gap:6px}
+.lblset label{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;background:#f1f4f9;padding:4px 8px;border-radius:6px;display:flex;gap:4px;align-items:center;color:var(--ink)}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.card-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card-box h3{margin:0 0 6px;font-size:14px}
+textarea.out{width:100%;height:160px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.pill-warn{color:#b23a33;font-weight:700}
+.staff-only{}
+body.safe .staff-only{display:none!important}
+@media (max-width:600px){main{padding:10px}.board{grid-template-columns:1fr 1fr}}
+</style>
+<script src="/glass/glass.js" data-shell-only defer></script></head>
+<body>
+<header>
+  <div>
+    <h1>Who's ready to train today?</h1>
+    <div class="sub" id="teamSub">Companion to the team workbook · Stonebound / JAC Performance</div>
+  </div>
+  <div class="spacer"></div>
+  <input type="date" id="today">
+  <div class="toggle" title="Athlete-safe view hides injury labels, buckets and notes">
+    <button id="vStaff" class="on">Staff view</button>
+    <button id="vSafe">Athlete-safe</button>
+  </div>
+</header>
+<nav>
+  <button data-v="board" class="on">Status Board</button>
+  <button data-v="att">Attendance</button>
+  <button data-v="week">Week Plan</button>
+  <button data-v="data">Roster &amp; Data</button>
+</nav>
+<main>
+  <!-- BOARD -->
+  <section class="view on" id="v-board">
+    <div class="kpis" id="kpis"></div>
+    <div class="section-h"><h2>Return to Play &amp; Modified</h2><span class="hint">Drag cards between columns · tap a card to edit</span></div>
+    <div class="board" id="boardRtp"></div>
+    <div class="section-h"><h2>Available</h2><span class="hint">Functional groups — players in a similar situation, planned together</span></div>
+    <div class="board" id="boardAv"></div>
+    <div class="section-h staff-only"><h2>Flags</h2><span class="hint">Auto-generated from attendance &amp; status</span></div>
+    <div class="card-box staff-only" id="flags"></div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section class="view" id="v-att">
+    <div class="row">
+      <input type="date" id="sesDate">
+      <select id="sesType"></select>
+      <button class="btn primary" id="addSes">+ Add session</button>
+      <select id="attWindow"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="28">Last 28 days</option><option value="999">All</option></select>
+      <span class="note">Tap a cell to cycle: Full → Partial → Modified → Missed → – (not planned)</span>
+    </div>
+    <div class="table-wrap"><table id="attTable"></table></div>
+    <div class="section-h" style="margin-top:16px"><h2>Exposure summary</h2><span class="hint">Full + Partial + Modified sessions completed, by type, in window</span></div>
+    <div class="table-wrap"><table id="expTable"></table></div>
+  </section>
+
+  <!-- WEEK -->
+  <section class="view" id="v-week">
+    <div class="row">
+      <label class="note" style="margin:0">Week starting</label><input type="date" id="wkStart">
+      <label class="note" style="margin:0">Last game</label><input type="date" id="lastGame">
+      <label class="note" style="margin:0">Next game</label><input type="date" id="nextGame">
+      <button class="btn primary" id="autoPlan">Auto-fill from games</button>
+    </div>
+    <div class="legend">
+      <span><i class="b-game"></i>Game</span><span><i class="b-recovery"></i>Recovery mini-block</span>
+      <span><i class="b-loading"></i>Loading mini-block</span><span><i class="b-taper"></i>Taper mini-block</span><span><i class="b-off"></i>Off</span>
+      <span class="note" style="margin:0">Tap a cell to change block · numbers = intensity 1–3 (tap the number)</span>
+    </div>
+    <div class="table-wrap"><table id="weekTable"></table></div>
+    <p class="note">Order of planning: 1) recovery after the last game, 2) taper into the next game, 3) loading fills what's left. Each group row tells you which bucket program day to pull from the workbook.</p>
+  </section>
+
+  <!-- DATA -->
+  <section class="view" id="v-data">
+    <div class="card-box">
+      <h3>Roster</h3>
+      <div class="row">
+        <button class="btn" id="addAth">+ Add athlete</button>
+        <button class="btn" id="loadSample">Reset to sample data</button>
+      </div>
+      <div class="table-wrap"><table id="rosterTable"></table></div>
+      <p class="note">Paste a roster from the workbook below (one per line: <b>Name, Position, Bucket</b>) to replace it.</p>
+      <textarea id="rosterPaste" class="out" style="height:90px" placeholder="Athlete 01, M, Q1&#10;Athlete 02, A, Q3"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn" id="applyRoster">Replace roster</button></div>
+    </div>
+    <div class="card-box">
+      <h3>Save, move &amp; back up</h3>
+      <p class="note" style="margin-top:0">Everything is saved in this browser automatically. To move to another device or hand to staff, download a backup file and open it there with “Load backup.”</p>
+      <div class="row">
+        <button class="btn primary" id="dlJson">Download backup (.json)</button>
+        <label class="btn">Load backup<input type="file" id="ulJson" accept=".json" hidden></label>
+        <button class="btn" id="dlStatus">Status log → Excel (.csv)</button>
+        <button class="btn" id="dlAtt">Attendance → Excel (.csv)</button>
+      </div>
+      <textarea id="outBox" class="out" style="display:none"></textarea>
+      <div class="row" id="copyRow" style="display:none"><button class="btn sm" id="copyOut">Copy</button><span class="note" id="outMsg"></span></div>
+    </div>
+    <div class="card-box">
+      <h3>Status history</h3>
+      <p class="note" style="margin-top:0">Every status or group change is logged with the date — this is what feeds the workbook and longer-term availability reporting.</p>
+      <div class="table-wrap"><table id="logTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="mTitle">Edit athlete</h3>
+    <div class="field"><label>Medical status</label><select id="mStatus"></select></div>
+    <div class="field"><label>Training group</label><select id="mGroup"></select></div>
+    <div class="field staff-only"><label>Labels</label><div class="lblset" id="mLabels"></div></div>
+    <div class="field staff-only"><label>Body region / issue</label><input type="text" id="mRegion" placeholder="e.g. Right Hamstring"></div>
+    <div class="field staff-only"><label>Staff note</label><textarea id="mNote" rows="2"></textarea></div>
+    <div class="row" style="justify-content:flex-end;margin:6px 0 0">
+      <button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- definitions ---------- */
+const STATUSES=[
+ {k:'avail',l:'Available',d:'Available – no issues',safe:'Full'},
+ {k:'asym',l:'Asymptomatic',d:'Available – asymptomatic issues (well controlled)',safe:'Full'},
+ {k:'sym',l:'Symptomatic',d:'Available – symptomatic, full training/competition',safe:'Full'},
+ {k:'mod',l:'Modified',d:'Modified – symptomatic, modified training',safe:'Modified'},
+ {k:'out',l:'Unavailable',d:'Unavailable – no training',safe:'Out'},
+ {k:'other',l:'Other',d:'Other – unknown / not yet classified',safe:'Check in'}];
+const GROUPS=[
+ {k:'rtp1',l:'RTP · Phase 1',c:'rtp',sec:'rtp'},{k:'rtp2',l:'RTP · Phase 2',c:'rtp',sec:'rtp'},{k:'rtp3',l:'RTP · Phase 3',c:'rtp',sec:'rtp'},
+ {k:'modg',l:'Modified / Sideline',c:'mod',sec:'rtp'},
+ {k:'start',l:'Starters',c:'av',sec:'av'},{k:'rot',l:'Rotation',c:'av',sec:'av'},{k:'dev',l:'Developing / Scout',c:'av',sec:'av'},
+ {k:'away',l:'Travel / Leave',c:'away',sec:'av'}];
+const LABELS=['Current Injury','Current Illness','Previous Injury','Previous Illness','Food Allergies','Drug Allergies'];
+const SES_TYPES=['Speed','Acceleration','Conditioning','Lift','Practice','Offensive','Defensive','Game'];
+const ATT=['full','partial','modified','missed','none'];
+const ATT_L={full:'Full',partial:'Partial',modified:'Modified',missed:'Missed',none:'–'};
+const BLOCKS=['game','recovery','loading','taper','off'];
+const PLAN_ROWS=[{k:'start',l:'Starters'},{k:'rot',l:'Rotation'},{k:'dev',l:'Developing / Scout'},{k:'inj',l:'Injured / RTP'}];
+const KEY='athleteStatusBoard.v1';
+
+/* ---------- state ---------- */
+let S;
+const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const todayISO=iso(new Date());
+const dayName=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'});
+const short=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+
+function sample(){
+  const pos=['A','A','A','M','M','M','M','M','D','D','D','D','G','M','A','D','M','G'];
+  const q=['Q1','Q2','Q3','Q4'];
+  const ath=[];
+  for(let i=1;i<=18;i++){
+    const id='a'+i;
+    let st='avail',gr=i<=7?'start':i<=12?'rot':'dev',labels=[],region='';
+    if(i===4){st='out';gr='rtp1';labels=['Current Injury'];region='Right Hamstring'}
+    if(i===5){st='sym';gr='rtp3';labels=['Current Injury'];region='Left Shoulder'}
+    if(i===6){st='out';gr='rtp3';labels=['Current Illness'];region='Illness'}
+    if(i===9){st='mod';gr='modg';labels=['Current Injury'];region='Lateral Ankle'}
+    if(i===2){st='asym';labels=['Previous Injury'];region='ACL (hx)'}
+    if(i===10){gr='away'}
+    if(i===16){st='other';}
+    ath.push({id,name:'Athlete '+String(i).padStart(2,'0'),pos:pos[i-1],bucket:q[(i*7)%4],status:st,group:gr,labels,region,note:''});
+  }
+  const ses=[];const att={};
+  const types=['Practice','Speed','Lift','Conditioning','Practice','Acceleration','Lift','Practice','Speed','Lift'];
+  for(let k=0;k<10;k++){
+    const d=addDays(todayISO,-13+Math.round(k*1.35));
+    const sid='s'+k;ses.push({id:sid,date:d,type:types[k]});
+    ath.forEach((a,j)=>{
+      let v='full';const r=(j*31+k*17)%23;
+      if(r===0)v='missed';else if(r===5||r===11)v='partial';
+      if(a.group==='rtp1')v='none';
+      if(a.group==='rtp3'||a.group==='modg')v=(types[k]==='Conditioning'?'none':'modified');
+      if(a.group==='away'&&k>6)v='none';
+      if(a.id==='a13'&&(types[k]==='Speed'||types[k]==='Acceleration'))v='missed';
+      att[a.id+'|'+sid]=v;
+    });
+  }
+  const wk=addDays(todayISO,-(new Date(todayISO+'T12:00:00').getDay()+1)%7); // last Saturday
+  return {team:'Women\'s Lacrosse',athletes:ath,sessions:ses,att,log:[],
+    plan:{start:wk,lastGame:wk,nextGame:addDays(wk,7),cells:{}}};
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return sample()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a){if(k==='cls')e.className=a[k];else e.setAttribute(k,a[k])}if(h!=null)e.innerHTML=h;return e};
+const stDef=k=>STATUSES.find(s=>s.k===k)||STATUSES[5];
+const grDef=k=>GROUPS.find(g=>g.k===k)||GROUPS[4];
+const initials=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase().replace(/^A(\d)/,'A');
+const num=n=>{const m=n.match(/(\d+)/);return m?m[1]:initials(n)};
+const safe=()=>document.body.classList.contains('safe');
+function logChange(a,field,from,to){S.log.unshift({date:$('#today').value||todayISO,athlete:a.name,field,from,to})}
+
+/* ---------- board ---------- */
+function statusChip(a){
+  const d=stDef(a.status);
+  if(safe()){const m={Full:'avail',Modified:'mod',Out:'out','Check in':'other'};return `<span class="chip st-${m[d.safe]}">${d.safe}</span>`}
+  return `<span class="chip st-${d.k}">${d.l}</span>`;
+}
+function card(a){
+  const c=el('div',{cls:'acard',draggable:'true','data-id':a.id});
+  const st=safe()?'':(a.region?`<span class="chip">${esc(a.region)}</span>`:'');
+  const q=safe()?'':`<span class="chip q">${a.bucket}</span>`;
+  c.innerHTML=`<div class="top"><div class="av-dot">${num(a.name)}</div><div><div class="nm">${esc(a.name)}</div><div class="ps">${a.pos}</div></div></div>
+    <div class="chips">${statusChip(a)}${st}${q}</div>`;
+  c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',a.id)});
+  c.addEventListener('click',()=>openModal(a.id));
+  return c;
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderBoard(){
+  ['rtp','av'].forEach(sec=>{
+    const host=sec==='rtp'?$('#boardRtp'):$('#boardAv');host.innerHTML='';
+    GROUPS.filter(g=>g.sec===sec).forEach(g=>{
+      const list=S.athletes.filter(a=>a.group===g.k);
+      const col=el('div',{cls:'col '+g.c,'data-g':g.k},`<h3>${g.l}<span>${list.length}</span></h3>`);
+      list.forEach(a=>col.appendChild(card(a)));
+      col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});
+      col.addEventListener('dragleave',()=>col.classList.remove('over'));
+      col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('over');
+        const a=S.athletes.find(x=>x.id===e.dataTransfer.getData('text/plain'));
+        if(a&&a.group!==g.k){logChange(a,'Group',grDef(a.group).l,g.l);a.group=g.k;save();renderAll()}});
+      host.appendChild(col);
+    });
+  });
+  // KPIs
+  const n=S.athletes.length;
+  const cnt=k=>S.athletes.filter(a=>a.status===k).length;
+  const avail=S.athletes.filter(a=>['avail','asym','sym'].includes(a.status)&&a.group!=='away').length;
+  const away=S.athletes.filter(a=>a.group==='away').length;
+  const k=$('#kpis');
+  const tiles=[
+    {n:`${avail}/${n}`,l:'Available to train today',c:'var(--s-avail)'},
+    {n:cnt('mod'),l:'Modified',c:'var(--s-mod)'},
+    {n:cnt('out'),l:'Unavailable',c:'var(--s-out)'},
+    {n:away,l:'Travel / Leave',c:'#8aa4d6'},
+    {n:cnt('sym'),l:'Symptomatic (full)',c:'var(--s-sym)',staff:1},
+    {n:cnt('other'),l:'Other – classify',c:'var(--s-other)',staff:1}];
+  k.innerHTML=tiles.map(t=>`<div class="kpi ${t.staff?'staff-only':''}"><div class="n">${t.n}</div><div class="l">${t.l}</div><div class="bar" style="background:${t.c}"></div></div>`).join('');
+  renderFlags();
+}
+function renderFlags(){
+  const out=[];
+  const win=14,from=addDays($('#today').value||todayISO,-win);
+  const ses=S.sessions.filter(s=>s.date>=from);
+  S.athletes.forEach(a=>{
+    if(a.status==='other')out.push(`<b>${esc(a.name)}</b> — status “Other”: classify when you know more.`);
+    if(a.status==='sym'&&!a.region)out.push(`<b>${esc(a.name)}</b> — symptomatic with no region recorded.`);
+    if(['start','rot','dev'].includes(a.group)&&['mod','out'].includes(a.status))out.push(`<b>${esc(a.name)}</b> — in an available group but status is ${stDef(a.status).l}.`);
+    const speed=ses.filter(s=>['Speed','Acceleration'].includes(s.type));
+    if(speed.length&&['start','rot','dev'].includes(a.group)){
+      const done=speed.filter(s=>['full','partial'].includes(S.att[a.id+'|'+s.id])).length;
+      if(done===0)out.push(`<b>${esc(a.name)}</b> — <span class="pill-warn">no speed/accel exposure</span> in last ${win} days (${speed.length} planned).`);
+    }
+    const missed=ses.filter(s=>S.att[a.id+'|'+s.id]==='missed').length;
+    if(missed>=3)out.push(`<b>${esc(a.name)}</b> — missed ${missed} sessions in last ${win} days.`);
+  });
+  $('#flags').innerHTML=out.length?out.map(x=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)">${x}</div>`).join(''):'<span class="note">No flags.</span>';
+}
+
+/* ---------- modal ---------- */
+let editId=null;
+function openModal(id){
+  editId=id;const a=S.athletes.find(x=>x.id===id);
+  $('#mTitle').textContent=a.name+' · '+a.pos;
+  $('#mStatus').innerHTML=STATUSES.map(s=>`<option value="${s.k}" ${s.k===a.status?'selected':''}>${s.d}</option>`).join('');
+  $('#mGroup').innerHTML=GROUPS.map(g=>`<option value="${g.k}" ${g.k===a.group?'selected':''}>${g.l}</option>`).join('');
+  $('#mLabels').innerHTML=LABELS.map(l=>`<label><input type="checkbox" value="${l}" ${a.labels.includes(l)?'checked':''}>${l}</label>`).join('');
+  $('#mRegion').value=a.region||'';$('#mNote').value=a.note||'';
+  $('#modal').classList.add('on');
+}
+$('#mCancel').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+$('#mSave').onclick=()=>{
+  const a=S.athletes.find(x=>x.id===editId);
+  const ns=$('#mStatus').value,ng=$('#mGroup').value;
+  if(ns!==a.status){logChange(a,'Medical status',stDef(a.status).l,stDef(ns).l);a.status=ns}
+  if(ng!==a.group){logChange(a,'Group',grDef(a.group).l,grDef(ng).l);a.group=ng}
+  if(!safe()){
+    a.labels=[...document.querySelectorAll('#mLabels input:checked')].map(i=>i.value);
+    const r=$('#mRegion').value.trim();if(r!==(a.region||''))logChange(a,'Region',a.region||'',r);a.region=r;
+    a.note=$('#mNote').value;
+  }
+  save();$('#modal').classList.remove('on');renderAll();
+};
+
+/* ---------- attendance ---------- */
+function inWindow(){const w=+$('#attWindow').value;const t=$('#today').value||todayISO;return S.sessions.filter(s=>w>900||s.date>=addDays(t,-w)).sort((a,b)=>a.date<b.date?-1:1)}
+function renderAtt(){
+  const ses=inWindow();
+  let h=`<tr><th class="name">Athlete</th>${ses.map(s=>`<th>${dayName(s.date)} ${short(s.date)}<br><span class="tag">${s.type}</span><br><button class="btn sm" data-del="${s.id}" style="margin-top:3px;padding:1px 6px">×</button></th>`).join('')}<th>% Full</th></tr>`;
+  S.athletes.forEach(a=>{
+    let planned=0,full=0;
+    const cells=ses.map(s=>{const v=S.att[a.id+'|'+s.id]||'none';if(v!=='none')planned++;if(v==='full')full++;
+      return `<td><span class="cell a-${v}" data-k="${a.id}|${s.id}">${ATT_L[v]}</span></td>`}).join('');
+    const pct=planned?Math.round(full/planned*100):null;
+    h+=`<tr><td class="name">${esc(a.name)} <span class="ps" style="font-weight:400;color:var(--mute)">${a.pos}</span></td>${cells}<td><b>${pct==null?'–':pct+'%'}</b></td></tr>`;
+  });
+  const t=$('#attTable');t.innerHTML=h;
+  t.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{const k=c.dataset.k;const cur=S.att[k]||'none';S.att[k]=ATT[(ATT.indexOf(cur)+1)%ATT.length];save();renderAtt();renderFlags()});
+  t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.armed){S.sessions=S.sessions.filter(s=>s.id!==b.dataset.del);save();renderAtt();renderFlags()}
+    else{b.dataset.armed=1;b.textContent='Delete?';b.style.color='#c9413a'}});
+  // exposure
+  const types=[...new Set(ses.map(s=>s.type))];
+  let e=`<tr><th class="name">Athlete</th>${types.map(t=>`<th>${t}</th>`).join('')}<th>Missed</th></tr>`;
+  S.athletes.forEach(a=>{
+    const row=types.map(tp=>{const of=ses.filter(s=>s.type===tp);const done=of.filter(s=>['full','partial','modified'].includes(S.att[a.id+'|'+s.id])).length;
+      const plan=of.filter(s=>(S.att[a.id+'|'+s.id]||'none')!=='none').length;
+      return `<td>${plan?`${done}/${plan}`:'–'}</td>`}).join('');
+    const missed=ses.filter(s=>S.att[a.id+'|'+s.id]==='missed').length;
+    e+=`<tr><td class="name">${esc(a.name)}</td>${row}<td>${missed?`<span class="pill-warn">${missed}</span>`:'0'}</td></tr>`;
+  });
+  $('#expTable').innerHTML=e;
+}
+$('#sesType').innerHTML=SES_TYPES.map(t=>`<option>${t}</option>`).join('');
+$('#addSes').onclick=()=>{
+  const d=$('#sesDate').value||todayISO,tp=$('#sesType').value,id='s'+Date.now();
+  S.sessions.push({id,date:d,type:tp});
+  S.athletes.forEach(a=>{let v='full';if(a.group==='rtp1'||a.group==='away')v='none';else if(['rtp2','rtp3','modg'].includes(a.group))v='modified';S.att[a.id+'|'+id]=v});
+  save();renderAtt();renderFlags();
+};
+$('#attWindow').onchange=renderAtt;
+
+/* ---------- week plan ---------- */
+function weekDays(){return [...Array(8)].map((_,i)=>addDays(S.plan.start,i))}
+function autoBlock(row,d){
+  const lg=S.plan.lastGame,ng=S.plan.nextGame;
+  const gp=Math.round((new Date(d)-new Date(lg))/864e5),gm=Math.round((new Date(ng)-new Date(d))/864e5);
+  const played=row==='start'||row==='rot';
+  if(gp===0||gm===0)return played?{b:'game',i:1}:{b:'loading',i:1};
+  if(row==='inj')return gm<=2&&gm>0?{b:gm===2?'recovery':'loading',i:gm===2?3:2}:{b:gp===2?'recovery':'loading',i:gp===1?2:gp===2?3:(gp%3)+1};
+  if(gp===1)return {b:played?'recovery':'loading',i:2};
+  if(gp===2)return {b:'recovery',i:3};
+  if(gm===1)return {b:'taper',i:2};
+  if(gm===2)return {b:played||row==='dev'?'taper':'taper',i:3};
+  return {b:'loading',i:gp%2?1:2};
+}
+function renderWeek(){
+  $('#wkStart').value=S.plan.start;$('#lastGame').value=S.plan.lastGame;$('#nextGame').value=S.plan.nextGame;
+  const days=weekDays();
+  const lg=S.plan.lastGame,ng=S.plan.nextGame;
+  const gtag=d=>{const a=Math.round((new Date(d)-new Date(lg))/864e5),b=Math.round((new Date(ng)-new Date(d))/864e5);return `G+${a} · G−${b}`};
+  let h=`<tr><th class="name">Group</th>${days.map(d=>`<th>${dayName(d)} ${short(d)}<br><span class="gday">${gtag(d)}</span></th>`).join('')}</tr>`;
+  PLAN_ROWS.forEach(r=>{
+    const cnt=r.k==='inj'?S.athletes.filter(a=>['rtp1','rtp2','rtp3','modg'].includes(a.group)).length:S.athletes.filter(a=>a.group===r.k).length;
+    h+=`<tr><td class="name">${r.l} <span class="ps" style="color:var(--mute);font-weight:400">(${cnt})</span></td>`+days.map(d=>{
+      const key=r.k+'|'+d;const c=S.plan.cells[key]||autoBlock(r.k,d);
+      return `<td><span class="blk b-${c.b}" data-k="${key}">${c.b==='game'?'GAME':c.b==='off'?'OFF':`<span data-i="${key}">${c.i}</span>`}</span></td>`}).join('')+'</tr>';
+  });
+  const t=$('#weekTable');t.innerHTML=h;
+  t.querySelectorAll('.blk').forEach(b=>b.onclick=e=>{
+    const k=b.dataset.k;const d=k.split('|')[1],r=k.split('|')[0];const c={...(S.plan.cells[k]||autoBlock(r,d))};
+    if(e.target.dataset.i){c.i=c.i%3+1}else{c.b=BLOCKS[(BLOCKS.indexOf(c.b)+1)%BLOCKS.length]}
+    S.plan.cells[k]=c;save();renderWeek();
+  });
+}
+['wkStart','lastGame','nextGame'].forEach(id=>$('#'+id).onchange=e=>{
+  const m={wkStart:'start',lastGame:'lastGame',nextGame:'nextGame'};S.plan[m[id]]=e.target.value;save();renderWeek()});
+$('#autoPlan').onclick=()=>{S.plan.cells={};save();renderWeek()};
+
+/* ---------- roster & data ---------- */
+function renderRoster(){
+  let h='<tr><th class="name">Name</th><th>Pos</th><th class="staff-only">Bucket</th><th>Status</th><th>Group</th><th></th></tr>';
+  S.athletes.forEach(a=>{h+=`<tr><td class="name"><input type="text" value="${esc(a.name)}" data-f="name" data-id="${a.id}" style="width:130px"></td>
+    <td><input type="text" value="${esc(a.pos)}" data-f="pos" data-id="${a.id}" style="width:48px"></td>
+    <td class="staff-only"><select data-f="bucket" data-id="${a.id}">${['Q1','Q2','Q3','Q4'].map(q=>`<option ${q===a.bucket?'selected':''}>${q}</option>`).join('')}</select></td>
+    <td>${statusChip(a)}</td><td>${grDef(a.group).l}</td><td><button class="btn sm" data-rm="${a.id}">Remove</button></td></tr>`});
+  const t=$('#rosterTable');t.innerHTML=h;
+  t.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{const a=S.athletes.find(x=>x.id===i.dataset.id);a[i.dataset.f]=i.value;save();renderAll()});
+  t.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){S.athletes=S.athletes.filter(a=>a.id!==b.dataset.rm);save();renderAll()}else{b.dataset.armed=1;b.textContent='Confirm'}});
+  let l='<tr><th>Date</th><th class="name" style="position:static">Athlete</th><th>Field</th><th>From</th><th>To</th></tr>';
+  const rows=safe()?S.log.filter(x=>x.field!=='Region'):S.log;
+  l+=rows.slice(0,60).map(x=>`<tr><td>${x.date}</td><td style="text-align:left">${esc(x.athlete)}</td><td>${x.field}</td><td>${esc(x.from)}</td><td>${esc(x.to)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">No changes logged yet.</td></tr>';
+  $('#logTable').innerHTML=l;
+}
+$('#addAth').onclick=()=>{const n=S.athletes.length+1;S.athletes.push({id:'a'+Date.now(),name:'Athlete '+String(n).padStart(2,'0'),pos:'M',bucket:'Q1',status:'avail',group:'dev',labels:[],region:'',note:''});save();renderAll()};
+$('#loadSample').onclick=e=>{const b=e.target;if(b.dataset.armed){S=sample();save();renderAll();b.textContent='Reset to sample data';delete b.dataset.armed}else{b.dataset.armed=1;b.textContent='Tap again to confirm reset'}};
+$('#applyRoster').onclick=()=>{
+  const lines=$('#rosterPaste').value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return;
+  S.athletes=lines.map((l,i)=>{const [name,pos,bucket]=l.split(/\s*[,\t]\s*/);return {id:'a'+Date.now()+i,name:name||('Athlete '+(i+1)),pos:pos||'',bucket:(bucket||'Q1').toUpperCase(),status:'avail',group:'dev',labels:[],region:'',note:''}});
+  save();renderAll();$('#rosterPaste').value='';
+};
+function csv(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+function deliver(name,text,mime){
+  let ok=false;
+  try{const blob=new Blob([text],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);ok=true}catch(e){}
+  // always offer copy fallback (downloads are blocked inside some viewers)
+  $('#outBox').style.display='block';$('#outBox').value=text;$('#copyRow').style.display='flex';
+  $('#outMsg').textContent=`${name} — if the download didn't start, copy this text into a file or straight into Excel.`;
+}
+$('#copyOut').onclick=async()=>{try{await navigator.clipboard.writeText($('#outBox').value);$('#outMsg').textContent='Copied.'}catch(e){$('#outBox').select();$('#outMsg').textContent='Select-all and copy manually.'}};
+$('#dlJson').onclick=()=>deliver(`status-board-backup-${todayISO}.json`,JSON.stringify(S,null,1),'application/json');
+$('#ulJson').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.athletes){S=d;save();renderAll();$('#outMsg').textContent='Backup loaded.';$('#copyRow').style.display='flex'}}catch(err){$('#outMsg').textContent='That file could not be read.';$('#copyRow').style.display='flex'}};r.readAsText(f)};
+$('#dlStatus').onclick=()=>{
+  const staff=!safe();
+  const head=['Date','Athlete','Position',...(staff?['Bucket']:[]),'Medical status','Group',...(staff?['Labels','Region','Note']:[])];
+  const d=$('#today').value||todayISO;
+  const rows=S.athletes.map(a=>[d,a.name,a.pos,...(staff?[a.bucket]:[]),staff?stDef(a.status).d:stDef(a.status).safe,grDef(a.group).l,...(staff?[a.labels.join('; '),a.region,a.note]:[])]);
+  deliver(`status-${d}.csv`,csv([head,...rows]),'text/csv');
+};
+$('#dlAtt').onclick=()=>{
+  const rows=[['Date','Session type','Athlete','Position','Attendance']];
+  S.sessions.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(s=>S.athletes.forEach(a=>rows.push([s.date,s.type,a.name,a.pos,ATT_L[S.att[a.id+'|'+s.id]||'none']])));
+  deliver(`attendance-${todayISO}.csv`,csv(rows),'text/csv');
+};
+
+/* ---------- shell ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+});
+$('#vStaff').onclick=()=>{document.body.classList.remove('safe');$('#vStaff').classList.add('on');$('#vSafe').classList.remove('on');renderAll()};
+$('#vSafe').onclick=()=>{document.body.classList.add('safe');$('#vSafe').classList.add('on');$('#vStaff').classList.remove('on');renderAll()};
+$('#today').value=todayISO;$('#sesDate').value=todayISO;
+$('#today').onchange=()=>{renderFlags();renderAtt()};
+function renderAll(){renderBoard();renderAtt();renderWeek();renderRoster()}
+renderAll();
+</script>
+</body>
+</html>

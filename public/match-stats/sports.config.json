@@ -1,0 +1,1949 @@
+{
+ "_readme": "One block per sport. To add a sport: copy a block, set slug/path/season from the team's stats URL, and list the box score tables to read. 'caption' is matched against each table's title; 'rename' maps posted column names to short keys; 'split' breaks a two-part value such as 10-20 into two stats; 'check' lists stats compared with the posted season totals; 'ratios' are worked out from totals (never averaged per game). Other switches: 'columns'/'season_columns' name the columns when a page's header is unusable; 'score_col' and 'score_mode' say where the final score is; 'innings' marks baseball innings columns; 'needs'/'not' pick between tables with the same title.",
+ "team": {
+  "name": "Johns Hopkins",
+  "short": "JHU",
+  "aliases": [
+   "JHU",
+   "Johns Hopkins",
+   "JOHNS HO",
+   "Hopkins",
+   "JOH"
+  ],
+  "name_fixes": {},
+  "site": "https://hopkinssports.com"
+ },
+ "defaults": {
+  "min_games": 3,
+  "recent": 5
+ },
+ "sports": {
+  "mlax": {
+   "label": "Men's Lacrosse",
+   "slug": "mens-lacrosse",
+   "path": "mlax",
+   "season": 2026,
+   "unit": "goals",
+   "periods": "Q",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "^Johns Hopkins \\d+$|Player Stats",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Scoring",
+     "rename": {
+      "P": "PTS"
+     },
+     "split": {
+      "FO": [
+       "FOW",
+       "FOL"
+      ],
+      "PEN": [
+       "PEN",
+       "PIM"
+      ]
+     },
+     "season_split": {
+      "FO": [
+       "FOW",
+       "FOL"
+      ],
+      "PN-PIM": [
+       "PEN",
+       "PIM"
+      ]
+     },
+     "check": [
+      "G",
+      "A",
+      "PTS",
+      "SH",
+      "SOG",
+      "GB",
+      "TO",
+      "CT",
+      "FOW",
+      "FOL"
+     ],
+     "headline": [
+      "PTS",
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "GB",
+      "CT",
+      "TO"
+     ],
+     "labels": {
+      "G": "Goals",
+      "A": "Assists",
+      "PTS": "Points",
+      "SH": "Shots",
+      "SOG": "Shots on goal",
+      "GB": "Ground balls",
+      "TO": "Turnovers",
+      "CT": "Caused turnovers",
+      "FOW": "Faceoffs won",
+      "FOL": "Faceoffs lost",
+      "PEN": "Penalties",
+      "PIM": "Penalty minutes"
+     },
+     "lower_better": [
+      "TO",
+      "PEN",
+      "PIM",
+      "FOL"
+     ],
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SOG%",
+       "label": "Shots on goal %",
+       "num": [
+        "SOG"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "FO%",
+       "label": "Faceoff %",
+       "num": [
+        "FOW"
+       ],
+       "den": [
+        "FOW",
+        "FOL"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalies",
+     "caption": "Goalkeeping|Goalie",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      },
+      {
+       "key": "GAA",
+       "label": "Goals against per 60",
+       "num": [
+        "GA"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 60,
+       "fmt": "dec2",
+       "lower_better": true
+      }
+     ]
+    }
+   ],
+   "team_labels": {
+    "CLEARS_A": "Clears made",
+    "CLEARS_B": "Clear attempts",
+    "EXTRA_MAN_OPPORTUNITIES_A": "Extra-man goals",
+    "EXTRA_MAN_OPPORTUNITIES_B": "Extra-man chances",
+    "FACE_OFFS": "Faceoffs won",
+    "FREE-POSITION_SHOTS_A": "Free-position goals",
+    "FREE-POSITION_SHOTS_B": "Free-position shots"
+   },
+   "team_lower_better": [
+    "TURNOVERS"
+   ]
+  },
+  "wlax": {
+   "label": "Women's Lacrosse",
+   "slug": "womens-lacrosse",
+   "path": "wlax",
+   "season": 2026,
+   "unit": "goals",
+   "periods": "Q",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "^Johns Hopkins \\d+$|Player Stats",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Scoring",
+     "rename": {
+      "P": "PTS"
+     },
+     "split": {
+      "FPS": [
+       "FPG",
+       "FPS"
+      ]
+     },
+     "check": [
+      "G",
+      "A",
+      "PTS",
+      "SH",
+      "SOG",
+      "GB",
+      "TO",
+      "CT",
+      "DC",
+      "FOULS"
+     ],
+     "headline": [
+      "PTS",
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "DC",
+      "GB",
+      "CT",
+      "TO"
+     ],
+     "labels": {
+      "G": "Goals",
+      "A": "Assists",
+      "PTS": "Points",
+      "SH": "Shots",
+      "SOG": "Shots on goal",
+      "GB": "Ground balls",
+      "TO": "Turnovers",
+      "CT": "Caused turnovers",
+      "DC": "Draw controls",
+      "FOULS": "Fouls",
+      "FPG": "Free-position goals",
+      "FPS": "Free-position shots"
+     },
+     "lower_better": [
+      "TO",
+      "FOULS"
+     ],
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SOG%",
+       "label": "Shots on goal %",
+       "num": [
+        "SOG"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "FP%",
+       "label": "Free-position %",
+       "num": [
+        "FPG"
+       ],
+       "den": [
+        "FPS"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalies",
+     "caption": "Goalkeeping|Goalie",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      },
+      {
+       "key": "GAA",
+       "label": "Goals against per 60",
+       "num": [
+        "GA"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 60,
+       "fmt": "dec2",
+       "lower_better": true
+      }
+     ]
+    }
+   ],
+   "team_labels": {
+    "CLEARS_A": "Clears made",
+    "CLEARS_B": "Clear attempts",
+    "EXTRA_MAN_OPPORTUNITIES_A": "Extra-man goals",
+    "EXTRA_MAN_OPPORTUNITIES_B": "Extra-man chances",
+    "FACE_OFFS": "Faceoffs won",
+    "FREE-POSITION_SHOTS_A": "Free-position goals",
+    "FREE-POSITION_SHOTS_B": "Free-position shots"
+   },
+   "team_lower_better": [
+    "TURNOVERS"
+   ]
+  },
+  "fhockey": {
+   "label": "Field Hockey",
+   "slug": "field-hockey",
+   "path": "fhockey",
+   "season": 2026,
+   "unit": "goals",
+   "periods": "Q",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "Player Stats|^Johns Hopkins \\d+$",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Offensive",
+     "check": [
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "DS"
+     ],
+     "headline": [
+      "PTS",
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "DS"
+     ],
+     "sums": [
+      {
+       "key": "PTS",
+       "label": "Points",
+       "terms": {
+        "G": 2,
+        "A": 1
+       }
+      }
+     ],
+     "labels": {
+      "G": "Goals",
+      "A": "Assists",
+      "SH": "Shots",
+      "SOG": "Shots on goal",
+      "DS": "Defensive saves",
+      "FOULS": "Fouls"
+     },
+     "lower_better": [
+      "FOULS"
+     ],
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SOG%",
+       "label": "Shots on goal %",
+       "num": [
+        "SOG"
+       ],
+       "den": [
+        "SH"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalkeepers",
+     "caption": "Goalie|Goalkeeping",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      },
+      {
+       "key": "GAA",
+       "label": "Goals against per 60",
+       "num": [
+        "GA"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 60,
+       "fmt": "dec2",
+       "lower_better": true
+      }
+     ]
+    }
+   ]
+  },
+  "football": {
+   "label": "Football",
+   "slug": "football",
+   "path": "football",
+   "season": 2026,
+   "unit": "points",
+   "periods": "Q",
+   "groups": [
+    {
+     "id": "roster",
+     "caption": "^[^-]+( - (Offense|Defense))?$",
+     "needs": [
+      "#"
+     ],
+     "roster": true
+    },
+    {
+     "id": "passing",
+     "label": "Passing",
+     "caption": "- Passing$",
+     "season_caption": "^Individual Passing",
+     "season_rename": {
+      "COMP": "CMP"
+     },
+     "check": [
+      "CMP",
+      "ATT",
+      "YDS",
+      "TD",
+      "INT"
+     ],
+     "headline": [
+      "YDS",
+      "CMP",
+      "ATT",
+      "TD",
+      "INT"
+     ],
+     "labels": {
+      "CMP": "Completions",
+      "ATT": "Attempts",
+      "YDS": "Passing yards",
+      "TD": "Touchdowns",
+      "INT": "Interceptions",
+      "LONG": "Long",
+      "SACK": "Times sacked"
+     },
+     "lower_better": [
+      "INT",
+      "SACK"
+     ],
+     "max": [
+      "LONG"
+     ],
+     "ratios": [
+      {
+       "key": "CMP%",
+       "label": "Completion %",
+       "num": [
+        "CMP"
+       ],
+       "den": [
+        "ATT"
+       ]
+      },
+      {
+       "key": "Y/A",
+       "label": "Yards per attempt",
+       "num": [
+        "YDS"
+       ],
+       "den": [
+        "ATT"
+       ],
+       "fmt": "dec1"
+      }
+     ]
+    },
+    {
+     "id": "rushing",
+     "label": "Rushing",
+     "caption": "- Rushing$",
+     "season_caption": "^Individual Rushing",
+     "drop": [
+      "AVG"
+     ],
+     "check": [
+      "ATT",
+      "GAIN",
+      "LOSS",
+      "NET",
+      "TD"
+     ],
+     "headline": [
+      "NET",
+      "ATT",
+      "TD"
+     ],
+     "labels": {
+      "ATT": "Carries",
+      "GAIN": "Yards gained",
+      "LOSS": "Yards lost",
+      "NET": "Rushing yards",
+      "TD": "Touchdowns",
+      "LG": "Long"
+     },
+     "max": [
+      "LG"
+     ],
+     "ratios": [
+      {
+       "key": "Y/C",
+       "label": "Yards per carry",
+       "num": [
+        "NET"
+       ],
+       "den": [
+        "ATT"
+       ],
+       "fmt": "dec1"
+      }
+     ]
+    },
+    {
+     "id": "receiving",
+     "label": "Receiving",
+     "caption": "- Receiving$",
+     "season_caption": "^Individual Receiving",
+     "season_rename": {
+      "NO": "REC"
+     },
+     "check": [
+      "REC",
+      "YDS",
+      "TD"
+     ],
+     "headline": [
+      "YDS",
+      "REC",
+      "TD"
+     ],
+     "labels": {
+      "REC": "Receptions",
+      "YDS": "Receiving yards",
+      "TD": "Touchdowns",
+      "LONG": "Long"
+     },
+     "max": [
+      "LONG"
+     ],
+     "ratios": [
+      {
+       "key": "Y/R",
+       "label": "Yards per catch",
+       "num": [
+        "YDS"
+       ],
+       "den": [
+        "REC"
+       ],
+       "fmt": "dec1"
+      }
+     ]
+    },
+    {
+     "id": "defense",
+     "label": "Defense",
+     "caption": "Individual Defensive",
+     "season_caption": "^Individual Defensive",
+     "rename": {
+      "SACKS": "SACK",
+      "BRUP": "PBU",
+      "QH": "QBH",
+      "BLKD": "BLK",
+      "INT_2": "INT"
+     },
+     "split": {
+      "FR-YDS": [
+       "FR",
+       "FR_YDS"
+      ],
+      "INT": [
+       "INT_RET",
+       "INT_YDS"
+      ]
+     },
+     "drop": [
+      "TFL/YDS_A",
+      "TFL/YDS_B",
+      "SACK/YDS_A",
+      "SACK/YDS_B",
+      "FUMBL_A",
+      "FUMBL_B",
+      "TFL/YDS",
+      "SACK/YDS",
+      "FUMBL",
+      "INT_RET"
+     ],
+     "season_rename": {
+      "ASST": "AST",
+      "BU": "PBU",
+      "KICK": "BLK"
+     },
+     "check": [
+      "SOLO",
+      "AST",
+      "TOT",
+      "INT",
+      "PBU",
+      "QBH",
+      "FF",
+      "FR"
+     ],
+     "headline": [
+      "TOT",
+      "SOLO",
+      "AST",
+      "TFL",
+      "SACK",
+      "INT",
+      "PBU"
+     ],
+     "labels": {
+      "SOLO": "Solo tackles",
+      "AST": "Assisted tackles",
+      "TOT": "Total tackles",
+      "TFL": "Tackles for loss",
+      "SACK": "Sacks",
+      "FF": "Forced fumbles",
+      "FR": "Fumble recoveries",
+      "FR_YDS": "Fumble return yards",
+      "INT": "Interceptions",
+      "INT_YDS": "Interception return yards",
+      "PBU": "Pass breakups",
+      "BLK": "Blocked kicks",
+      "QBH": "QB hurries"
+     }
+    },
+    {
+     "id": "punting",
+     "label": "Punting",
+     "caption": "- Punting$",
+     "rename": {
+      "IN_20": "I20",
+      "50+_YDS": "50+"
+     },
+     "drop": [
+      "AVG"
+     ],
+     "headline": [
+      "PUNTS",
+      "YDS",
+      "I20"
+     ],
+     "labels": {
+      "PUNTS": "Punts",
+      "YDS": "Punt yards",
+      "LONG": "Long",
+      "I20": "Inside 20",
+      "TB": "Touchbacks",
+      "50+": "50+ yard punts"
+     },
+     "max": [
+      "LONG"
+     ],
+     "ratios": [
+      {
+       "key": "AVG",
+       "label": "Yards per punt",
+       "num": [
+        "YDS"
+       ],
+       "den": [
+        "PUNTS"
+       ],
+       "fmt": "dec1"
+      }
+     ]
+    },
+    {
+     "id": "returns",
+     "label": "Returns",
+     "caption": "- All Returns$",
+     "headline": [
+      "KICKOFFS_YDS",
+      "PUNTS_YDS",
+      "KICKOFFS_RET",
+      "PUNTS_RET"
+     ],
+     "drop": [
+      "INTERCEPTIONS_RET",
+      "INTERCEPTIONS_YDS",
+      "INTERCEPTIONS_LG"
+     ],
+     "max": [
+      "PUNTS_LG",
+      "KICKOFFS_LG"
+     ],
+     "labels": {
+      "PUNTS_RET": "Punt returns",
+      "PUNTS_YDS": "Punt return yards",
+      "PUNTS_LG": "Punt return long",
+      "KICKOFFS_RET": "Kick returns",
+      "KICKOFFS_YDS": "Kick return yards",
+      "KICKOFFS_LG": "Kick return long"
+     }
+    },
+    {
+     "id": "kicking",
+     "label": "Field goals",
+     "caption": "- Field Goals$",
+     "event": {
+      "att": "FGA",
+      "made": "FGM",
+      "long": "LONG",
+      "result_col": "RESULT",
+      "good": "GOOD",
+      "value_col": "YDS"
+     },
+     "headline": [
+      "FGM",
+      "FGA"
+     ],
+     "labels": {
+      "FGM": "Field goals made",
+      "FGA": "Field goals tried",
+      "LONG": "Long"
+     },
+     "max": [
+      "LONG"
+     ],
+     "ratios": [
+      {
+       "key": "FG%",
+       "label": "Field goal %",
+       "num": [
+        "FGM"
+       ],
+       "den": [
+        "FGA"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "kickoffs",
+     "label": "Kickoffs",
+     "caption": "- Kickoffs$",
+     "drop": [
+      "AVG"
+     ],
+     "headline": [
+      "NO",
+      "YDS",
+      "TB"
+     ],
+     "labels": {
+      "NO": "Kickoffs",
+      "YDS": "Kickoff yards",
+      "TB": "Touchbacks",
+      "OB": "Out of bounds"
+     }
+    },
+    {
+     "id": "pat",
+     "label": "Extra points",
+     "caption": "- PATs$",
+     "headline": [
+      "KICKS_MADE",
+      "KICKS_ATT"
+     ],
+     "labels": {
+      "KICKS_ATT": "PAT kicks tried",
+      "KICKS_MADE": "PAT kicks made",
+      "RUSHES_ATT": "2-pt rushes tried",
+      "RUSHES_MADE": "2-pt rushes made",
+      "PASSES_ATT": "2-pt passes tried",
+      "PASSES_MADE": "2-pt passes made"
+     }
+    }
+   ]
+  },
+  "msoc": {
+   "label": "Men's Soccer",
+   "slug": "mens-soccer",
+   "path": "msoc",
+   "season": 2026,
+   "unit": "goals",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "Player Stats",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Offensive",
+     "check": [
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "MIN"
+     ],
+     "headline": [
+      "PTS",
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "MIN"
+     ],
+     "sums": [
+      {
+       "key": "PTS",
+       "label": "Points",
+       "terms": {
+        "G": 2,
+        "A": 1
+       }
+      }
+     ],
+     "labels": {
+      "G": "Goals",
+      "A": "Assists",
+      "SH": "Shots",
+      "SOG": "Shots on goal",
+      "MIN": "Minutes"
+     },
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SOG%",
+       "label": "Shots on goal %",
+       "num": [
+        "SOG"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SH/90",
+       "label": "Shots per 90 minutes",
+       "num": [
+        "SH"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 90,
+       "fmt": "dec2"
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalkeepers",
+     "caption": "Goalie|Goalkeeping",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      },
+      {
+       "key": "GAA",
+       "label": "Goals against per 90",
+       "num": [
+        "GA"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 90,
+       "fmt": "dec2",
+       "lower_better": true
+      }
+     ]
+    }
+   ]
+  },
+  "wsoc": {
+   "label": "Women's Soccer",
+   "slug": "womens-soccer",
+   "path": "wsoc",
+   "season": 2026,
+   "unit": "goals",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "Player Stats",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Offensive",
+     "check": [
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "MIN"
+     ],
+     "headline": [
+      "PTS",
+      "G",
+      "A",
+      "SH",
+      "SOG",
+      "MIN"
+     ],
+     "sums": [
+      {
+       "key": "PTS",
+       "label": "Points",
+       "terms": {
+        "G": 2,
+        "A": 1
+       }
+      }
+     ],
+     "labels": {
+      "G": "Goals",
+      "A": "Assists",
+      "SH": "Shots",
+      "SOG": "Shots on goal",
+      "MIN": "Minutes"
+     },
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SOG%",
+       "label": "Shots on goal %",
+       "num": [
+        "SOG"
+       ],
+       "den": [
+        "SH"
+       ]
+      },
+      {
+       "key": "SH/90",
+       "label": "Shots per 90 minutes",
+       "num": [
+        "SH"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 90,
+       "fmt": "dec2"
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalkeepers",
+     "caption": "Goalie|Goalkeeping",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      },
+      {
+       "key": "GAA",
+       "label": "Goals against per 90",
+       "num": [
+        "GA"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 90,
+       "fmt": "dec2",
+       "lower_better": true
+      }
+     ]
+    }
+   ]
+  },
+  "mbball": {
+   "label": "Men's Basketball",
+   "slug": "mens-basketball",
+   "path": "mbball",
+   "season": "2026-27",
+   "unit": "points",
+   "groups": [
+    {
+     "id": "players",
+     "label": "Players",
+     "caption": "^Johns Hopkins \\d+$",
+     "needs": [
+      "FG",
+      "PTS"
+     ],
+     "season_caption": "^Overall Scoring Statistics",
+     "season_columns": [
+      "#",
+      "PLAYER",
+      "GP",
+      "GS",
+      "MIN",
+      "FGM",
+      "FGA",
+      "FG%",
+      "3PM",
+      "3PA",
+      "3P%",
+      "FTM",
+      "FTA",
+      "FT%",
+      "PTS",
+      "AVG"
+     ],
+     "split": {
+      "FG": [
+       "FGM",
+       "FGA"
+      ],
+      "3PT": [
+       "3PM",
+       "3PA"
+      ],
+      "FT": [
+       "FTM",
+       "FTA"
+      ],
+      "ORB-DRB": [
+       "ORB",
+       "DRB"
+      ]
+     },
+     "rename": {
+      "A": "AST"
+     },
+     "check": [
+      "MIN",
+      "FGM",
+      "FGA",
+      "3PM",
+      "3PA",
+      "FTM",
+      "FTA",
+      "PTS"
+     ],
+     "headline": [
+      "PTS",
+      "REB",
+      "AST",
+      "STL",
+      "BLK",
+      "TO",
+      "MIN",
+      "FGM",
+      "FGA",
+      "3PM",
+      "3PA",
+      "FTM",
+      "FTA"
+     ],
+     "labels": {
+      "PTS": "Points",
+      "REB": "Rebounds",
+      "AST": "Assists",
+      "STL": "Steals",
+      "BLK": "Blocks",
+      "TO": "Turnovers",
+      "MIN": "Minutes",
+      "FGM": "Field goals made",
+      "FGA": "Field goals tried",
+      "3PM": "Threes made",
+      "3PA": "Threes tried",
+      "FTM": "Free throws made",
+      "FTA": "Free throws tried",
+      "ORB": "Offensive rebounds",
+      "DRB": "Defensive rebounds",
+      "PF": "Fouls"
+     },
+     "lower_better": [
+      "TO",
+      "PF"
+     ],
+     "sums": [
+      {
+       "key": "PRA",
+       "label": "Points + rebounds + assists",
+       "terms": {
+        "PTS": 1,
+        "REB": 1,
+        "AST": 1
+       }
+      }
+     ],
+     "ratios": [
+      {
+       "key": "FG%",
+       "label": "Field goal %",
+       "num": [
+        "FGM"
+       ],
+       "den": [
+        "FGA"
+       ]
+      },
+      {
+       "key": "3P%",
+       "label": "Three-point %",
+       "num": [
+        "3PM"
+       ],
+       "den": [
+        "3PA"
+       ]
+      },
+      {
+       "key": "FT%",
+       "label": "Free throw %",
+       "num": [
+        "FTM"
+       ],
+       "den": [
+        "FTA"
+       ]
+      },
+      {
+       "key": "PTS/40",
+       "label": "Points per 40 minutes",
+       "num": [
+        "PTS"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 40,
+       "fmt": "dec1"
+      },
+      {
+       "key": "A/TO",
+       "label": "Assists per turnover",
+       "num": [
+        "AST"
+       ],
+       "den": [
+        "TO"
+       ],
+       "fmt": "dec2"
+      }
+     ]
+    }
+   ]
+  },
+  "wbball": {
+   "label": "Women's Basketball",
+   "slug": "womens-basketball",
+   "path": "wbball",
+   "season": "2026-27",
+   "unit": "points",
+   "groups": [
+    {
+     "id": "players",
+     "label": "Players",
+     "caption": "^Johns Hopkins \\d+$",
+     "needs": [
+      "FG",
+      "PTS"
+     ],
+     "season_caption": "^Overall Scoring Statistics",
+     "season_columns": [
+      "#",
+      "PLAYER",
+      "GP",
+      "GS",
+      "MIN",
+      "FGM",
+      "FGA",
+      "FG%",
+      "3PM",
+      "3PA",
+      "3P%",
+      "FTM",
+      "FTA",
+      "FT%",
+      "PTS",
+      "AVG"
+     ],
+     "split": {
+      "FG": [
+       "FGM",
+       "FGA"
+      ],
+      "3PT": [
+       "3PM",
+       "3PA"
+      ],
+      "FT": [
+       "FTM",
+       "FTA"
+      ],
+      "ORB-DRB": [
+       "ORB",
+       "DRB"
+      ]
+     },
+     "rename": {
+      "A": "AST"
+     },
+     "check": [
+      "MIN",
+      "FGM",
+      "FGA",
+      "3PM",
+      "3PA",
+      "FTM",
+      "FTA",
+      "PTS"
+     ],
+     "headline": [
+      "PTS",
+      "REB",
+      "AST",
+      "STL",
+      "BLK",
+      "TO",
+      "MIN",
+      "FGM",
+      "FGA",
+      "3PM",
+      "3PA",
+      "FTM",
+      "FTA"
+     ],
+     "labels": {
+      "PTS": "Points",
+      "REB": "Rebounds",
+      "AST": "Assists",
+      "STL": "Steals",
+      "BLK": "Blocks",
+      "TO": "Turnovers",
+      "MIN": "Minutes",
+      "FGM": "Field goals made",
+      "FGA": "Field goals tried",
+      "3PM": "Threes made",
+      "3PA": "Threes tried",
+      "FTM": "Free throws made",
+      "FTA": "Free throws tried",
+      "ORB": "Offensive rebounds",
+      "DRB": "Defensive rebounds",
+      "PF": "Fouls"
+     },
+     "lower_better": [
+      "TO",
+      "PF"
+     ],
+     "sums": [
+      {
+       "key": "PRA",
+       "label": "Points + rebounds + assists",
+       "terms": {
+        "PTS": 1,
+        "REB": 1,
+        "AST": 1
+       }
+      }
+     ],
+     "ratios": [
+      {
+       "key": "FG%",
+       "label": "Field goal %",
+       "num": [
+        "FGM"
+       ],
+       "den": [
+        "FGA"
+       ]
+      },
+      {
+       "key": "3P%",
+       "label": "Three-point %",
+       "num": [
+        "3PM"
+       ],
+       "den": [
+        "3PA"
+       ]
+      },
+      {
+       "key": "FT%",
+       "label": "Free throw %",
+       "num": [
+        "FTM"
+       ],
+       "den": [
+        "FTA"
+       ]
+      },
+      {
+       "key": "PTS/40",
+       "label": "Points per 40 minutes",
+       "num": [
+        "PTS"
+       ],
+       "den": [
+        "MIN"
+       ],
+       "scale": 40,
+       "fmt": "dec1"
+      },
+      {
+       "key": "A/TO",
+       "label": "Assists per turnover",
+       "num": [
+        "AST"
+       ],
+       "den": [
+        "TO"
+       ],
+       "fmt": "dec2"
+      }
+     ]
+    }
+   ]
+  },
+  "baseball": {
+   "label": "Baseball",
+   "slug": "baseball",
+   "path": "baseball",
+   "season": 2026,
+   "unit": "runs",
+   "score_col": "R",
+   "groups": [
+    {
+     "id": "batting",
+     "label": "Batting",
+     "caption": "^Johns Hopkins \\d+$",
+     "needs": [
+      "AB",
+      "RBI"
+     ],
+     "not": [
+      "2B"
+     ],
+     "season_caption": "^Individual Overall Batting",
+     "check": [
+      "AB",
+      "R",
+      "H",
+      "RBI",
+      "BB",
+      "SO"
+     ],
+     "headline": [
+      "H",
+      "R",
+      "RBI",
+      "AB",
+      "BB",
+      "SO"
+     ],
+     "lower_better": [
+      "SO",
+      "LOB"
+     ],
+     "labels": {
+      "AB": "At bats",
+      "R": "Runs",
+      "H": "Hits",
+      "RBI": "Runs batted in",
+      "BB": "Walks",
+      "SO": "Strikeouts",
+      "LOB": "Left on base"
+     },
+     "ratios": [
+      {
+       "key": "AVG",
+       "label": "Batting average",
+       "num": [
+        "H"
+       ],
+       "den": [
+        "AB"
+       ],
+       "fmt": "dec3"
+      },
+      {
+       "key": "BB/K",
+       "label": "Walks per strikeout",
+       "num": [
+        "BB"
+       ],
+       "den": [
+        "SO"
+       ],
+       "fmt": "dec2"
+      }
+     ]
+    },
+    {
+     "id": "pitching",
+     "label": "Pitching",
+     "caption": "Pitching Stats",
+     "season_caption": "^Individual Overall Pitching",
+     "innings": [
+      "IP"
+     ],
+     "check": [
+      "IP",
+      "H",
+      "R",
+      "ER",
+      "BB",
+      "SO"
+     ],
+     "headline": [
+      "IP",
+      "SO",
+      "BB",
+      "H",
+      "ER",
+      "R",
+      "NP"
+     ],
+     "lower_better": [
+      "BB",
+      "H",
+      "ER",
+      "R",
+      "WP",
+      "HBP"
+     ],
+     "labels": {
+      "IP": "Innings (thirds as decimals)",
+      "H": "Hits allowed",
+      "R": "Runs allowed",
+      "ER": "Earned runs",
+      "BB": "Walks",
+      "SO": "Strikeouts",
+      "WP": "Wild pitches",
+      "BK": "Balks",
+      "HBP": "Hit batters",
+      "IBB": "Intentional walks",
+      "AB": "At bats against",
+      "BF": "Batters faced",
+      "FO": "Fly outs",
+      "GO": "Ground outs",
+      "NP": "Pitches"
+     },
+     "ratios": [
+      {
+       "key": "ERA",
+       "label": "Earned run average",
+       "num": [
+        "ER"
+       ],
+       "den": [
+        "IP"
+       ],
+       "scale": 9,
+       "fmt": "dec2",
+       "lower_better": true
+      },
+      {
+       "key": "WHIP",
+       "label": "Walks + hits per inning",
+       "num": [
+        "BB",
+        "H"
+       ],
+       "den": [
+        "IP"
+       ],
+       "fmt": "dec2",
+       "lower_better": true
+      },
+      {
+       "key": "K/9",
+       "label": "Strikeouts per 9",
+       "num": [
+        "SO"
+       ],
+       "den": [
+        "IP"
+       ],
+       "scale": 9,
+       "fmt": "dec1"
+      }
+     ]
+    }
+   ]
+  },
+  "wvball": {
+   "label": "Women's Volleyball",
+   "slug": "womens-volleyball",
+   "path": "wvball",
+   "season": 2026,
+   "unit": "sets",
+   "score_mode": "sets",
+   "groups": [
+    {
+     "id": "players",
+     "label": "Players",
+     "caption": "- Individual$",
+     "columns": [
+      "#",
+      "PLAYER",
+      "SP",
+      "K",
+      "E",
+      "TA",
+      "PCT",
+      "A",
+      "SET_E",
+      "SA",
+      "SE",
+      "SA-SE",
+      "BS",
+      "BA",
+      "BE",
+      "DIG",
+      "BHE",
+      "RE",
+      "PTS"
+     ],
+     "drop": [
+      "PCT",
+      "SA-SE_A",
+      "SA-SE_B",
+      "SA-SE"
+     ],
+     "season_caption": "^Individual Overall Offensive",
+     "season_columns": [
+      "#",
+      "PLAYER",
+      "SP",
+      "MP",
+      "MS",
+      "PTS",
+      "PTS/S",
+      "K",
+      "K/S",
+      "E",
+      "TA",
+      "PCT",
+      "A",
+      "A/S",
+      "SA",
+      "SA/S",
+      "SE",
+      "BIO"
+     ],
+     "check": [
+      "SP",
+      "K",
+      "E",
+      "TA",
+      "A",
+      "SA",
+      "SE",
+      "PTS"
+     ],
+     "headline": [
+      "K",
+      "A",
+      "DIG",
+      "SA",
+      "PTS",
+      "BS",
+      "BA",
+      "SP",
+      "E",
+      "TA",
+      "SE",
+      "RE"
+     ],
+     "lower_better": [
+      "E",
+      "SE",
+      "RE",
+      "BHE",
+      "BE",
+      "SET_E"
+     ],
+     "labels": {
+      "SP": "Sets played",
+      "K": "Kills",
+      "E": "Attack errors",
+      "TA": "Attack attempts",
+      "A": "Assists",
+      "SET_E": "Setting errors",
+      "SA": "Service aces",
+      "SE": "Service errors",
+      "BS": "Block solos",
+      "BA": "Block assists",
+      "BE": "Block errors",
+      "DIG": "Digs",
+      "BHE": "Ball-handling errors",
+      "RE": "Reception errors",
+      "PTS": "Points"
+     },
+     "ratios": [
+      {
+       "key": "HIT%",
+       "label": "Hitting %",
+       "num": [
+        "K"
+       ],
+       "minus": [
+        "E"
+       ],
+       "den": [
+        "TA"
+       ],
+       "fmt": "dec3"
+      },
+      {
+       "key": "K/S",
+       "label": "Kills per set",
+       "num": [
+        "K"
+       ],
+       "den": [
+        "SP"
+       ],
+       "fmt": "dec2"
+      },
+      {
+       "key": "DIG/S",
+       "label": "Digs per set",
+       "num": [
+        "DIG"
+       ],
+       "den": [
+        "SP"
+       ],
+       "fmt": "dec2"
+      },
+      {
+       "key": "A/S",
+       "label": "Assists per set",
+       "num": [
+        "A"
+       ],
+       "den": [
+        "SP"
+       ],
+       "fmt": "dec2"
+      }
+     ]
+    }
+   ]
+  },
+  "mwpolo": {
+   "label": "Men's Water Polo",
+   "slug": "mens-water-polo",
+   "path": "mwpolo",
+   "season": 2026,
+   "unit": "goals",
+   "groups": [
+    {
+     "id": "field",
+     "label": "Field players",
+     "caption": "Player Stats",
+     "needs": [
+      "G",
+      "SH"
+     ],
+     "season_caption": "^Individual Overall Scoring",
+     "split": {
+      "SPRINT": [
+       "SPW",
+       "SPL"
+      ]
+     },
+     "check": [
+      "SH",
+      "G",
+      "A",
+      "PTS",
+      "EX",
+      "DEX",
+      "STL",
+      "FB"
+     ],
+     "headline": [
+      "G",
+      "A",
+      "PTS",
+      "SH",
+      "STL",
+      "EX",
+      "DEX",
+      "FB"
+     ],
+     "lower_better": [
+      "EX"
+     ],
+     "labels": {
+      "SH": "Shots",
+      "G": "Goals",
+      "A": "Assists",
+      "PTS": "Points",
+      "EX": "Exclusions",
+      "DEX": "Drawn exclusions",
+      "STL": "Steals",
+      "FB": "Field blocks",
+      "SPW": "Sprints won",
+      "SPL": "Sprints lost"
+     },
+     "ratios": [
+      {
+       "key": "SH%",
+       "label": "Shooting %",
+       "num": [
+        "G"
+       ],
+       "den": [
+        "SH"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "goalie",
+     "label": "Goalkeepers",
+     "caption": "Goalie|Goalkeeping",
+     "season_caption": "^Individual Overall Goalkeeping",
+     "rename": {
+      "MINUTES": "MIN",
+      "SAVES": "SV"
+     },
+     "check": [
+      "GA",
+      "SV",
+      "MIN"
+     ],
+     "headline": [
+      "SV",
+      "GA",
+      "MIN"
+     ],
+     "labels": {
+      "MIN": "Minutes",
+      "GA": "Goals against",
+      "SV": "Saves"
+     },
+     "lower_better": [
+      "GA"
+     ],
+     "ratios": [
+      {
+       "key": "SV%",
+       "label": "Save %",
+       "num": [
+        "SV"
+       ],
+       "den": [
+        "SV",
+        "GA"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
